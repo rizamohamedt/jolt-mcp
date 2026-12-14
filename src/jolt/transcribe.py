@@ -1,0 +1,207 @@
+"""Optional local speech recognition for videos missing a source SRT."""
+
+import os
+import re
+import shutil
+import subprocess
+from collections import Counter
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from . import captions, engine, reel
+from .model import source
+
+_MAX_SECONDS = 2 * 3600
+_BATCH_SECONDS = 4 * 3600
+
+
+def _local(root: Path, name: str) -> Path:
+    """Reject links in the folder as well as the final filename."""
+    path = Path(name)
+    if path.anchor or ".." in path.parts or re.search(r"[:\x00-\x1f]", name):
+        raise ValueError("Use a relative local media path")
+    current = root
+    for part in path.parts:
+        current /= part
+        if current.is_symlink():
+            raise ValueError("Choose a path without symbolic links")
+    return current
+
+
+def _command(language: str) -> list[str]:
+    if not re.fullmatch(r"auto|[a-z]{2,3}", language):
+        raise ValueError("Use auto or a lowercase Whisper language code such as en")
+    model = Path(os.environ.get("JOLT_WHISPER_MODEL", ""))
+    if not model.is_absolute() or not model.is_file():
+        raise RuntimeError("Set JOLT_WHISPER_MODEL to an absolute path to a local GGML model")
+    tool = shutil.which("whisper-cli")
+    if not tool:
+        raise RuntimeError("Install whisper.cpp and put whisper-cli on PATH")
+    return [tool, "-m", str(model), "-l", language, "-osrt", "-ml", "44", "-sow"]
+
+
+def _recognize(command, audio, seconds):
+    # whisper-cli appends .srt to each WAV path. Its console output includes speech.
+    try:
+        subprocess.run(
+            [*command, *map(str, audio)],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=True,
+            timeout=120 + 2 * seconds,
+        )
+    except subprocess.TimeoutExpired:
+        raise RuntimeError("Local transcription exceeded the time limit") from None
+    except (subprocess.CalledProcessError, OSError):
+        raise RuntimeError("Could not run whisper-cli. Check the model and language.") from None
+
+
+def _extract(path, duration, wav):
+    engine._run(
+        "ffmpeg",
+        [
+            *engine._input(path),
+            "-map",
+            "0:a:0",
+            "-map_metadata",
+            "-1",
+            "-map_chapters",
+            "-1",
+            "-af",
+            "aresample=16000:async=1:first_pts=0",
+            "-ac",
+            "1",
+            "-ar",
+            "16000",
+            "-c:a",
+            "pcm_s16le",
+            "-t",
+            str(duration),
+            str(wav),
+        ],
+    )
+
+
+def _publish(root, name, duration, wav):
+    srt = wav.with_suffix(".wav.srt")
+    if srt.is_symlink() or not srt.is_file():
+        raise ValueError("No subtitles returned. Check the model and language.")
+    with srt.open("rb") as stream:
+        data = stream.read(captions._MAX_INPUT + 1)
+    if not data.strip():
+        raise ValueError("No speech detected")
+    if len(data) > captions._MAX_INPUT or data.count(b"-->") > 200_000:
+        raise ValueError("Generated subtitles exceed the caption search limits")
+    cues = captions._parse(data)
+    if any(len(cue.text) > 65536 for cue in cues):
+        raise ValueError("Generated subtitle too long for search")
+    # Recheck the source path after inference. link() also refuses a newly created target.
+    dest = _local(root, name).with_suffix(".srt")
+    os.link(srt, dest)
+    return {
+        "file": name,
+        "output": dest.relative_to(root).as_posix(),
+        "duration": duration,
+        "written": len(cues),
+    }
+
+
+def _groups(jobs):
+    # Share a model load across short takes. Bound scratch PCM to two hours (~220 MiB).
+    group = {}
+    seconds = 0
+    for name, duration in jobs.items():
+        if len(group) == 8 or seconds + duration > _MAX_SECONDS:
+            yield group
+            group = {}
+            seconds = 0
+        group[name] = duration
+        seconds += duration
+    if group:
+        yield group
+
+
+def _process(root, jobs, language, skipped=None):
+    command = _command(language)
+    results = []
+    for group in _groups(jobs):
+        with TemporaryDirectory(dir=root, prefix=".jolt-") as folder:
+            ready = {}
+            for index, (name, duration) in enumerate(group.items()):
+                wav = Path(folder) / f"{index}.wav"
+                try:
+                    _extract(_local(root, name), duration, wav)
+                except ValueError:
+                    if skipped is None:
+                        raise
+                    skipped.append({"file": name, "reason": "Could not decode audio"})
+                else:
+                    ready[name] = wav
+            if not ready:
+                continue
+            _recognize(command, ready.values(), sum(group.values()))
+            for name, wav in ready.items():
+                try:
+                    results.append(_publish(root, name, group[name], wav))
+                except (ValueError, OSError) as exc:
+                    if skipped is None:
+                        raise
+                    reason = str(exc) if isinstance(exc, ValueError) else "Could not save new SRT"
+                    skipped.append({"file": name, "reason": reason})
+    return results
+
+
+def _skip(info):
+    if not info["width"] or not info["has_audio"]:
+        return "Expected a video with an audio track"
+    if not 0.1 <= info["duration"] <= _MAX_SECONDS:
+        return "Choose a video between 0.1 seconds and 2 hours"
+    return None
+
+
+def transcribe(root: Path, file: str, language: str = "auto") -> dict:
+    """Transcribe one video to a new same-stem SRT. Return no transcript text."""
+    root = root.resolve(strict=True)
+    path = _local(root, file)
+    source(root, file)
+    if os.path.lexists(path.with_suffix(".srt")):
+        raise FileExistsError("Subtitle path already exists")
+    name = path.relative_to(root).as_posix()
+    info = engine.probe(root, name)
+    if reason := _skip(info):
+        raise ValueError(reason)
+    return _process(root, {name: info["duration"]}, language)[0]
+
+
+def transcribe_folder(root: Path, folder: str, language: str = "auto") -> dict:
+    """Transcribe missing sidecars for the chosen folder's direct video children."""
+    root = root.resolve(strict=True)
+    _local(root, folder)
+    media, skipped = reel._inventory(root, reel.Brief(folder=folder))
+    scanned = len(media) + len(skipped)
+    stems = Counter(Path(name).stem.casefold() for name in media)
+    jobs = {}
+    seconds = 0
+    for name, info in media.items():
+        path = root / name
+        reason = _skip(info)
+        if os.path.lexists(path.with_suffix(".srt")):
+            reason = "Subtitle path already exists"
+        if not reason and stems[path.stem.casefold()] > 1:
+            reason = "Multiple videos share this subtitle path"
+        if not reason and seconds + info["duration"] > _BATCH_SECONDS:
+            reason = "Four-hour transcription budget reached"
+        if reason:
+            skipped.append({"file": name, "reason": reason})
+        else:
+            jobs[name] = info["duration"]
+            seconds += info["duration"]
+    results = _process(root, jobs, language, skipped) if jobs else []
+    return {
+        "scanned": scanned,
+        "seconds": round(sum(row["duration"] for row in results), 3),
+        "written": len(results),
+        "results": results,
+        "skipped": skipped,
+    }
