@@ -173,7 +173,7 @@ def server(root: Path) -> FastMCP:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Jolt • local video edits and original sounds")
+    parser = argparse.ArgumentParser(description="Jolt MCP • local video tools for Codex and Claude")
     parser.add_argument(
         "--root",
         type=Path,

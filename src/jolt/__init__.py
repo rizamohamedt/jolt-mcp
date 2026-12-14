@@ -1,1 +1,1 @@
-"""Jolt — local video edits with a synthesized soundtrack."""
+"""Jolt MCP — local video tools for Codex and Claude."""
