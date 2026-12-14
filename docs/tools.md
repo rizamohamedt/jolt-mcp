@@ -129,7 +129,7 @@ uv run --frozen jolt-mcp --root MEDIA render mix.json
 
 ## Terminal demo
 
-With [uv, Git and FFmpeg installed](install.md#before-you-start), create and edit two silent animated shots.
+With [uv, Git and FFmpeg installed](install.md#prepare-a-folder), create and edit two silent animated shots.
 
 ```sh
 git clone https://github.com/rizamohamedt/jolt-mcp.git

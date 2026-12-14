@@ -25,6 +25,10 @@ To reproduce the [Codex session](docs/session.md), generate the two clips under 
 
 For a new cue, include its duration, timing hint and a test for stereo output, deterministic synthesis and peak level. For planner changes, include an example showing which source frames should survive. Use synthetic or explicitly shareable media for tests, issues and examples.
 
+## Inline review
+
+With Chrome and `playwright-core` available to Node, run `node tests/review.cjs`. The test runs the MCP Apps page inside a sandboxed iframe with a simulated host. Add `--snapshot` to write an ignored `review.png` in the repository root. The [README transcript](docs/session.md) is a separate Codex CLI example.
+
 ## Desktop bundle
 
 Run `uv run --frozen python extension/build.py` to create `dist/jolt.mcpb`. The build uses an explicit file list and fixed timestamps. The media folder comes from the desktop host’s folder picker. The bundle does not include Python or FFmpeg.

@@ -30,9 +30,9 @@ Put your clips in a `takes` subfolder, reopen your client, then ask:
 
 > Use Jolt on the takes folder. Make a 30-second troll edit. Look for a confident prediction and the moment it goes wrong. You can preview frames and read short subtitle excerpts. Show me the cut before exporting.
 
-> Lose the drumroll. Let the reaction hang for a second, then replay the prediction with a slow beat before the punchline.
+> Lose the drumroll. Let the reaction hang for a second, then replay the prediction at 1.3× zoom.
 
-[More prompts](docs/recipes.md)
+For back-to-back reactions, ask for `rapid=true`. For a phone screen, add `aspect="9:16"`. [More prompts](docs/recipes.md)
 
 ## Benchmarks
 
