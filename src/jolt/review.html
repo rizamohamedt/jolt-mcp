@@ -204,6 +204,7 @@
     }
     .block {
       position: absolute;
+      text-overflow: ellipsis;
       top: 0;
       bottom: 0;
       overflow: hidden;
@@ -398,7 +399,7 @@
       #output {
         width: 100%;
       }
-      #ruler span:nth-child(even) {
+      #ruler span:not(:first-child):not(:last-child) {
         display: none;
       }
       .badge {
