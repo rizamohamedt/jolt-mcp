@@ -40,6 +40,9 @@ async def exercise(root):
             "repair_mix",
             "plan_punchlines",
         } <= tools
+        reel_prompt = await session.get_prompt("comedy_reel", {"folder": "day", "seconds": "17"})
+        direction = reel_prompt.messages[0].content.text
+        assert "day" in direction and "target_seconds=17" in direction and "troll" in direction
         guides = await call(session, "list_sounds", details=True)
         assert len(guides) == 44 and "use" in guides["cricket"]
         prompt = await session.get_prompt(

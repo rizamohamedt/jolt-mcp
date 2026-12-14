@@ -158,6 +158,22 @@ def server(root: Path) -> FastMCP:
         return _page(root, output, True)
 
     @app.prompt()
+    def comedy_reel(folder: str = "takes", seconds: int = 30) -> str:
+        """Turn a batch of recordings into a short troll cut without asking for timestamps."""
+        if not 1 <= seconds <= 600:
+            raise ValueError("Choose a duration between 1 and 600 seconds")
+        return (
+            f"Use Jolt build_reel on folder {folder!r} with style='troll', visual=true, "
+            f"and target_seconds={seconds}. Don't ask me to pick timestamps. "
+            "Treat scores as leads, never as proof that something funny happened. "
+            "Look for a setup in one recording, a contradiction in another and room for a "
+            "reaction. Prefer an awkward pause over a distracting effect. "
+            "Use plan_punchlines to put the ranges in story order. "
+            "Report source times, duration and any uncertainty. Check the mix with repair_mix "
+            "and wait for me to approve before using render_edit."
+        )
+
+    @app.prompt()
     def cut_with_jolt(file: str, seconds: int = 30, style: str = "playful") -> str:
         """Guide a creator through marking moments, checking an edit, then rendering."""
         return (
