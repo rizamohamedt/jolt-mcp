@@ -1,6 +1,6 @@
 # Five edits to try in Claude
 
-[Connect Claude to Jolt](../README.md#connect-claude), then paste one prompt below. Replace the filenames with files in your media folder. Use a fresh name for each output. Times refer to the original recordings in minutes and seconds. For example, `01:12.4` means 72.4 seconds from the start.
+[Connect Claude to Jolt](install.md), then paste one prompt below. Replace the filenames with files in your media folder. Use a fresh name for each output. For a folder scan, put the recordings directly inside `takes` in your media folder. Times refer to the original recordings in minutes and seconds. For example, `01:12.4` means 72.4 seconds from the start.
 
 ## 1. Give a cooking fail a punchline
 
@@ -25,14 +25,15 @@ Once I approve, render teaser.mp4 with the original voices only.
 ## 3. Find the highlights in a long stream
 
 ```text
-Use Jolt’s find_moments on finals.mp4. Give me six loud moments
-to check, each with a five-second lead-in. I already want the win
-at 48:10–48:16. Ask which other moments I want and get my exact times.
-Then plan a playful cut under 30 seconds ending with the win.
-Show me the plan before I approve rendering highlights.mp4.
+Use Jolt’s build_reel on the takes folder. Look for “match point”
+in the subtitles and check picture changes too. Suggest up to five
+moments for a playful 30-second reel. Show the source times and flag
+picks based only on sound or picture. Keep the win at 48:10–48:16
+of takes/finals.mp4 as the last shot, replacing another if needed.
+Show me the revised plan before I approve rendering highlights.mp4.
 ```
 
-A loud moment could be music or a mic bump. Listen to each suggestion before picking it.
+For word search, put `finals.srt` beside `finals.mp4`. Without subtitle files, drop the phrase request and review the audio and picture picks.
 
 ## 4. Build a trailer from three recordings
 
