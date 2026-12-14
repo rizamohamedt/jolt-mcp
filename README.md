@@ -34,6 +34,17 @@ Put your clips in a `takes` subfolder, reopen your client, then ask:
 
 [More prompts](docs/recipes.md)
 
+## Benchmarks
+
+| Test | Result | Baseline |
+| --- | ---: | ---: |
+| [Events found within 0.5 s](benchmarks/retrieval.md) | 82.5% | 67.5% by loudness |
+| [Marked ranges kept intact](benchmarks/budgets.md) | 53,384 / 53,384 | 38,114 with fixed windows |
+| [64 clips to a draft](benchmarks/throughput.md) | 4.60 s | 10.13 s with one worker |
+| [Mix windows over −12 dB](benchmarks/mix.md) | 0 / 11,330 | 5,905 before repair |
+
+[Reproduce the tests](benchmarks/README.md). These use synthetic media. Draft time is a local median on 18-second clips and excludes model calls and export. The tests don’t score humor.
+
 ## What leaves your computer?
 
 Jolt processes recordings on your machine. Your MCP client receives filenames, timing and tool results. Frame previews send a sampled JPEG to your client. Caption excerpts are optional. You can ask for a timing-only draft and keep both off.

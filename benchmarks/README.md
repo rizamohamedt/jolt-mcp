@@ -1,4 +1,34 @@
-# How much of each marked line survives the cut?
+# Jolt benchmarks
+
+These five tests separate finding moments, planning cuts, rendering, mixing and runtime. All inputs are synthetic. The results measure engineering behavior. Whether a joke lands still needs a viewer.
+
+| Experiment | Jolt | Comparison |
+| --- | ---: | ---: |
+| [Events found within 500 ms](retrieval.md) | 99 / 120 | 81 / 120 by loudness |
+| [Marked spans kept whole in 9,600 plans](budgets.md) | 53,384 / 53,384 | 38,114 / 53,384 with fixed windows |
+| [Marked spans recovered from MP4s](#encoded-frame-check) | 18 / 18 | 15 / 18 with fixed windows |
+| [Active windows over the mix threshold](mix.md) | 0 / 11,330 after repair | 5,905 / 11,330 before repair |
+| [Median time to draft from 64 short clips](throughput.md) | 4.60 s with three workers | 10.13 s with one worker |
+
+The retrieval benchmark estimates a **15.0 percentage point** increase in recall over loudness. Its 95% paired bootstrap interval spans **11.7 to 19.2 points** across 10,000 resamples of 40 clips. Events within a clip stay together in each draw. Closely spaced targets were a weak spot. With the tested spacing rule, the full scan recovered only 20 of 30.
+
+## Run locally
+
+Use Python 3.11 or newer with uv, FFmpeg and ffprobe. The test suite runs smaller versions of the retrieval, budget and mix checks.
+
+```sh
+uv sync --frozen
+uv run --frozen pytest -q tests/test_benchmarks.py
+uv run --frozen python benchmarks/retrieval.py
+uv run --frozen python benchmarks/budgets.py
+uv run --frozen python benchmarks/timing.py
+uv run --frozen python benchmarks/mix.py
+uv run --frozen python benchmarks/throughput.py
+```
+
+Use `--json` with retrieval or mix for individual observations. Run throughput on an idle machine when comparing changes. The reported times use copies of the same 18-second 640 × 360 file and exclude model calls, transcription and export.
+
+## Encoded frame check
 
 On six synthetic timelines, Jolt kept **18 of 18** marked lines intact. Equal-length windows kept **15 of 18**. Both methods used exactly 38 seconds of screen time across the six edits. They tied on evenly spaced lines of equal length.
 
