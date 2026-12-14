@@ -25,6 +25,7 @@ FILES = (
     "src/jolt/score.py",
     "src/jolt/soundboard.py",
     "src/jolt/studio.html",
+    "src/jolt/suggest.py",
 )
 
 # Keep the desktop-specific directory policy independent of the general CLI.

@@ -19,6 +19,7 @@ from .model import DURATIONS, Edit, Sound
 from .planner import Request, plan
 from .reactions import HINTS
 from .repair import repair
+from .suggest import suggest
 
 
 def _page(root: Path, output: str, board: bool):
@@ -96,6 +97,16 @@ def server(root: Path) -> FastMCP:
     def audition_cue(sound: Sound) -> dict:
         """Play a short built-in sound preview in a supporting host. No project audio."""
         return audition(sound)
+
+    @app.tool(annotations=READ)
+    def suggest_cut(
+        file: str,
+        target_seconds: float = 30,
+        style: str = "playful",
+        output: str = "highlights.mp4",
+    ) -> dict:
+        """Make a quick first cut of one video from audio peaks. Returns a draft only. Review candidate timestamps with the creator before exporting."""
+        return suggest(root, file, target_seconds, style, output)
 
     @app.tool(annotations=READ)
     def plan_punchlines(request: Request) -> dict:
