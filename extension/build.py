@@ -27,6 +27,7 @@ FILES = (
     "src/jolt/scan.py",
     "src/jolt/scene.py",
     "src/jolt/score.py",
+    "src/jolt/scout.py",
     "src/jolt/semantic.py",
     "src/jolt/soundboard.py",
     "src/jolt/storyboard.py",

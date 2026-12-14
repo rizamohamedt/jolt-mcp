@@ -21,6 +21,7 @@ from .planner import Range, Request, plan
 from .reactions import HINTS
 from .reel import Brief, assemble
 from .repair import repair
+from .scout import scout
 from .storyboard import storyboard
 from .suggest import suggest
 from .transcribe import transcribe, transcribe_folder
@@ -65,6 +66,15 @@ def server(root: Path) -> FastMCP:
     def inspect_media(file: str) -> dict[str, Any]:
         """Read duration, dimensions and audio presence for one local media file."""
         return engine.probe(root, file)
+
+    @app.tool(annotations=READ)
+    def scout_clips(
+        folder: str, offset: int = 0, limit: int = 8, excerpts: bool = False
+    ) -> dict[str, Any]:
+        """Page through up to 4096 recordings, including silent shots. Use next_offset until
+        null. Return metadata and preview_frames-ready ranges for 1–8 clips. Set excerpts only
+        with permission to share up to three short, timed subtitle samples per video."""
+        return scout(root, folder, offset, limit, excerpts)
 
     @app.tool(annotations=READ)
     def preview_frames(ranges: list[Range]) -> Image:

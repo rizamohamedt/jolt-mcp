@@ -89,6 +89,13 @@ async def exercise(root):
         (root / "silent.srt").write_text(
             "1\n00:00:00,100 --> 00:00:00,600\nHello.\n", encoding="utf-8"
         )
+        overview = await call(session, "scout_clips", folder=".")
+        assert "Hello" not in json.dumps(overview)
+        assert overview["total"] == 1 and overview["next_offset"] is None
+        sample = await call(session, "scout_clips", folder=".", excerpts=True)
+        assert sample["items"][0]["excerpts"][0]["text"] == "Hello."
+        preview = await session.call_tool("preview_frames", {"ranges": sample["ranges"]})
+        assert preview.content[0].type == "image"
         brief = {"folder": ".", "query": "hello", "style": "clean", "target_seconds": 4}
         reel = await session.call_tool("build_reel", {"brief": brief})
         assert not reel.isError, reel.content
