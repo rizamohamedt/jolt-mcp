@@ -119,7 +119,8 @@ async function run(browser) {
   const click = (name) => app.getByRole("button", { name, exact: true }).click({ timeout: 3500 });
   await app.locator("#intro").waitFor({ timeout: 3500 });
   if (process.argv.includes("--snapshot"))
-    await page.screenshot({ path: "docs/review.png", clip: await app.locator("main").boundingBox() });
+    await page.screenshot({ path: "review.png", clip: await app.locator("main").boundingBox() });
+  await app.locator("#deck summary").click();
   await click("Preview coin");
   await page.waitForFunction(() => window.calls.includes("audition_cue"));
   await click("Swap pick 2");
@@ -128,6 +129,9 @@ async function run(browser) {
   await app.getByText("Outtakes.mp4", { exact: true }).waitFor({ timeout: 2500 });
   await click("Remove pick 3");
   await page.waitForFunction(() => window.calls.filter((x) => x === "plan_punchlines").length === 2);
+  await app.locator("#aspect").selectOption("9:16");
+  await page.waitForFunction(() => window.calls.filter((x) => x === "plan_punchlines").length === 3);
+  assert.equal(await app.locator("#aspect").inputValue(), "9:16");
   await click("Style clean");
   await app.locator("#previews button").first().waitFor({ state: "hidden", timeout: 2000 });
   await click("Style troll");
