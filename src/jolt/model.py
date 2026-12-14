@@ -4,9 +4,10 @@ import re
 from pathlib import Path
 from typing import Literal, get_args
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import Field, model_validator
 
 from .reactions import DURATIONS as MORE_SOUNDS
+from .style import Crop, Look, Overlay, Strict
 
 BaseSound = Literal[
     "triple",
@@ -71,10 +72,6 @@ FPS = 30
 RATE = 48_000
 
 
-class Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
-
-
 class Clip(Strict):
     file: str = Field(description="Relative video path under the media root")
     start: float = Field(0, ge=0, description="Source in-point in seconds")
@@ -84,6 +81,7 @@ class Clip(Strict):
     zoom: float = Field(1, ge=1, le=3, description="Centered punch-in. 1 keeps the full picture.")
     gain_db: float = Field(0, ge=-80, le=12)
     mute: bool = False
+    crop: Crop | None = None
 
     @property
     def frames(self) -> int:
@@ -130,6 +128,8 @@ class Dip(Strict):
 
 
 class Edit(Strict):
+    look: Look | None = None
+    overlays: list[Overlay] | None = Field(None, max_length=800)
     dips: list[Dip] = Field(default_factory=list, max_length=800)
     clips: list[Clip] = Field(min_length=1, max_length=120)
     cues: list[Cue] = Field(default_factory=list, max_length=400)
@@ -150,6 +150,11 @@ class Edit(Strict):
 
     @model_validator(mode="after")
     def check_edit(self):
+        if any(
+            v.at >= self.frames / FPS or v.at + v.duration > self.frames / FPS + 0.00001
+            for v in self.overlays or ()
+        ):
+            raise ValueError("Graphic outside the edit")
         if any(round(d.end * RATE) > self.frames * (RATE // FPS) for d in self.dips):
             raise ValueError("Dip extends beyond the edit")
         if self.frames > 600 * FPS:

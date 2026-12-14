@@ -340,6 +340,12 @@ def _inputs(root: Path, edit: Edit):
     paths = [source(root, c.file) for c in edit.clips]
     info = {p: _inspect(p)[0] for p in set(paths)}
     for clip, p in zip(edit.clips, paths, strict=True):
+        region = clip.crop or (edit.look.crop if edit.look else None)
+        if region and (
+            region.x + region.width > info[p]["width"]
+            or region.y + region.height > info[p]["height"]
+        ):
+            raise ValueError("Camera crop outside the source picture")
         if (
             not info[p]["width"]
             or clip.start >= info[p]["duration"]
@@ -377,11 +383,19 @@ def render(root: Path, edit: Edit) -> dict:
     paths, info, soundtrack = _inputs(root, edit)
     with TemporaryDirectory(prefix=".jolt-", dir=root) as folder:
         temp = Path(folder)
+        painter = None
+        if edit.look or edit.overlays or any(c.crop for c in edit.clips):
+            from .paint import Renderer
+
+            painter = Renderer(root, edit, paths)
         lines = []
         frame = 0
         for i, (clip, path) in enumerate(zip(edit.clips, paths, strict=True)):
             video = temp / f"{i}.mp4"
-            _cut(path, clip, edit, video)
+            if painter:
+                painter.encode(path, clip, video, _input(path))
+            else:
+                _cut(path, clip, edit, video)
             # The concat file contains only our own sequential file names.
             # MP4 containers can round duration to milliseconds. Give concat
             # exact frame boundaries to prevent drift across many tiny cuts.
@@ -440,4 +454,9 @@ def render(root: Path, edit: Edit) -> dict:
         "duration": edit.frames / FPS,
         "width": edit.width,
         "height": edit.height,
+        **(
+            {"caption_tracks": len(painter.tracks), "missing_subtitles": painter.missing}
+            if painter and painter.look.captions
+            else {}
+        ),
     }

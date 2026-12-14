@@ -10,7 +10,9 @@ import numpy as np
 from pydantic import Field, model_serializer, model_validator
 
 from . import engine
+from .finish import available, compile_finish
 from .model import DURATIONS, FPS, Clip, Cue, Edit, Sound, Strict, source
+from .style import Crop, Finish, Graphic
 
 Beat = Literal["auto", "setup", "payoff", "reaction", "callback", "deadpan"]
 Aspect = Annotated[
@@ -18,7 +20,7 @@ Aspect = Annotated[
     Field(
         description=(
             "Choose landscape 1280×720, portrait 720×1280 or square 1080×1080. "
-            "Clips retain their proportions with black padding where needed."
+            "Default cuts pad to fit. Finishing can crop for stage or fill."
         )
     ),
 ]
@@ -31,6 +33,16 @@ class Range(Strict):
     file: str = Field(description="Video path relative to the media root")
     start: float = Field(ge=0, description="First protected source second")
     end: float = Field(gt=0, description="End of the protected line, in source seconds")
+    label: str = Field(
+        "",
+        max_length=75,
+        description="Text for this moment. Poll format is question | first choice | punchline.",
+    )
+    graphic: Graphic | None = Field(None, description="Timed effect covering this source range")
+    line: str = Field(
+        "", max_length=140, description="Optional explicit caption for this line, overriding SRT"
+    )
+    crop: Crop | None = None
     beat: Beat = Field(
         "auto",
         description=(
@@ -62,7 +74,7 @@ class Range(Strict):
     def _compact(self, handler):
         # Keep ordinary selects interchangeable with the original file/start/end triples.
         data = handler(self)
-        for name in ("beat", "accent", "zoom", "replay"):
+        for name in ("beat", "accent", "zoom", "replay", "label", "graphic", "line", "crop"):
             if data.get(name) == type(self).model_fields[name].default:
                 data.pop(name, None)
         return data
@@ -80,6 +92,7 @@ class Request(Strict):
     ranges: list[Range] = Field(min_length=1, max_length=120)
     target_seconds: float = Field(ge=0.1, le=600)
     output: str = "rough-cut.mp4"
+    finish: Finish | None = None
     aspect: Aspect = "16:9"
     setup: float = Field(1.5, ge=0, le=600, description="Desired seconds before each line")
     reaction: float = Field(1.0, ge=0, le=600, description="Desired seconds after each line")
@@ -275,7 +288,7 @@ def plan(root: Path, request: Request) -> dict:
         )
     shots.sort(key=lambda s: s.order)
     required = sum(s.minimum for s in shots)
-    budget = _frames(request.target_seconds)
+    budget = _frames(available(request.target_seconds, request.finish))
     if required > budget:
         raise ValueError(
             f"Protected dialogue needs at least {required} frames "
@@ -332,16 +345,35 @@ def plan(root: Path, request: Request) -> dict:
         clock += clip.frames
 
     width, height = _FRAME_SIZES[request.aspect]
-    edit = Edit(clips=clips, cues=cues, output=request.output, width=width, height=height)
+    original_count = len(clips)
+    look, layers = compile_finish(request, shots, clips, cues)
+    edit = Edit(
+        look=look,
+        overlays=layers,
+        clips=clips,
+        cues=cues,
+        output=request.output,
+        width=width,
+        height=height,
+    )
     duration = edit.frames / FPS
     slack = round(request.target_seconds - duration, 9)
     diagnostics = [
         (
-            f"Kept {len(anchors)} protected ranges in {len(clips)} shots. "
-            f"Merged {len(anchors) - len(clips)} touching or overlapping ranges."
+            f"Kept {len(anchors)} protected ranges in {original_count} shots. "
+            f"Merged {len(anchors) - original_count} touching or overlapping ranges."
         ),
         f"Used {clock - required} padding frames. Moved {snapped} edges to quieter audio.",
-        f"Placed {len(cues)} sound cues outside protected dialogue.",
+        f"Placed {len(cues)} sound cues. Music ducks under foreground audio."
+        if request.finish and request.finish.music and request.sounds and request.style != "clean"
+        else f"Placed {len(cues)} sound cues outside protected dialogue.",
+        *(
+            [
+                f"Reserved {request.finish.remix}s for {len(clips) - original_count} replay cuts at 120 BPM."
+            ]
+            if request.finish and request.finish.remix
+            else []
+        ),
         *skipped,
         f"Duration {duration:.3f} s. Budget slack {slack:.3f} s.",
     ]

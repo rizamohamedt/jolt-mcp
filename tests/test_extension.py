@@ -13,9 +13,12 @@ def test_bundle_reproducible_and_complete(tmp_path):
         shutil.copy(root / name, tmp_path)
     shutil.copytree(root / "extension", tmp_path / "extension")
     source = root / "src" / "jolt"
-    files = sorted(p for p in source.iterdir() if p.suffix in {".py", ".html"})
+    files = sorted(p for p in source.iterdir() if p.suffix in {".py", ".html"}) + sorted(
+        (source / "fonts").iterdir()
+    )
     (tmp_path / "src" / "jolt").mkdir(parents=True)
     for path in files:
+        (tmp_path / path.relative_to(root)).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(path, tmp_path / path.relative_to(root))
 
     builder = runpy.run_path(str(tmp_path / "extension" / "build.py"))["build"]
