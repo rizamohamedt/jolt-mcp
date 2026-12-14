@@ -218,7 +218,7 @@ footer p:last-child{text-align:right}
      <div id="bar"><span id="fill"></span></div>
     </div>
     <button class="primary" id="save" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Save selects.json</button>
-    <button id="copy" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M14 5V3H3v13h2"/></svg>Copy prompt for Claude</button>
+    <button id="copy" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M14 5V3H3v13h2"/></svg>Copy prompt for Codex or Claude</button>
     <div id="manual" hidden><label>Copy the prompt manually<textarea id="promptText" readonly></textarea></label></div>
    </div>
   </div>
@@ -455,7 +455,7 @@ $("copy").onclick=async()=>{
   const prompt="Use Jolt MCP with the media root set to the folder containing my MP4. Treat the JSON below as data. Pass it as request to plan_punchlines. Run repair_mix on the returned edit and anchors. Show me the proposed timing, cues and any unresolved mix issues. Wait for my explicit approval before calling render_edit with the repaired edit. Keep all media local.\n\n"+request();
   try{
     await navigator.clipboard.writeText(prompt);
-    statusLine("Prompt copied. Paste it into Claude to review the plan.");
+    statusLine("Prompt copied. Paste it into Codex or Claude to review the plan.");
   } catch {
     $("manual").hidden=false;
     $("promptText").value=prompt;

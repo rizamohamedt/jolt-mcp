@@ -1,8 +1,39 @@
-# Five edits to try in Claude
+# Prompts for Codex and Claude
 
-[Connect Claude to Jolt](install.md), then paste one prompt below. Replace the filenames with files in your media folder. Use a fresh name for each output. For a folder scan, put the recordings directly inside `takes` in your media folder. Times refer to the original recordings in minutes and seconds. For example, `01:12.4` means 72.4 seconds from the start.
+[Connect Jolt to your client](install.md), then paste one prompt below. Replace the filenames with files in your media folder. Use a fresh name for each output. For a folder scan, put the recordings directly inside `takes` in your media folder. Times refer to the original recordings in minutes and seconds. For example, `01:12.4` means 72.4 seconds from the start.
 
-## 1. Give a cooking fail a punchline
+## Start with a camera roll
+
+```text
+Use Jolt to scout the whole takes folder. You can sample frames
+and read short subtitle excerpts. Look for a promise in one clip
+and the opposite happening in another. Build a 25-second troll
+reel in 9:16, hold on the reaction, then replay the promise at
+1.25× zoom. If you can't find that pairing, show me the best
+alternative you actually found. Wait for approval before export.
+```
+
+For more than 64 recordings, ask for pages of `scout_clips` and narrow the selection before calling `build_reel`. To search spoken words without an existing SRT, [configure transcription](transcription.md).
+
+## Keep the pictures and transcript out of chat
+
+```text
+Use Jolt to build a draft from takes with visual=true and troll
+style. Use local sound and picture changes only. No preview_frames,
+transcription or caption excerpts. Give me timestamps and filenames
+for three picks and two alternatives before rendering anything.
+```
+
+## Tighten a draft
+
+```text
+Keep the first line dry. Cut straight to the reaction. Try deadpan
+timing there, then repeat the first line as a callback. Keep the whole
+thing under 15 seconds and retime the existing subtitles. Check the mix
+and ask before writing the new MP4 and SRT.
+```
+
+## Give a cooking fail a punchline
 
 ```text
 Use Jolt to make a troll cut of pancakes.mp4 under 10 seconds.
@@ -12,7 +43,7 @@ Zoom the second shot to 1.3x. Replace its effects with one bonk
 Show me the timing and wait for approval to render flip.mp4.
 ```
 
-## 2. Open a podcast teaser with the best line
+## Open a podcast teaser with the best line
 
 ```text
 Use Jolt’s clean style for a 25-second maximum cut of interview.mp4.
@@ -22,7 +53,7 @@ Leave room for a breath after each. Show me the cut order and length.
 Once I approve, render teaser.mp4 with the original voices only.
 ```
 
-## 3. Find the highlights in a long stream
+## Find the highlights in a long stream
 
 ```text
 Use Jolt’s build_reel on the takes folder. Look for “match point”
@@ -35,7 +66,7 @@ Show me the revised plan before I approve rendering highlights.mp4.
 
 For word search, put `finals.srt` beside `finals.mp4`. Without subtitle files, drop the phrase request and review the audio and picture picks.
 
-## 4. Build a trailer from three recordings
+## Build a trailer from three recordings
 
 ```text
 Use Jolt’s cinema style for a trailer under 15 seconds. In order,
@@ -46,7 +77,7 @@ and flag any unresolved issues. Show me the timeline and effects.
 Wait for my approval before rendering opening-night.mp4.
 ```
 
-## 5. Reuse subtitles after cutting a tutorial
+## Reuse subtitles after cutting a tutorial
 
 ```text
 Use Jolt to open with the result in lesson.mp4 at 03:40–03:45,

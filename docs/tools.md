@@ -119,7 +119,7 @@ uv run --frozen jolt-mcp --root MEDIA render mix.json
 
 ## Offline tools
 
-- [Download Studio](https://github.com/rizamohamedt/jolt-mcp/releases/latest/download/jolt-studio.html). Open it in a browser and choose one MP4. Press `I` and `O` to mark each range. Preview and reorder the selections. Set your budget and style, then choose **Copy prompt for Claude** or **Save selects.json**. Put the original video directly in the media root so its filename matches the request.
+- [Download Studio](https://github.com/rizamohamedt/jolt-mcp/releases/latest/download/jolt-studio.html). Open it in a browser and choose one MP4. Press `I` and `O` to mark each range. Preview and reorder the selections. Set your budget and style, then copy the prompt into Codex or Claude, or choose **Save selects.json**. Put the original video directly in the media root so its filename matches the request.
 - [Download the soundboard](https://github.com/rizamohamedt/jolt-mcp/releases/latest/download/jolt-sounds.html). Open it in a browser, listen to an effect and copy its name into your request. Jolt synthesizes these sounds locally.
 
 [![Jolt Studio with three selections](studio.png)](https://github.com/rizamohamedt/jolt-mcp/releases/latest/download/jolt-studio.html)

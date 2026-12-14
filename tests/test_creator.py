@@ -14,7 +14,7 @@ def test_studio_export(tmp_path):
     filename = _page(tmp_path, "studio.html", False)["output"]
     page = (tmp_path / filename).read_text(encoding="utf-8")
     assert "connect-src 'none'" in page
-    assert "Copy prompt for Claude" in page
+    assert "Copy prompt for Codex or Claude" in page
     assert "selects.json" in page
     with pytest.raises(ValueError):
         _page(tmp_path, filename, False)
