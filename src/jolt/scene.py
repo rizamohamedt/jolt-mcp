@@ -1,18 +1,20 @@
 """Find visual changes in local footage without inferring what the scene depicts."""
 
+from math import ceil
 from pathlib import Path
 
 import numpy as np
 
 from . import engine
+from .scan import RAPID_SECONDS
 
 _LIMIT = 12 * 3600
 _HZ = 2
 _GAP = 3 * _HZ
 
 
-def changes(root: Path, file: str, count: int = 12) -> list[dict]:
-    """Rank sampled visual changes at least three seconds apart in source time.
+def changes(root: Path, file: str, count: int = 12, *, rapid: bool = False) -> list[dict]:
+    """Space visual changes by three seconds, or 1.5 seconds on the rapid sampling grid.
 
     Each timestamp is the later frame of a half-second comparison. The score
     measures pixel differences on a 0–1 scale. Camera movement, flashes and
@@ -20,6 +22,9 @@ def changes(root: Path, file: str, count: int = 12) -> list[dict]:
     """
     if type(count) is not int or not 1 <= count <= 100:
         raise ValueError("count must be between 1 and 100")
+    if type(rapid) is not bool:
+        raise ValueError("Set rapid to true or false")
+    gap = ceil(RAPID_SECONDS * _HZ) if rapid else _GAP
     path = engine._media(root, file)
     info, _ = engine._inspect(path)
     if info["duration"] > _LIMIT:
@@ -83,5 +88,5 @@ def changes(root: Path, file: str, count: int = 12) -> list[dict]:
                 else "Visual change across the frame",
             }
         )
-        scores[max(0, i - _GAP + 1) : i + _GAP] = 0
+        scores[max(0, i - gap + 1) : i + gap] = 0
     return peaks

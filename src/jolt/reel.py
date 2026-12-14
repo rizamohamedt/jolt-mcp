@@ -43,6 +43,14 @@ class Brief(Strict):
         False,
         description="Also look for picture changes. Automatic for files without usable audio.",
     )
+    rapid: bool = Field(
+        False,
+        strict=True,
+        description=(
+            "Allow picks as close as 1.2 seconds apart in one recording for a quick setup "
+            "and payoff. Overlapping ranges play together as one shot."
+        ),
+    )
     output: OutputName = "highlights.mp4"
     aspect: planner.Aspect = "16:9"
     shots: int | None = Field(None, ge=1, le=32, description="Desired maximum number of moments")
@@ -122,8 +130,12 @@ def _inventory(root, brief):
     return found, skipped
 
 
-def _ranked(pool, seconds):
+def _ranked(pool, seconds, *, rapid=False):
     """Group supporting signals per source and spread picks across recordings."""
+    # Apply the same guard across modalities. Allow for floating-point subtraction
+    # when two source timestamps are exactly 1.2 seconds apart.
+    spacing = scan.RAPID_SECONDS - 1e-9 if rapid else max(seconds, 2)
+    support = 0.75 if rapid else 2.2
     by_file = defaultdict(list)
     for hit in pool:
         by_file[hit["file"]].append(hit)
@@ -132,7 +144,7 @@ def _ranked(pool, seconds):
     for hit in pool:
         hit["rank"] = hit["score"] + (0.92 if hit["signal"] == "captions" else 0)
         if any(
-            h["signal"] != hit["signal"] and abs(h["time"] - hit["time"]) <= 2.2
+            h["signal"] != hit["signal"] and abs(h["time"] - hit["time"]) <= support
             for h in by_file[hit["file"]]
         ):
             hit["rank"] += 0.15
@@ -142,18 +154,16 @@ def _ranked(pool, seconds):
         best = max(pool, key=lambda h: h["rank"] - 0.24 * counts[h["file"]])
         counts[best["file"]] += 1
         pool = [
-            h
-            for h in pool
-            if h["file"] != best["file"] or abs(h["time"] - best["time"]) >= max(seconds, 2)
+            h for h in pool if h["file"] != best["file"] or abs(h["time"] - best["time"]) >= spacing
         ]
         yield {k: v for k, v in best.items() if k != "rank"}
 
 
-def _select(pool, media, limit, context, budget):
+def _select(pool, media, limit, context, budget, *, rapid=False):
     """Keep whole caption matches and return source spans even for alternatives."""
     marks, selected, alternatives = [], [], []
     omitted = 0
-    for hit in _ranked(pool, context):
+    for hit in _ranked(pool, context, rapid=rapid):
         name = hit["file"]
         length = media[name]["duration"]
         if hit["signal"] == "captions":
@@ -163,9 +173,13 @@ def _select(pool, media, limit, context, budget):
             mark = _mark(name, hit["time"], length, frames)
             hit.update(start=mark.start, end=mark.end)
 
-        # Use the same outward rounding and end-of-file alignment as the planner.
+        # Charge overlapping rapid picks only for the extra frames they retain.
+        prior = [(i, m) for i, m in enumerate(marks) if m.file == name] if rapid else []
         try:
-            need = planner._shots(name, [(0, mark)], length, 0, 0)[0].minimum
+            shots = planner._shots(name, [*prior, (len(marks), mark)], length, 0, 0)
+            need = sum(shot.minimum for shot in shots)
+            if prior:
+                need -= sum(s.minimum for s in planner._shots(name, prior, length, 0, 0))
         except ValueError:
             omitted += 1
             continue
@@ -178,7 +192,7 @@ def _select(pool, media, limit, context, budget):
                 omitted += 1
             if len(alternatives) < 6:
                 alternatives.append(hit)
-        if (len(marks) == limit or budget < 3) and len(alternatives) == 6:
+        if (len(marks) == limit or (budget < 3 and not rapid)) and len(alternatives) == 6:
             break
     if not marks:
         raise ValueError(
@@ -199,13 +213,18 @@ def assemble(root: Path, brief: Brief) -> dict:
         max(1, math.floor(brief.target_seconds)),
     )
     context = min(12, brief.target_seconds / limit)
+    scan_options = {"rapid": True} if brief.rapid else {}
 
     def scan_recording(name):
         # Finish one decoder before starting the next for the same recording.
         info = media[name]
         warnings = []
         try:
-            audio = scan.scan(root, name, min(64, max(8, limit * 2))) if info["has_audio"] else []
+            audio = (
+                scan.scan(root, name, min(64, max(8, limit * 2)), **scan_options)
+                if info["has_audio"]
+                else []
+            )
         except (ValueError, RuntimeError):
             audio = []
             warnings.append(f"Audio scan unavailable for {name}.")
@@ -214,7 +233,7 @@ def assemble(root: Path, brief: Brief) -> dict:
             try:
                 hits.extend(
                     dict(a, file=name, signal="picture")
-                    for a in scene.changes(root, name, min(40, max(6, limit)))
+                    for a in scene.changes(root, name, min(40, max(6, limit)), **scan_options)
                 )
             except (ValueError, RuntimeError):
                 warnings.append(f"Picture scan unavailable for {name}.")
@@ -251,7 +270,7 @@ def assemble(root: Path, brief: Brief) -> dict:
             "No distinct moments found. Mark ranges manually or supply matching SRT files and a search query."
         )
     marks, selected, alternatives, omitted = _select(
-        pool, media, limit, context, planner._frames(brief.target_seconds)
+        pool, media, limit, context, planner._frames(brief.target_seconds), rapid=brief.rapid
     )
     if omitted:
         notes.append(f"Skipped {omitted} suggested moments that could not fit in full.")

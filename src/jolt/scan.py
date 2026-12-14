@@ -17,6 +17,7 @@ _HZ = 10  # One observation every 100 ms.
 _BLOCK = 20 * _HZ
 _CONTEXT = 8 * _HZ
 _GAP = 4 * _HZ
+RAPID_SECONDS = 1.2
 _LIMIT = 12 * 3600
 _WINDOW = np.hanning(160).astype(np.float32)
 _BANDS = [2, 5, 9, 14, 21, 30, 42, 56]  # FFT bins are 50 Hz apart.
@@ -98,7 +99,8 @@ def _features(previous, block, following):
     return np.where(valid, score, 0), here, contrast, rise, change, bursts
 
 
-def _rank(stream, count):
+def _rank(stream, count, *, rapid=False):
+    gap = round(RAPID_SECONDS * _HZ) if rapid else _GAP
     blocks = _blocks(stream)
     block = next(blocks, None)
     if block is None:
@@ -135,7 +137,7 @@ def _rank(stream, count):
     results = []
     for score, negative_tick, level, reason in sorted(queue, reverse=True):
         tick = -negative_tick
-        if any(abs(tick - other) < _GAP for other in selected):
+        if any(abs(tick - other) < gap for other in selected):
             continue
         selected.append(tick)
         results.append(
@@ -151,10 +153,12 @@ def _rank(stream, count):
     return results
 
 
-def scan(root: Path, file: str, count: int = 12) -> list[dict]:
-    """Rank acoustic contrasts at least four seconds apart. Scores are relative, not probabilities."""
+def scan(root: Path, file: str, count: int = 12, *, rapid: bool = False) -> list[dict]:
+    """Space acoustic contrasts by four seconds, or 1.2 seconds for rapid exchanges."""
     if type(count) is not int or not 1 <= count <= 100:
         raise ValueError("count must be between 1 and 100")
+    if type(rapid) is not bool:
+        raise ValueError("Set rapid to true or false")
     path = engine._media(root, file)
     info = engine._inspect(path)[0]
     if not info["has_audio"]:
@@ -197,7 +201,7 @@ def scan(root: Path, file: str, count: int = 12) -> list[dict]:
     with process:
         timer.start()
         try:
-            results = _rank(process.stdout, count)
+            results = _rank(process.stdout, count, rapid=rapid)
             status = process.wait()
         finally:
             timer.cancel()

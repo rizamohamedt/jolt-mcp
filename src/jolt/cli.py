@@ -136,7 +136,7 @@ def server(root: Path) -> FastMCP:
 
     @app.tool(annotations=READ, meta=REVIEW)
     def build_reel(brief: Brief) -> dict[str, Any]:
-        """Draft a reviewable edit from a chosen folder or list of videos. Rank changes in audio or picture, and optionally search matching local SRT subtitles. Request excerpts only with permission. No export."""
+        """Draft a reviewable edit from a chosen folder or list of videos. Rank changes in audio or picture, and optionally search matching local SRT subtitles. For close setup and reaction pairs, use rapid=true. Request excerpts only with permission. No export."""
         return assemble(root, brief)
 
     @app.tool(annotations=READ, meta=REVIEW)
