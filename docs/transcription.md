@@ -9,7 +9,7 @@ Use `transcribe_clips` when you want to search for a spoken phrase and have no s
 3. Download a GGML model from the [whisper.cpp model repository](https://huggingface.co/ggerganov/whisper.cpp/tree/main). Try `ggml-base.bin` for multilingual speech or `ggml-base.en.bin` for English. Save the model locally.
 4. Set `JOLT_WHISPER_MODEL` to the model's full path in the environment of the **Jolt server**. Restart the client after changing its configuration.
 
-For [manual Claude Desktop setup](install.md#manual-setup), add an `env` field beside `command` and `args` inside the `jolt` entry. Replace the example path with your own.
+For [manual Claude Desktop setup](install.md#claude-desktop), add an `env` field beside `command` and `args` inside the `jolt` entry. Replace the example path with your own.
 
 ```json
 "env": {
@@ -17,7 +17,12 @@ For [manual Claude Desktop setup](install.md#manual-setup), add an `env` field b
 }
 ```
 
-On Windows, use a path such as `C:/Users/Alex/Models/ggml-base.bin`. For a client launched from a shell, set the environment variable there before starting the client.
+On Windows, use a path such as `C:/Users/Alex/Models/ggml-base.bin`. For Codex or Claude Code, pass the model path when registering Jolt. From the media root, choose one command.
+
+```sh
+codex mcp add jolt --env "JOLT_WHISPER_MODEL=$HOME/Models/ggml-base.bin" -- uvx --from git+https://github.com/rizamohamedt/jolt-mcp.git@main jolt-mcp --root "$PWD"
+claude mcp add --transport stdio jolt -e "JOLT_WHISPER_MODEL=$HOME/Models/ggml-base.bin" -- uvx --from git+https://github.com/rizamohamedt/jolt-mcp.git@main jolt-mcp --root "$PWD"
+```
 
 ## Try it in chat
 

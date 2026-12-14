@@ -1,13 +1,16 @@
 # Jolt tool reference
 
-[Install Jolt](install.md) · [Prompts for Claude](recipes.md) · [Folder scans](#draft-a-reel) · [Offline tools](#offline-tools) · [Terminal demo](#terminal-demo)
+[Install Jolt](install.md) · [Prompts for Codex and Claude](recipes.md) · [Folder scans](#draft-a-reel) · [Offline tools](#offline-tools) · [Terminal demo](#terminal-demo)
 
 ## Choose your starting point
 
-Ask Claude for `build_reel` to explore a folder, `suggest_cut` for a quick pass over one recording’s loudest moments or `plan_punchlines` to preserve specific lines. All three return editable plans. Clients that support MCP Apps can display Jolt’s review panel in chat. In other clients, ask for the source filenames, timestamps, cut order and sound cues in text.
+Ask your MCP client for `build_reel` to explore a folder, `suggest_cut` for a quick pass over one recording’s loudest moments or `plan_punchlines` to preserve specific lines. All three return editable plans. Clients that support MCP Apps can display Jolt’s review panel in chat. In other clients, ask for the source filenames, timestamps, cut order and sound cues in text.
 
 | MCP tool | CLI after `jolt-mcp --root MEDIA` | Result |
 | --- | --- | --- |
+| `scout_clips(folder, offset=0, limit=8, excerpts=false)` | MCP only | One page of source metadata, timing ranges and optional speech samples |
+| `preview_frames(ranges)` | MCP only | One JPEG with three frames per range, shared with your client |
+| `transcribe_clips(file or folder, language="auto")` | MCP only | New local SRTs and counts. Requires [whisper.cpp](transcription.md) |
 | `build_reel(brief)` | `reel BRIEF.json` | Draft, candidate moments, alternatives and source coverage |
 | `suggest_cut(file, target_seconds=30, style="playful", output="highlights.mp4")` | MCP only | Single-video draft from audio peaks |
 | `inspect_media(file)` | `inspect FILE` | Duration, dimensions and audio presence |
@@ -22,11 +25,50 @@ Ask Claude for `build_reel` to explore a folder, `suggest_cut` for a quick pass 
 | `render_edit(edit)` | `render EDIT.json` | New H.264 MP4 with stereo AAC |
 | `retime_captions(edit, tracks, output)` | MCP only | New SRT and counts of kept, split, dropped and written cues |
 
-`cut_with_jolt` is also available as an MCP prompt. It takes `file`, `seconds` and `style`. Clients choose how to display prompts.
+If your host supports MCP prompts, try `comedy_reel(folder="takes", seconds=30)` for a batch or `cut_with_jolt(file, seconds, style)` for one recording. You can also [ask directly in chat](recipes.md).
+
+## Scout a large folder
+
+Start with `scout_clips`. It reads one page of metadata at a time, even for still or silent footage. It accepts up to 4,096 direct videos and sorts them by filename. Each page covers 1–8 files. Request the returned `next_offset` until it is null, even when a page only contains skipped files. Avoid changing folder contents mid-scan.
+
+- `items` links each readable recording to a one-based row. `total` counts eligible filenames before probing. `skipped` explains missing rows.
+- If you want the assistant to see images, pass `ranges` to `preview_frames`. Each row samples the range at 10%, 50% and 90%. The JPEG is at most 700 KiB. Timestamps refer to the source. For a closer look, narrow the range. Sampling can miss a brief reaction.
+- To share dialogue, request `excerpts=true`. For each supported SRT up to 2 MiB, the client gets up to three samples from the start, middle and end of the dialogue, truncated to 160 characters each. With excerpts off, scouting checks for matching SRT filenames only.
+- Pick up to 64 paths for a deeper `build_reel` scan, or send selected ranges directly to `plan_punchlines`. The assistant chooses how the clips relate. Audio contrast alone cannot identify a joke.
+
+Jolt reads files and renders locally. The MCP client receives tool results including any requested frames or words. Its own data handling settings apply.
+
+## Direct a callback
+
+This example keeps a prediction, cuts to a reaction, then replays the original line with a tighter crop. Pass this object as `request` to `plan_punchlines` with your own filenames and times.
+
+```json
+{
+  "style": "troll",
+  "aspect": "9:16",
+  "target_seconds": 15,
+  "output": "shortcut.mp4",
+  "ranges": [
+    {"file": "takes/car.mov", "start": 3, "end": 5, "beat": "setup"},
+    {"file": "takes/lost.mp4", "start": 12, "end": 14, "beat": "deadpan"},
+    {"file": "takes/car.mov", "start": 3, "end": 5, "beat": "callback", "replay": true, "zoom": 1.35}
+  ]
+}
+```
+
+| Range option | Effect |
+| --- | --- |
+| `beat` | In troll style, `setup` stays dry, `payoff` adds a sting, `reaction` emphasizes a double take, `deadpan` waits, and `callback` can lead with a rewind. The default `auto` uses the length of the moment and nearby quiet space. |
+| `replay` | Set true on the repeated range to keep it as a separate shot with its own timing, cues and captions. It counts against the same duration limit. |
+| `accent` | Replace automatic effects with a named sound after the protected line. Use `none` for silence. An explicit sound still needs space. See `diagnostics` if it does not fit. |
+| `zoom` | Center the shot at 1× to 3×. Normal framing is 1×. |
+
+The request and reel brief both accept `aspect`. Choose `16:9` (1280 × 720, default), `9:16` (720 × 1280) or `1:1` (1080 × 1080). Mismatched footage gets black padding to keep the whole image visible at 1×.
+
 
 ## Draft a reel
 
-Save this as `brief.json` and put the recordings in `MEDIA/takes`. In the [terminal commands](#terminal-demo), work from a checkout and replace `MEDIA` with your media folder. In Claude, pass the same object as the `brief` argument to `build_reel`.
+Save this as `brief.json` and put the recordings in `MEDIA/takes`. In the [terminal commands](#terminal-demo), work from a checkout and replace `MEDIA` with your media folder. In chat, pass the same object as the `brief` argument to `build_reel`.
 
 ```json
 {
@@ -60,13 +102,13 @@ Each candidate identifies the file, source time, signal, score and reason. Score
 | Picture | Changes between frames sampled twice per second. Set `visual` to true to include these for every source. Jolt also tries this when the audio scan returns no picks. |
 | Captions | Add a `query` of up to 256 characters to search matching files such as `takes/a.srt` for `takes/a.mp4`. Jolt weighs word frequency, exact phrases across up to four adjacent cues and a small English vocabulary for introductions, laughter and reactions. |
 
-Caption matches get priority. Other picks can still appear. The reel scanner reads subtitle text only for a nonempty query and has no built-in transcription. Set `excerpts` to true only if you want to share up to 160 characters per caption hit with the client. Otherwise Jolt returns timing and reasons without subtitle text.
+Caption matches get priority. Other picks can still appear. The reel scanner reads subtitle text only for a nonempty query and never starts speech recognition automatically. Request [local transcription](transcription.md) first if needed. Set `excerpts` to true only if you want to share up to 160 characters per caption hit with the client. Otherwise Jolt returns timing and reasons without subtitle text.
 
-### Review in Claude
+### Review in chat
 
-When the host supports interactive MCP Apps, the panel shows the proposed timeline and the source times. Use **Swap** to choose an available alternative, remove a pick with **×**, or switch styles. The sound buttons preview built-in effects. Check the original recording for context and listen to the finished mix after rendering.
+In clients supporting MCP Apps, select a filename to move the shot, add a replay or change the zoom, sound and beat. **Share 3 frames** sends a preview of that selection to your host. Use **Swap** for a replacement and **Undo** to restore a previous draft. Expand **Timing and sound effects** to inspect protected lines and audition the sounds. Changing the plan resets mix repairs. You can also do all of this in text.
 
-Use **Repair mix** to reduce effects around the marked lines. When you are ready, choose **Export MP4** and **Confirm export**. In a text-only client, ask Claude to show the plan and request your approval before `render_edit`.
+Use **Repair mix** to reduce effects around the marked lines. When you are ready, choose **Export MP4** and **Confirm export**. In a text-only client, ask your assistant to show the plan and request your approval before `render_edit`.
 
 For a revision, edit `request.ranges` in the draft, then pass the revised `request` to `plan_punchlines`. To keep the original plan, review `draft.json` and run the following commands from the checkout. Replace `MEDIA` with the same folder you used for the scan.
 
@@ -89,7 +131,7 @@ uv run --frozen jolt-mcp --root MEDIA render mix.json
 With [uv, Git and FFmpeg installed](install.md#before-you-start), create and edit two silent animated shots.
 
 ```sh
-git clone --branch v0.1.0 https://github.com/rizamohamedt/jolt-mcp.git
+git clone https://github.com/rizamohamedt/jolt-mcp.git
 cd jolt-mcp
 uv run --frozen python examples/demo.py demo
 uv run --frozen jolt-mcp --root demo doctor
@@ -117,7 +159,7 @@ Use a fresh output filename if `reactions.mp4` exists. The CLI accepts a bare ed
 
 [Selects](../examples/selects.json) use source seconds. Mark each line with `file`, `start` and `end`. Set `target_seconds` as an upper bound, `setup` and `reaction` as optional desired handles in seconds (defaults 1.5 and 1). Use `style` to choose `clean`, `playful`, `troll` or `cinema`. Set `sounds` to false to silence automatic effects.
 
-Jolt rounds protected spans outwards, merges touching or overlapping source ranges and keeps the earliest requested position for each merged shot. It can remove up to six frames of optional padding per edge to cut at a quieter point. A short source or a tight gap can leave unused time. It never stretches a clip to fill the budget.
+Jolt rounds protected spans outwards. Unless marked as replays, touching or overlapping source ranges merge at the earliest requested position. It can remove up to six frames of optional padding per edge to cut at a quieter point. A short source or a tight gap can leave unused time. It never stretches a clip to fill the budget.
 
 The resulting `anchors` refer to the **finished timeline**. If you change clip order, duration or start time, regenerate the anchors before checking audio. Changing just the effects preserves anchor timing.
 
