@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 948 354" width="948" height="354" role="img" aria-labelledby="title desc">
+  <title id="title">Jolt in Codex</title>
+  <desc id="desc">A condensed transcript of the Codex CLI run. Two video clips, six sampled frames and a five second MP4.</desc>
+  <rect width="948" height="354" rx="9" fill="#131416"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="19">
+    <text x="32" y="42" fill="#f4f4f3">Codex CLI</text>
+    <text x="157" y="42" fill="#adb2b7">v0.164.0</text>
+    <text x="915" y="42" fill="#adb2b7" text-anchor="end">jolt / stdio</text>
+    <path d="M32 63H916" stroke="#34363b"/>
+    <text x="32" y="103" fill="#92d6ac" font-weight="700">›</text>
+    <text x="60" y="103" fill="#f4f4f3">Use Jolt to cut the takes folder into a five-second troll</text>
+    <text x="60" y="130" fill="#f4f4f3">edit. Preview the frames, replay the funniest bit with a zoom</text>
+    <text x="60" y="157" fill="#f4f4f3">and save it as snooze.mp4.</text>
+    <text x="32" y="211" fill="#92d6ac">✓</text>
+    <text x="60" y="211" fill="#f4f4f3">jolt.scout_clips</text>
+    <text x="355" y="211" fill="#adb2b7" xml:space="preserve">2 clips, 6 seconds</text>
+    <text x="32" y="246" fill="#92d6ac">✓</text>
+    <text x="60" y="246" fill="#f4f4f3">jolt.preview_frames</text>
+    <text x="355" y="246" fill="#adb2b7" xml:space="preserve">6 frames</text>
+    <text x="32" y="281" fill="#92d6ac">✓</text>
+    <text x="60" y="281" fill="#f4f4f3">jolt.audit_mix</text>
+    <text x="355" y="281" fill="#adb2b7" xml:space="preserve">3 cues, 20 ms windows</text>
+    <text x="32" y="316" fill="#92d6ac">✓</text>
+    <text x="60" y="316" fill="#f4f4f3">jolt.render_edit</text>
+    <text x="355" y="316" fill="#92d6ac" xml:space="preserve">snooze.mp4   1280 × 720   5.00s</text>
+  </g>
+</svg>

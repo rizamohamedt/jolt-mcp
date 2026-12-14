@@ -1,18 +1,10 @@
 # Jolt MCP
 
-**Turn a folder of random recordings into a short comedy reel with Codex or Claude.** Jolt is a local MCP server. Your assistant picks the story, Jolt handles the cuts, sound effects and MP4 export.
+A local MCP server that lets **Codex** and **Claude** turn a folder of recordings into a short comedy reel.
 
-[Connect your client](docs/install.md) · [Try a prompt](docs/recipes.md) · [Tools](docs/tools.md) · [Benchmarks](benchmarks/README.md)
+[![A condensed Codex session with Jolt. Two clips become a five-second MP4 with a zoomed replay.](docs/session.svg)](docs/session.md)
 
-## Try it
-
-Put your videos in `takes` inside your media folder. Ask in your usual chat.
-
-> Make a 30-second troll edit from the takes folder. Look for a confident prediction and the moment it goes wrong. Hold on the reaction. You can sample frames and read short subtitle excerpts. Show me the cut before exporting.
-
-If the shot needs work, tell your assistant what to change.
-
-> Drop the drumroll. Give the reaction half a second of silence, punch in 1.3× and check the mix.
+[Watch the result](https://github.com/rizamohamedt/jolt-mcp/raw/refs/heads/main/docs/codex.mp4) · [Replay this session](docs/session.md) · [Benchmarks](benchmarks/README.md) · [Tool reference](docs/tools.md)
 
 ## Connect
 
@@ -31,6 +23,16 @@ claude mcp add --transport stdio jolt -- uvx --from git+https://github.com/rizam
 ```
 
 [Claude Desktop and troubleshooting](docs/install.md) · [Local transcription](docs/transcription.md)
+
+## Try it on your recordings
+
+Put your clips in a `takes` subfolder, reopen your client, then ask:
+
+> Use Jolt on the takes folder. Make a 30-second troll edit. Look for a confident prediction and the moment it goes wrong. You can preview frames and read short subtitle excerpts. Show me the cut before exporting.
+
+> Lose the drumroll. Let the reaction hang for a second, then replay the prediction with a slow beat before the punchline.
+
+[More prompts](docs/recipes.md)
 
 ## What leaves your computer?
 

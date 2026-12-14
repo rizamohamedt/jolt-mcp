@@ -21,7 +21,7 @@ Create synthetic clips with `uv run --frozen python examples/demo.py demo`. Rend
 uv run --frozen --with espeakng-loader==0.2.4 python examples/compare.py demo-ab
 ```
 
-Regenerate the banner with `node examples/banner.mjs`. Build a new soundboard with `uv run --frozen jolt-mcp --root demo soundboard`.
+To reproduce the [Codex session](docs/session.md), generate the two clips under `demo/takes` and render `examples/codex.json`. Build a new soundboard with `uv run --frozen jolt-mcp --root demo soundboard`.
 
 For a new cue, include its duration, timing hint and a test for stereo output, deterministic synthesis and peak level. For planner changes, include an example showing which source frames should survive. Use synthetic or explicitly shareable media for tests, issues and examples.
 
