@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "jolt-mcp",
   "display_name": "Jolt",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Connect Jolt to turn local recordings into a short comedy reel in chat.",
   "long_description": "Choose one dedicated media folder. Jolt reads local clips and subtitles there and writes new files alongside them. It requires FFmpeg and ffprobe on PATH with libx264 and AAC support. The optional soundboard also requires libmp3lame. The first launch may download Python and project dependencies through uv.",
   "author": {
