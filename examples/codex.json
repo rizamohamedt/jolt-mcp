@@ -1,0 +1,40 @@
+{
+  "output": "snooze.mp4",
+  "clips": [
+    {
+      "file": "takes/shot1.mp4",
+      "start": 0,
+      "duration": 1.5
+    },
+    {
+      "file": "takes/shot2.mp4",
+      "start": 0,
+      "duration": 2.3
+    },
+    {
+      "file": "takes/shot2.mp4",
+      "start": 1,
+      "duration": 1.2,
+      "zoom": 1.35
+    }
+  ],
+  "cues": [
+    {
+      "sound": "clock",
+      "at": 0,
+      "gain_db": -12,
+      "duration": 1.4
+    },
+    {
+      "sound": "boing",
+      "at": 2.2,
+      "gain_db": -8
+    },
+    {
+      "sound": "rewind",
+      "at": 3.8,
+      "gain_db": -10,
+      "duration": 0.5
+    }
+  ]
+}
