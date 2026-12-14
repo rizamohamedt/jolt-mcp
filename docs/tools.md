@@ -12,7 +12,7 @@ Ask Claude for `build_reel` to explore a folder, `suggest_cut` for a quick pass 
 | `suggest_cut(file, target_seconds=30, style="playful", output="highlights.mp4")` | MCP only | Single-video draft from audio peaks |
 | `inspect_media(file)` | `inspect FILE` | Duration, dimensions and audio presence |
 | `find_moments(file, count=6)` | `moments FILE --count 6` | 200 ms RMS peaks spaced three seconds apart |
-| `list_sounds(details=true)` | `sounds` | Names and lengths, with optional performance hints over MCP |
+| `list_sounds(details=false)` | `sounds` | Names and lengths. Set `details` to true for hints over MCP. |
 | `audition_cue(sound)` | Review app only | Up to three seconds of the built-in sound |
 | `create_studio()` | `studio` | New offline marker page in the media folder |
 | `create_soundboard()` | `soundboard` | New offline soundboard, requires FFmpeg with libmp3lame |
