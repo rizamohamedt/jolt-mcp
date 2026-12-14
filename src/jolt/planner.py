@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from itertools import pairwise
 from math import ceil, floor
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 import numpy as np
 from pydantic import Field, model_serializer, model_validator
@@ -13,6 +13,16 @@ from . import engine
 from .model import DURATIONS, FPS, Clip, Cue, Edit, Sound, Strict, source
 
 Beat = Literal["auto", "setup", "payoff", "reaction", "callback", "deadpan"]
+Aspect = Annotated[
+    Literal["16:9", "9:16", "1:1"],
+    Field(
+        description=(
+            "Choose landscape 1280×720, portrait 720×1280 or square 1080×1080. "
+            "Clips retain their proportions with black padding where needed."
+        )
+    ),
+]
+_FRAME_SIZES = {"16:9": (1280, 720), "9:16": (720, 1280), "1:1": (1080, 1080)}
 
 
 class Range(Strict):
@@ -70,6 +80,7 @@ class Request(Strict):
     ranges: list[Range] = Field(min_length=1, max_length=120)
     target_seconds: float = Field(ge=0.1, le=600)
     output: str = "rough-cut.mp4"
+    aspect: Aspect = "16:9"
     setup: float = Field(1.5, ge=0, le=600, description="Desired seconds before each line")
     reaction: float = Field(1.0, ge=0, le=600, description="Desired seconds after each line")
     style: Literal["clean", "playful", "troll", "cinema"] = Field(
@@ -320,7 +331,8 @@ def plan(root: Path, request: Request) -> dict:
                 _punctuate(cues, request.style, index, clock, line_in, line_out, clip.frames)
         clock += clip.frames
 
-    edit = Edit(clips=clips, cues=cues, output=request.output)
+    width, height = _FRAME_SIZES[request.aspect]
+    edit = Edit(clips=clips, cues=cues, output=request.output, width=width, height=height)
     duration = edit.frames / FPS
     slack = round(request.target_seconds - duration, 9)
     diagnostics = [

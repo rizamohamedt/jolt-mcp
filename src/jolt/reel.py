@@ -44,6 +44,7 @@ class Brief(Strict):
         description="Also look for picture changes. Automatic for files without usable audio.",
     )
     output: OutputName = "highlights.mp4"
+    aspect: planner.Aspect = "16:9"
     shots: int | None = Field(None, ge=1, le=32, description="Desired maximum number of moments")
 
     @model_validator(mode="after")
@@ -259,6 +260,7 @@ def assemble(root: Path, brief: Brief) -> dict:
         target_seconds=brief.target_seconds,
         style=brief.style,
         output=brief.output,
+        aspect=brief.aspect,
         setup=min(6, context * 0.55),
         reaction=min(4, context * 0.35),
     )
