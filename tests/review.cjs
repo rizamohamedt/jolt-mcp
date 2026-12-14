@@ -100,6 +100,11 @@ async function run(browser) {
         if (m.method === "tools/call") {
           const { name, arguments: args } = m.params;
           window.calls.push(name);
+          if (name === "preview_frames") {
+            const jpeg = document.createElement("canvas").toDataURL("image/jpeg").split(",")[1];
+            reply({id: m.id, result:{content:[{type:"image",mimeType:"image/jpeg",data:jpeg}]}});
+            return;
+          }
           const payload =
             name === "plan_punchlines"
               ? plan(args.request)
@@ -137,11 +142,15 @@ async function run(browser) {
   await app.locator("#previews button").first().waitFor({ state: "hidden", timeout: 2000 });
   await click("Style troll");
   await click("Adjust pick 1");
+  assert.equal(await page.evaluate(() => window.calls.includes("preview_frames")), false);
+  await click("Share 3 frames with this client");
+  await app.locator("#alternates img").waitFor();
   await app.getByLabel("Beat", { exact: true }).selectOption("deadpan");
   await app.getByLabel("Zoom", { exact: true }).selectOption("1.5");
   await click("Apply");
   await app.getByText("deadpan · 1.5×", { exact: true }).waitFor({ timeout: 3000 });
   await click("Adjust pick 1");
+  assert.equal(await app.locator("#alternates img").count(), 0);
   await click("Move later");
   await app.locator(".tune").first().filter({hasText:"Outtakes.mp4"}).waitFor({ timeout: 3000 });
   await click("Adjust pick 1");

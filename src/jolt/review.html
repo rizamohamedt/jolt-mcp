@@ -4,7 +4,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+    content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
   />
   <title>Jolt MCP · Review</title>
   <style>
@@ -92,6 +92,7 @@
     .options { display:flex; align-items:center; gap: 8px; flex-wrap: wrap; margin: 12px 0 }
     .options label { display: flex; align-items:center; gap:6px; color:var(--hint) }
     .options select { max-width: 112px }
+    #alternates img { display:block; width:100%; margin-top:12px }
     #alternates h2 { overflow-wrap:anywhere }
     #alternates > button { margin:12px 6px 0 0 }
     #alternates { border-top: 1px solid var(--rule); padding: 16px 0 }
@@ -427,7 +428,23 @@
       later.disabled = i === data.request.ranges.length - 1;
       replay.disabled = data.request.ranges.length >= 120;
       const actions = node("div", null, "options");
-      actions.append(earlier, later, replay);
+      const frames = button("Share 3 frames", () => apply("Requesting three source frames…", async () => {
+        const result = await request("tools/call", {
+          name: "preview_frames",
+          arguments: { ranges: [{file:r.file, start:r.start, end:r.end}] },
+        });
+        if (result?.isError) throw new Error(result.content?.[0]?.text || "Preview unavailable.");
+        const shot = result?.content?.find(c => c.type === "image" && c.mimeType === "image/jpeg");
+        if (!shot?.data) throw new Error("This host did not return a JPEG. Ask in chat for a preview.");
+        const image = node("img");
+        image.alt = "Three samples of " + files(r) + " in time order";
+        image.src = "data:image/jpeg;base64," + shot.data;
+        await image.decode();
+        actions.after(image);
+        frames.disabled = true;
+        notice("Three source frames shared with your MCP client.");
+      }), "Share 3 frames with this client");
+      actions.append(earlier, later, replay, frames);
       const settings = node("div", null, "options");
       function field(name, values, value) {
         const label = node("label", name), select = node("select");
@@ -449,7 +466,11 @@
           accent: accent.value === "auto" ? null : accent.value
         });
       }));
-      const close = button("Close", () => { pane.hidden = true; });
+      const close = button("Close", () => {
+        pane.hidden = true;
+        pane.replaceChildren();
+        $("list").querySelectorAll(".tune")[i]?.focus();
+      });
       pane.append(actions, settings, node("p", "Beat controls use Troll style. A replay adds another shot at the end."), applyBeat, close);
       pane.scrollIntoView({ block: "nearest" });
       close.focus({ preventScroll:true });
@@ -555,6 +576,7 @@
       }
       $("count").textContent = alternatives.length ? alternatives.length + " alternatives" : "Source time";
       $("alternates").hidden = true;
+      $("alternates").replaceChildren();
       req.ranges.forEach((r, i) => {
         const row = node("div", null, "row"),
           file = node("div", null, "file"),
