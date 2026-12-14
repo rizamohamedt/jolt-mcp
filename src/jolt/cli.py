@@ -23,6 +23,7 @@ from .reel import Brief, assemble
 from .repair import repair
 from .storyboard import storyboard
 from .suggest import suggest
+from .transcribe import transcribe, transcribe_folder
 
 
 def _page(root: Path, output: str, board: bool):
@@ -149,6 +150,19 @@ def server(root: Path) -> FastMCP:
     def render_edit(edit: Edit) -> dict[str, Any]:
         """Cut and join local shots into a new MP4. Punch in with zoom, mix optional WAV and timed sound cues. The output must be a new filename."""
         return engine.render(root, edit)
+
+    @app.tool(annotations=WRITE)
+    def transcribe_clips(
+        file: str | None = None, folder: str | None = None, language: str = "auto"
+    ) -> dict[str, Any]:
+        """Write missing SRTs with local whisper.cpp for one video OR one folder, on request.
+        Requires whisper-cli and JOLT_WHISPER_MODEL on the server. Returns counts and paths,
+        never transcript text. Use a language code such as en or ml, or auto for detection."""
+        if (file is None) == (folder is None):
+            raise ValueError("Choose exactly one file or folder")
+        if file is not None:
+            return transcribe(root, file, language)
+        return transcribe_folder(root, folder, language)
 
     @app.tool(annotations=WRITE)
     def retime_captions(edit: Edit, tracks: dict[str, str], output: str) -> dict[str, Any]:

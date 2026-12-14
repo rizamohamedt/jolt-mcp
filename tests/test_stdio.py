@@ -53,6 +53,12 @@ async def exercise(root):
         assert (root / "jolt-studio.html").exists()
         source = await call(session, "inspect_media", file="silent.mp4")
         assert source["duration"] == 1 and not source["has_audio"]
+        for invalid in ({}, {"file": "silent.mp4", "folder": "."}):
+            result = await session.call_tool("transcribe_clips", invalid)
+            assert result.isError and "exactly one" in result.content[0].text
+        report = await call(session, "transcribe_clips", folder=".")
+        assert report["written"] == 0 and report["skipped"][0]["file"] == "silent.mp4"
+        assert not (root / "silent.srt").exists()
         plan = await call(
             session,
             "plan_punchlines",
