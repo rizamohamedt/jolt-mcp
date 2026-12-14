@@ -89,6 +89,7 @@ uv run --frozen jolt-mcp --root MEDIA reel brief.json > draft.json
 
 - **Choose one input.** Set `folder` to a relative directory or `.` for the media root. Jolt scans direct files only, skipping hidden files and symlinks. For handpicked sources, replace the folder field with `"files": ["takes/a.mp4", "takes/b.mov"]`.
 - **Set a ceiling.** A brief allows 1–600 seconds and up to 32 shots. Defaults are 30 seconds and roughly one shot per six seconds. Available footage, spacing and complete caption matches can result in a shorter cut.
+- **Catch a quick reaction.** Set `rapid` to true for fast exchanges. Audio picks can be 1.2 seconds apart and picture changes 1.5 seconds apart. Overlapping picks share footage. Subtitles retain their own spacing rules. See [the paired test](../benchmarks/rapid.md).
 - **Choose a style.** `clean` preserves the original audio without adding cues. `playful` adds light accents, `troll` uses comic effects and `cinema` adds dramatic cues.
 - **Check coverage.** Look at `sources.scanned`, `sources.seconds`, `sources.with_subtitles`, `sources.skipped` and `notes`. A file can be scanned without appearing in the final picks. The planner favours different recordings and spaces picks from the same source. It can return up to six alternatives.
 
