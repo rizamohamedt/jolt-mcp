@@ -39,12 +39,20 @@ class Range(Strict):
     zoom: float = Field(
         1, ge=1, le=3, description="Centered punch-in for the whole shot. 1 keeps the full frame."
     )
+    replay: bool = Field(
+        False,
+        strict=True,
+        description=(
+            "Keep this entry as its own shot in request order, even if it overlaps another. "
+            "For a callback, list the original range again with replay=true and beat='callback'."
+        ),
+    )
 
     @model_serializer(mode="wrap")
     def _compact(self, handler):
         # Keep ordinary selects interchangeable with the original file/start/end triples.
         data = handler(self)
-        for name in ("beat", "accent", "zoom"):
+        for name in ("beat", "accent", "zoom", "replay"):
             if data.get(name) == type(self).model_fields[name].default:
                 data.pop(name, None)
         return data
@@ -108,11 +116,11 @@ class _Shot:
 
 
 def _shots(file, marks, duration, setup, reaction):
-    """Round outwards, merge duplicate dialogue, and divide shared source gaps."""
+    """Divide gaps among ordinary shots. Each replay gets its own source handles."""
     last = _frames(duration)
     if last < 3:
         raise ValueError(f"{file} is shorter than the minimum clip length")
-    shots = []
+    shots, replays = [], []
     for index, mark in sorted(marks, key=lambda m: m[1].start):
         if mark.end > duration:
             raise ValueError(f"Range {index + 1} ends beyond {file}")
@@ -121,7 +129,7 @@ def _shots(file, marks, duration, setup, reaction):
         shift = max(0.0, duration - last / FPS) if mark.end > last / FPS else 0.0
         first = min(_frames(mark.start - shift), last - 3)
         stop = max(first + 3, ceil(round((mark.end - shift) * FPS, 9)))
-        if shots and first <= shots[-1].stop:
+        if not mark.replay and shots and first <= shots[-1].stop:
             prev = shots.pop()
             combined = prev.marks + [(index, mark)]
             shift = max(shift, prev.shift)
@@ -131,15 +139,23 @@ def _shots(file, marks, duration, setup, reaction):
             combined = [(index, mark)]
         if first < 0:
             raise ValueError(f"No whole-frame cut of {file} can preserve both endpoints")
-        shots.append(_Shot(file, first, stop, combined, shift))
+        shot = _Shot(file, first, stop, combined, shift)
+        if mark.replay:
+            shot.before = min(setup, first)
+            shot.after = min(reaction, last - stop)
+            replays.append(shot)
+        else:
+            shots.append(shot)
 
+    if not shots:
+        return replays
     shots[0].before = min(setup, shots[0].first)
     shots[-1].after = min(reaction, last - shots[-1].stop)
     for left, right in pairwise(shots):
         # Share this gap only once, even when these shots will play out of order.
         gap = right.first - left.stop
         left.after, right.before = _apportion([reaction, setup], gap)
-    return shots
+    return shots + replays
 
 
 def _apportion(wants: list[int], available: int) -> list[int]:
@@ -230,7 +246,7 @@ def _quiet_move(
 
 
 def plan(root: Path, request: Request) -> dict:
-    """Plan cuts in request order. Overlapping marks share their earliest slot."""
+    """Overlaps share their earliest slot unless explicitly requested as replays."""
     root = root.resolve(strict=True)
     by_file = {}
     for index, mark in enumerate(request.ranges):
