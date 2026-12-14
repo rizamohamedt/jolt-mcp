@@ -9,7 +9,11 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from . import engine, planner, scan, scene, semantic
+from .audit import Span
+from .finish import available
 from .model import FPS, Edit, Strict, source
+from .repair import repair
+from .style import Finish
 from .suggest import _mark
 
 OutputName = Edit.model_fields["output"].rebuild_annotation()
@@ -51,15 +55,47 @@ class Brief(Strict):
             "and payoff. Overlapping ranges play together as one shot."
         ),
     )
+    finish: Finish | None = None
     output: OutputName = "highlights.mp4"
     aspect: planner.Aspect = "16:9"
-    shots: int | None = Field(None, ge=1, le=32, description="Desired maximum number of moments")
+    shots: int | None = Field(None, ge=1, le=96, description="Desired maximum number of moments")
 
     @model_validator(mode="after")
     def exclusive(self):
         if (self.files is None) == (self.folder is None):
             raise ValueError("Choose either a folder or a list of files")
         return self
+
+
+class ComedyBrief(Brief):
+    """Scan, mix and write one finished video on an explicit request to export."""
+
+    rapid: bool = Field(True, strict=True)
+    visual: bool = True
+    style: Literal["clean", "playful", "troll", "cinema"] = "troll"
+    aspect: planner.Aspect = "1:1"
+    finish: Finish = Field(default_factory=Finish)
+    output: OutputName = "comedy.mp4"
+    excerpts: Literal[False] = False
+
+
+def render_folder(root: Path, brief: ComedyBrief) -> dict:
+    proposal = assemble(root, brief)
+    fixed = repair(
+        root,
+        Edit.model_validate(proposal["edit"]),
+        [Span.model_validate(a) for a in proposal["anchors"]],
+    )
+    edit = Edit.model_validate(fixed["edit"])
+    result = engine.render(root, edit)
+    return {
+        **result,
+        "sources": proposal["sources"],
+        "moments": len(proposal["candidates"]),
+        "timeline": [c.model_dump(include={"file", "start", "duration"}) for c in edit.clips],
+        "mix": {k: fixed[k] for k in ("added_dips", "inactive_indices", "unresolved_indices")},
+        "notes": proposal["notes"],
+    }
 
 
 def _ordered(task, items):
@@ -206,13 +242,14 @@ def assemble(root: Path, brief: Brief) -> dict:
     root = root.resolve(strict=True)
     if (root / brief.output).exists() or (root / brief.output).is_symlink():
         raise ValueError("Choose a new output filename")
+    seconds = available(brief.target_seconds, brief.finish)
     media, skipped = _inventory(root, brief)
     limit = min(
-        brief.shots or max(1, round(brief.target_seconds / 6)),
-        32,
-        max(1, math.floor(brief.target_seconds)),
+        brief.shots or max(1, round(seconds / 6)),
+        96,
+        max(1, math.floor(seconds)),
     )
-    context = min(12, brief.target_seconds / limit)
+    context = min(12, seconds / limit)
     scan_options = {"rapid": True} if brief.rapid else {}
 
     def scan_recording(name):
@@ -221,7 +258,7 @@ def assemble(root: Path, brief: Brief) -> dict:
         warnings = []
         try:
             audio = (
-                scan.scan(root, name, min(64, max(8, limit * 2)), **scan_options)
+                scan.scan(root, name, min(100, max(8, limit * 2)), **scan_options)
                 if info["has_audio"]
                 else []
             )
@@ -233,7 +270,7 @@ def assemble(root: Path, brief: Brief) -> dict:
             try:
                 hits.extend(
                     dict(a, file=name, signal="picture")
-                    for a in scene.changes(root, name, min(40, max(6, limit)), **scan_options)
+                    for a in scene.changes(root, name, min(100, max(6, limit)), **scan_options)
                 )
             except (ValueError, RuntimeError):
                 warnings.append(f"Picture scan unavailable for {name}.")
@@ -270,7 +307,7 @@ def assemble(root: Path, brief: Brief) -> dict:
             "No distinct moments found. Mark ranges manually or supply matching SRT files and a search query."
         )
     marks, selected, alternatives, omitted = _select(
-        pool, media, limit, context, planner._frames(brief.target_seconds), rapid=brief.rapid
+        pool, media, limit, context, planner._frames(seconds), rapid=brief.rapid
     )
     if omitted:
         notes.append(f"Skipped {omitted} suggested moments that could not fit in full.")
@@ -280,6 +317,7 @@ def assemble(root: Path, brief: Brief) -> dict:
         style=brief.style,
         output=brief.output,
         aspect=brief.aspect,
+        finish=brief.finish,
         setup=min(6, context * 0.55),
         reaction=min(4, context * 0.35),
     )

@@ -110,7 +110,7 @@ def test_brief_constraints_and_limits(rushes, monkeypatch):
         {},
         {"files": []},
         {"folder": ".", "files": ["one.mp4"]},
-        {"folder": ".", "shots": 33},
+        {"folder": ".", "shots": 97},
         {"files": ["one.mp4"] * 65},
         {"folder": ".", "output": "../escaped.mp4"},
         {"folder": ".", "target_seconds": 601},

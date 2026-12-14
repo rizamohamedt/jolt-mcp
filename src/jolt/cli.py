@@ -19,10 +19,11 @@ from .captions import retime
 from .model import DURATIONS, Edit, Sound
 from .planner import Range, Request, plan
 from .reactions import HINTS
-from .reel import Brief, assemble
+from .reel import Brief, ComedyBrief, assemble, render_folder
 from .repair import repair
 from .scout import scout
 from .storyboard import storyboard
+from .style import Finish
 from .suggest import suggest
 from .transcribe import transcribe, transcribe_folder
 
@@ -136,8 +137,17 @@ def server(root: Path) -> FastMCP:
 
     @app.tool(annotations=READ, meta=REVIEW)
     def build_reel(brief: Brief) -> dict[str, Any]:
-        """Draft a reviewable edit from a chosen folder or list of videos. Rank changes in audio or picture, and optionally search matching local SRT subtitles. For close setup and reaction pairs, use rapid=true. Request excerpts only with permission. No export."""
+        """Draft a reviewable edit from a chosen folder or list of videos. Rank changes in audio or picture, and optionally search matching local SRT subtitles. For close setup and reaction pairs, use rapid=true. Set finish for captions, music and optional remix. Request excerpts only with permission. No export."""
         return assemble(root, brief)
+
+    @app.tool(annotations=WRITE)
+    def render_comedy(brief: ComedyBrief) -> dict[str, Any]:
+        """Only on request to export immediately. Scan up to 64 recordings, choose timing
+        highlights, mix, repair and write one new square MP4. Uses audio and picture changes,
+        plus local SRT search with query. Existing SRTs burn in by default. Set finish.title,
+        finish.watermark or finish.remix (0, 4, 8, 12 seconds) as desired. No transcript text or
+        previews returned. For a review before export, use build_reel with finish instead."""
+        return render_folder(root, brief)
 
     @app.tool(annotations=READ, meta=REVIEW)
     def suggest_cut(
@@ -151,7 +161,7 @@ def server(root: Path) -> FastMCP:
 
     @app.tool(annotations=READ, meta=REVIEW)
     def plan_punchlines(request: Request) -> dict[str, Any]:
-        """Build an editable cut around marked source lines under a time limit. Returns edit and anchors in final timeline seconds. Does not render."""
+        """Build an editable cut around marked source lines under a time limit. Use range.graphic, label, line and crop for visual jokes. Use finish for music, captions, title, watermark and a timed remix. Returns edit and anchors in final timeline seconds. Does not render."""
         return {**plan(root, request), "request": request.model_dump(mode="json")}
 
     @app.tool(annotations=READ)
@@ -166,7 +176,7 @@ def server(root: Path) -> FastMCP:
 
     @app.tool(annotations=WRITE)
     def render_edit(edit: Edit) -> dict[str, Any]:
-        """Cut and join local shots into a new MP4. Punch in with zoom, mix optional WAV and timed sound cues. The output must be a new filename."""
+        """Cut and join local shots into a new MP4. Keep look, overlays, clips, WAV and timed cues from the approved edit. The output must be a new filename."""
         return engine.render(root, edit)
 
     @app.tool(annotations=WRITE)
@@ -214,6 +224,7 @@ def server(root: Path) -> FastMCP:
             "Use plan_punchlines with style='troll' and ranges in story order. Mark a promise "
             "as beat='setup', let the reaction breathe, and only when it adds to the joke, "
             "repeat an earlier range with replay=true, beat='callback' and a modest zoom. "
+            "Use finish with captions and music. Attach visual jokes to ranges using graphic and label. "
             "Don't ask me to find timestamps. Keep static shots when the context warrants it. "
             "Report what you inspected, source times, duration and any uncertainty. "
             "Check the mix with repair_mix and wait for approval before render_edit."
@@ -260,6 +271,19 @@ def main():
     sub.add_parser("plan", help="Plan cuts around protected source ranges").add_argument(
         "request", type=Path
     )
+    comedy = sub.add_parser("comedy", help="Scan, mix and export immediately to a new MP4")
+    comedy.add_argument("folder")
+    comedy.add_argument("--seconds", type=float, default=30)
+    comedy.add_argument("--shots", type=int)
+    comedy.add_argument("--query", default="")
+    comedy.add_argument("--aspect", choices=["1:1", "9:16", "16:9"], default="1:1")
+    comedy.add_argument("--title", default="")
+    comedy.add_argument("--watermark", default="")
+    comedy.add_argument("--remix", type=int, choices=[0, 4, 8, 12], default=0)
+    comedy.add_argument("--framing", choices=["stage", "fill", "fit"], default="stage")
+    comedy.add_argument("--no-captions", action="store_true")
+    comedy.add_argument("--no-music", action="store_true")
+    comedy.add_argument("--output", default="comedy.mp4")
     for name in ("audit", "repair"):
         sub.add_parser(name, help="Read a JSON object with edit and anchors").add_argument(
             "bundle", type=Path
@@ -290,6 +314,27 @@ def main():
             if not all(enc in encoders for enc in (b" libx264 ", b" aac ")):
                 raise ValueError("FFmpeg needs the libx264 and AAC encoders")
             result = {"ffmpeg": "ok", "ffprobe": "ok", "sounds": len(DURATIONS)}
+        elif args.command == "comedy":
+            finish = Finish(
+                title=args.title,
+                watermark=args.watermark,
+                remix=args.remix,
+                framing=args.framing,
+                captions=not args.no_captions,
+                music=not args.no_music,
+            )
+            result = render_folder(
+                root,
+                ComedyBrief(
+                    folder=args.folder,
+                    target_seconds=args.seconds,
+                    shots=args.shots,
+                    query=args.query,
+                    aspect=args.aspect,
+                    finish=finish,
+                    output=args.output,
+                ),
+            )
         elif args.command == "reel":
             result = assemble(root, Brief.model_validate_json(args.brief.read_bytes()))
         elif args.command == "plan":

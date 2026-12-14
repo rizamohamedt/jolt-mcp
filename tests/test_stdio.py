@@ -142,6 +142,20 @@ async def exercise(root):
         assert info["duration"] == pytest.approx(0.8)
         assert info["has_audio"]
 
+        automatic = {
+            **brief,
+            "files": ["silent.mp4"],
+            "output": "auto.mp4",
+            "target_seconds": 5,
+            "finish": {"remix": 4, "watermark": "DEMO"},
+        }
+        del automatic["folder"]
+        done = await call(session, "render_comedy", brief=automatic)
+        assert done["output"] == "auto.mp4" and done["caption_tracks"] == 1
+        assert done["duration"] <= 5 and len(done["timeline"]) == 9
+        assert "Hello" not in json.dumps(done)
+        assert (await session.call_tool("render_comedy", {"brief": automatic})).isError
+
 
 @pytest.mark.skipif(
     not shutil.which("ffmpeg") or not shutil.which("ffprobe"), reason="FFmpeg required"
