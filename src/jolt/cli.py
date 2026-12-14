@@ -7,6 +7,7 @@ import re
 import shutil
 import tempfile
 from pathlib import Path
+from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
@@ -18,6 +19,7 @@ from .captions import retime
 from .model import DURATIONS, Edit, Sound
 from .planner import Request, plan
 from .reactions import HINTS
+from .reel import Brief, assemble
 from .repair import repair
 from .suggest import suggest
 
@@ -40,6 +42,8 @@ def _page(root: Path, output: str, board: bool):
     return {"output": output, "next": "Open this local HTML file in your browser."}
 
 
+REVIEW_URI = "ui://jolt/review.html"
+REVIEW = {"ui": {"resourceUri": REVIEW_URI}}
 READ = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
 WRITE = ToolAnnotations(
     readOnlyHint=False, destructiveHint=False, openWorldHint=False, idempotentHint=False
@@ -56,7 +60,7 @@ def server(root: Path) -> FastMCP:
     )
 
     @app.tool(annotations=READ)
-    def inspect_media(file: str) -> dict:
+    def inspect_media(file: str) -> dict[str, Any]:
         """Read duration, dimensions and audio presence for one local media file."""
         return engine.probe(root, file)
 
@@ -66,7 +70,7 @@ def server(root: Path) -> FastMCP:
         return engine.moments(root, file, count)
 
     @app.tool(annotations=READ)
-    def list_sounds(details: bool = False) -> dict:
+    def list_sounds(details: bool = False) -> dict[str, Any]:
         """Get built-in sound names and lengths in seconds. loop and rhythm share a 120 BPM grid."""
         if not details:
             return DURATIONS
@@ -94,52 +98,62 @@ def server(root: Path) -> FastMCP:
         return {key: {"seconds": seconds, "use": guide[key]} for key, seconds in DURATIONS.items()}
 
     @app.tool(annotations=READ, meta={"ui": {"visibility": ["app"]}})
-    def audition_cue(sound: Sound) -> dict:
+    def audition_cue(sound: Sound) -> dict[str, Any]:
         """Play a short built-in sound preview in a supporting host. No project audio."""
         return audition(sound)
 
-    @app.tool(annotations=READ)
+    @app.resource(REVIEW_URI, mime_type="text/html;profile=mcp-app")
+    def review() -> str:
+        """Interactive review of proposed shots and sound cues."""
+        return Path(__file__).with_name("review.html").read_text(encoding="utf8")
+
+    @app.tool(annotations=READ, meta=REVIEW)
+    def build_reel(brief: Brief) -> dict[str, Any]:
+        """Draft a reviewable edit from a chosen folder or list of videos. Rank changes in audio or picture, and optionally search matching local SRT subtitles. Request excerpts only with permission. No export."""
+        return assemble(root, brief)
+
+    @app.tool(annotations=READ, meta=REVIEW)
     def suggest_cut(
         file: str,
         target_seconds: float = 30,
         style: str = "playful",
         output: str = "highlights.mp4",
-    ) -> dict:
+    ) -> dict[str, Any]:
         """Make a quick first cut of one video from audio peaks. Returns a draft only. Review candidate timestamps with the creator before exporting."""
         return suggest(root, file, target_seconds, style, output)
 
-    @app.tool(annotations=READ)
-    def plan_punchlines(request: Request) -> dict:
+    @app.tool(annotations=READ, meta=REVIEW)
+    def plan_punchlines(request: Request) -> dict[str, Any]:
         """Build an editable cut around marked source lines under a time limit. Returns edit and anchors in final timeline seconds. Does not render."""
-        return plan(root, request)
+        return {**plan(root, request), "request": request.model_dump(mode="json")}
 
     @app.tool(annotations=READ)
-    def audit_mix(edit: Edit, anchors: list[Span]) -> dict:
+    def audit_mix(edit: Edit, anchors: list[Span]) -> dict[str, Any]:
         """Compare generated cues against active foreground inside marked final timeline ranges, before encoding. Energy is not speech recognition."""
         return audit(root, edit, anchors)
 
     @app.tool(annotations=READ)
-    def repair_mix(edit: Edit, anchors: list[Span]) -> dict:
+    def repair_mix(edit: Edit, anchors: list[Span]) -> dict[str, Any]:
         """Return a revised edit with removable cue dips and before/after exposure measurements. Pass the returned edit to render_edit to export."""
         return repair(root, edit, anchors)
 
     @app.tool(annotations=WRITE)
-    def render_edit(edit: Edit) -> dict:
+    def render_edit(edit: Edit) -> dict[str, Any]:
         """Cut and join local shots into a new MP4. Punch in with zoom, mix optional WAV and timed sound cues. The output must be a new filename."""
         return engine.render(root, edit)
 
     @app.tool(annotations=WRITE)
-    def retime_captions(edit: Edit, tracks: dict[str, str], output: str) -> dict:
+    def retime_captions(edit: Edit, tracks: dict[str, str], output: str) -> dict[str, Any]:
         """Write a new local SRT subtitle file following the clips in the edit. Map source video paths to existing UTF-8 SRT sidecars. Returns counts only."""
         return retime(root, edit, tracks, output)
 
     @app.tool(annotations=WRITE)
-    def create_studio(output: str = "jolt-studio.html") -> dict:
+    def create_studio(output: str = "jolt-studio.html") -> dict[str, Any]:
         """Save the offline clip marker page to a new HTML file. Users can preview their own video and mark the lines to protect with I and O."""
         return _page(root, output, False)
 
     @app.tool(annotations=WRITE)
-    def create_soundboard(output: str = "jolt-sounds.html") -> dict:
+    def create_soundboard(output: str = "jolt-sounds.html") -> dict[str, Any]:
         """Write a new offline HTML page with audition buttons for the original cue library."""
         return _page(root, output, True)
 
@@ -176,6 +190,9 @@ def main():
     sub.add_parser("render").add_argument(
         "edit", type=Path, help="Local edit JSON, relative to your working directory"
     )
+    sub.add_parser("reel", help="Draft a reel from a JSON brief for review").add_argument(
+        "brief", type=Path
+    )
     sub.add_parser("plan", help="Plan cuts around protected source ranges").add_argument(
         "request", type=Path
     )
@@ -209,6 +226,8 @@ def main():
             if not all(enc in encoders for enc in (b" libx264 ", b" aac ")):
                 raise ValueError("FFmpeg needs the libx264 and AAC encoders")
             result = {"ffmpeg": "ok", "ffprobe": "ok", "sounds": len(DURATIONS)}
+        elif args.command == "reel":
+            result = assemble(root, Brief.model_validate_json(args.brief.read_bytes()))
         elif args.command == "plan":
             result = plan(root, Request.model_validate_json(args.request.read_bytes()))
         elif args.command in ("audit", "repair"):

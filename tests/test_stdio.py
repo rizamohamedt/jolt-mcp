@@ -23,7 +23,16 @@ async def exercise(root):
     )
     async with stdio_client(server) as (read, write), ClientSession(read, write) as session:
         await session.initialize()
-        tools = {tool.name for tool in (await session.list_tools()).tools}
+        available = {tool.name: tool for tool in (await session.list_tools()).tools}
+        tools = available.keys()
+        review_uri = "ui://jolt/review.html"
+        for name in ("build_reel", "suggest_cut", "plan_punchlines"):
+            assert available[name].meta["ui"]["resourceUri"] == review_uri
+        resources = (await session.list_resources()).resources
+        assert any(str(r.uri) == review_uri for r in resources)
+        page = (await session.read_resource(review_uri)).contents[0]
+        assert page.mimeType == "text/html;profile=mcp-app"
+        assert "ui/notifications/tool-result" in page.text
         assert {
             "create_studio",
             "create_soundboard",
@@ -50,6 +59,8 @@ async def exercise(root):
             },
         )
         assert plan["duration"] <= 0.8
+        assert plan["request"]["target_seconds"] == 0.8
+        assert plan["request"]["ranges"][0]["file"] == "silent.mp4"
         review = await call(session, "audit_mix", edit=plan["edit"], anchors=plan["anchors"])
         assert review["regions"][0]["active_windows"] == 0
         repaired = await call(session, "repair_mix", edit=plan["edit"], anchors=plan["anchors"])
@@ -65,6 +76,26 @@ async def exercise(root):
         (root / "silent.srt").write_text(
             "1\n00:00:00,100 --> 00:00:00,600\nHello.\n", encoding="utf-8"
         )
+        brief = {"folder": ".", "query": "hello", "style": "clean", "target_seconds": 4}
+        reel = await session.call_tool("build_reel", {"brief": brief})
+        assert not reel.isError, reel.content
+        proposal = reel.structuredContent
+        assert proposal["requires_review"]
+        assert proposal["candidates"][0]["signal"] == "captions"
+        assert "Hello" not in json.dumps(proposal)
+        assert not (root / "highlights.mp4").exists()
+        replanned = await call(session, "plan_punchlines", request=proposal["request"])
+        assert proposal["edit"] == replanned["edit"]
+        brief_file = root / "brief.json"
+        brief_file.write_text(json.dumps(brief), encoding="utf-8")
+        cli = await asyncio.to_thread(
+            subprocess.check_output,
+            [sys.executable, "-m", "jolt.cli", "--root", str(root), "reel", str(brief_file)],
+            timeout=30,
+        )
+        assert json.loads(cli) == proposal
+        assert not (root / "highlights.mp4").exists()
+
         result = await call(
             session,
             "retime_captions",
