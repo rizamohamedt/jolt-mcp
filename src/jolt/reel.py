@@ -2,6 +2,7 @@
 
 import math
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Literal
 
@@ -13,6 +14,7 @@ from .suggest import _mark
 
 OutputName = Edit.model_fields["output"].rebuild_annotation()
 _VIDEO = {".mp4", ".m4v", ".webm", ".mkv", ".mov"}
+_WORKERS = 3
 
 
 class Brief(Strict):
@@ -51,6 +53,15 @@ class Brief(Strict):
         return self
 
 
+def _ordered(task, items):
+    """Bound simultaneous decoders and keep source order for ties and diagnostics."""
+    if len(items) <= 1:
+        yield from map(task, items)
+        return
+    with ThreadPoolExecutor(max_workers=_WORKERS) as workers:
+        yield from workers.map(task, items)
+
+
 def _inventory(root, brief):
     if brief.files is not None:
         paths = brief.files
@@ -76,25 +87,33 @@ def _inventory(root, brief):
     if not paths:
         raise ValueError("No supported videos here. Choose a folder containing the files directly.")
     seen = set()
-    found = {}
-    skipped = []
+    entries = []
     for name in paths:
         p = source(root, name)
-        name = p.relative_to(root).as_posix()
         stat = p.stat()
-        if (stat.st_dev, stat.st_ino) in seen:
-            skipped.append({"file": name, "reason": "Duplicate local file"})
-            continue
-        seen.add((stat.st_dev, stat.st_ino))
+        identity = stat.st_dev, stat.st_ino
+        entries.append((p.relative_to(root).as_posix(), identity in seen))
+        seen.add(identity)
+
+    def inspect(entry):
+        name, duplicate = entry
+        if duplicate:
+            return name, None, "Duplicate local file"
         try:
             info = engine.probe(root, name)
         except (ValueError, RuntimeError):
-            skipped.append({"file": name, "reason": "Could not inspect media"})
-            continue
+            return name, None, "Could not inspect media"
         if not info["width"] or info["duration"] < 0.1 or info["duration"] > 43200:
-            skipped.append({"file": name, "reason": "No picture or duration outside 0.1 s to 12 h"})
-            continue
-        found[name] = info
+            return name, None, "No picture or duration outside 0.1 s to 12 h"
+        return name, info, None
+
+    found = {}
+    skipped = []
+    for name, info, reason in _ordered(inspect, entries):
+        if reason:
+            skipped.append({"file": name, "reason": reason})
+        else:
+            found[name] = info
     if sum(x["duration"] for x in found.values()) > 86400:
         raise ValueError("Choose a batch no longer than 24 hours")
     if not found:
@@ -179,27 +198,36 @@ def assemble(root: Path, brief: Brief) -> dict:
         max(1, math.floor(brief.target_seconds)),
     )
     context = min(12, brief.target_seconds / limit)
-    pool = []
-    notes = []
-    tracks = {}
-    for name, info in media.items():
-        side = (root / name).with_suffix(".srt")
-        if side.is_file() and not side.is_symlink():
-            tracks[name] = side.relative_to(root).as_posix()
+
+    def scan_recording(name):
+        # Finish one decoder before starting the next for the same recording.
+        info = media[name]
+        warnings = []
         try:
             audio = scan.scan(root, name, min(64, max(8, limit * 2))) if info["has_audio"] else []
         except (ValueError, RuntimeError):
             audio = []
-            notes.append(f"Audio scan unavailable for {name}.")
-        pool.extend(dict(a, file=name, signal="audio") for a in audio)
+            warnings.append(f"Audio scan unavailable for {name}.")
+        hits = [dict(a, file=name, signal="audio") for a in audio]
         if brief.visual or not audio:
             try:
-                pool.extend(
+                hits.extend(
                     dict(a, file=name, signal="picture")
                     for a in scene.changes(root, name, min(40, max(6, limit)))
                 )
             except (ValueError, RuntimeError):
-                notes.append(f"Picture scan unavailable for {name}.")
+                warnings.append(f"Picture scan unavailable for {name}.")
+        return name, hits, warnings
+
+    pool = []
+    notes = []
+    tracks = {}
+    for name, hits, warnings in _ordered(scan_recording, media):
+        side = (root / name).with_suffix(".srt")
+        if side.is_file() and not side.is_symlink():
+            tracks[name] = side.relative_to(root).as_posix()
+        pool.extend(hits)
+        notes.extend(warnings)
     if brief.query.strip():
         if tracks:
             try:
