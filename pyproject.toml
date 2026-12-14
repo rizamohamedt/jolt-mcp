@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "jolt-mcp"
+version = "0.1.0"
+description = "An MCP video editor for local cuts, punch-ins and synthesized sound effects."
+license = "MIT"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["mcp>=1.19,<2", "pydantic>=2.10,<3", "numpy>=1.26", "scipy>=1.13", "pillow>=11"]
+[project.urls]
+Repository = "https://github.com/rizamohamedt/jolt-mcp"
+
+[project.scripts]
+jolt-mcp = "jolt.cli:main"
+[tool.hatch.build.targets.wheel]
+packages = ["src/jolt"]
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.12"]
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+[tool.ruff]
+target-version = "py311"
+line-length = 100

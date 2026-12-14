@@ -1,0 +1,46 @@
+{
+  "manifest_version": "0.4",
+  "name": "jolt-mcp",
+  "display_name": "Jolt",
+  "version": "0.1.0",
+  "description": "Plan short video edits around marked dialogue, check the mix and export a new MP4.",
+  "long_description": "Choose one dedicated media folder. Jolt reads local clips and subtitles there and writes new files alongside them. It requires FFmpeg and ffprobe on PATH with libx264 and AAC support. The optional soundboard also requires libmp3lame. The first launch may download Python and project dependencies through uv.",
+  "author": {
+    "name": "rizamohamedt",
+    "url": "https://github.com/rizamohamedt"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rizamohamedt/jolt-mcp.git"
+  },
+  "homepage": "https://github.com/rizamohamedt/jolt-mcp",
+  "license": "MIT",
+  "server": {
+    "type": "uv",
+    "entry_point": "src/server.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${__dirname}",
+        "--isolated",
+        "--frozen",
+        "--no-dev",
+        "src/server.py",
+        "--root",
+        "${user_config.media_directory}"
+      ]
+    }
+  },
+  "user_config": {
+    "media_directory": {
+      "type": "directory",
+      "title": "Media folder",
+      "description": "Select one existing folder for your clips and exports. Home folders and drive roots are excluded.",
+      "required": true,
+      "multiple": false
+    }
+  },
+  "tools_generated": true
+}

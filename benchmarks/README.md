@@ -1,0 +1,44 @@
+# How much of each marked line survives the cut?
+
+On six synthetic timelines, Jolt kept **18 of 18** marked lines intact. Equal-length windows kept **15 of 18**. Both methods used exactly 38 seconds of screen time across the six edits. They tied on evenly spaced lines of equal length.
+
+The clearest difference was the nine-second cut. Its three lines last one, four and one seconds. Three fixed windows of three seconds each lose half a second from each end of the middle line. Jolt keeps all four seconds by giving that line more of the budget.
+
+## Reproduce locally
+
+With the project's dependencies already installed and FFmpeg and ffprobe on `PATH`, run this from the repository root. The benchmark uses `libx264`, AAC encoding and FFmpeg's `-fps_mode passthrough` option.
+
+```sh
+uv run --offline --no-sync python benchmarks/timing.py
+```
+
+The [script](timing.py) creates a silent 24-second video in a temporary directory. Ten black and white bars encode each frame's source index. The script checks all 720 original IDs, renders both edits for each case at 320 × 180 and 30 fps, then reads the IDs back from the finished MP4s. It prints a Markdown table and removes the temporary media.
+
+## Measured results
+
+Python 3.12.14 and FFmpeg 9.0.2 produced these results. Length means playback time. The script stops if either edit misses its assigned frame count.
+
+| Case | Method | Used / budget (frames) | Length (s) | Lost (ms) | Intact | Repeated (ms) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Even, spaced | Fixed | 180 / 180 | 6.00 | 0.0 | 3/3 | 0.0 |
+| Even, spaced | Jolt | 180 / 180 | 6.00 | 0.0 | 3/3 | 0.0 |
+| Uneven, spaced | Fixed | 270 / 270 | 9.00 | 1000.0 | 2/3 | 0.0 |
+| Uneven, spaced | Jolt | 270 / 270 | 9.00 | 0.0 | 3/3 | 0.0 |
+| Even, adjacent | Fixed | 150 / 150 | 5.00 | 0.0 | 3/3 | 1333.3 |
+| Even, adjacent | Jolt | 150 / 150 | 5.00 | 0.0 | 3/3 | 0.0 |
+| Uneven, adjacent pair | Fixed | 180 / 180 | 6.00 | 500.0 | 2/3 | 0.0 |
+| Uneven, adjacent pair | Jolt | 180 / 180 | 6.00 | 0.0 | 3/3 | 0.0 |
+| Overlap, reordered | Fixed | 180 / 180 | 6.00 | 0.0 | 3/3 | 1000.0 |
+| Overlap, reordered | Jolt | 180 / 180 | 6.00 | 0.0 | 3/3 | 0.0 |
+| Source boundaries | Fixed | 180 / 180 | 6.00 | 1000.0 | 2/3 | 0.0 |
+| Source boundaries | Jolt | 180 / 180 | 6.00 | 0.0 | 3/3 | 0.0 |
+
+## Method and limits
+
+Both methods receive the same three marked intervals in the same order and use the same renderer with sound cues disabled. Fixed divides the budget equally, centers each window on its mark and shifts windows inward at file boundaries. Jolt groups touching or overlapping marks and distributes spare frames using its default 1.5 seconds of setup and 1 second of reaction.
+
+- **Lost** counts marked source frames absent from the entire edit. Shared frames in overlapping marks count once.
+- **Intact** counts lines whose full sequence appears at least once in consecutive output frames, including across a cut. Two overlapping lines can both count.
+- **Repeated** counts every appearance of a source frame after its first, including unmarked setup and reaction footage. Durations are rounded to 0.1 ms after counting frames.
+
+These six hand-picked cases use a single source, frame-aligned marks and feasible budgets. They test footage retention against one simple baseline. They do not evaluate speech detection, quiet-cut selection, rendering speed or whether viewers prefer the edit.

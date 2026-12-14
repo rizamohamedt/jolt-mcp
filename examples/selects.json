@@ -1,0 +1,9 @@
+{
+  "output": "reactions.mp4",
+  "style": "troll",
+  "target_seconds": 5,
+  "ranges": [
+    {"file": "shot1.mp4", "start": 0.7, "end": 1.4},
+    {"file": "shot2.mp4", "start": 1, "end": 1.55}
+  ]
+}

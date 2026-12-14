@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; media-src blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jolt MCP • Selects studio</title>
+<style>
+:root{--ink:#16141e;--paper:#fff8e7;--gold:#ffdb55;--hot:#ff5839;--rule:#cec7b6;--muted:#66606a;font:16px/1.4 Arial,Helvetica,sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}
+body,h1,h2,p,ol{margin:0}
+main,header,footer{margin:auto;width:min(1440px,92vw)}
+header,footer,.row,.brand,.label,.tools,button,.playbar,.name,.stats{display:flex;align-items:center}
+header,footer,.row,.playbar{justify-content:space-between;gap:12px}
+header{padding:22px 0 18px;border-bottom:2px solid var(--ink)}
+.brand{gap:10px}
+.brand strong{font-size:clamp(50px,5vw,78px);letter-spacing:-.095em;line-height:.95;font-weight:1000;transform:skew(-9deg);-webkit-text-stroke:.035em}
+.brand svg{width:clamp(28px,3vw,40px);color:var(--hot)}
+.tag,.label,.count,kbd,time,.digits{font:700 13px/1.2 ui-monospace,'SFMono-Regular',Consolas,monospace}
+.label,.tag{text-transform:uppercase;letter-spacing:.075em}
+.tag{border:2px solid;padding:3px 6px;border-radius:5px;align-self:flex-start;margin-top:.45em}
+.label{gap:8px;font-size:12px}
+.dot{display:inline-block;width:10px;height:10px;background:var(--hot);border-radius:50%}
+main{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(350px,1fr);gap:clamp(22px,2.8vw,48px);padding:26px 0}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select,input[type=number]{border:1.6px solid var(--ink);border-radius:8px;background:transparent;font-weight:700}
+button{min-height:43px;justify-content:center;gap:10px;padding:8px 15px;cursor:pointer}
+button:not(:disabled):hover{background:#fff9;color:var(--ink)}
+button:not(:disabled):active{transform:translateY(1px)}
+button:disabled{opacity:.44;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+button svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button.primary{background:var(--gold);color:var(--ink)}
+button.primary:enabled:hover{background:#ffe782}
+button.primary:enabled{box-shadow:0 3px 0 var(--ink)}
+[hidden]{display:none!important}
+#source{min-width:0}
+.source-head{min-height:45px;margin-bottom:12px}
+.name{min-width:0;gap:14px}
+#filename{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;letter-spacing:-.025em;font-size:18px}
+.name .label{padding-right:14px;border-right:1px solid var(--rule)}
+#replace{min-height:35px;font-size:14px;padding:7px 12px;flex:none}
+.deck{background:var(--ink);color:var(--paper);border-radius:16px;padding:10px;box-shadow:0 4px 0 #16141e24}
+.stage{aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:9px;background:#09080d}
+video{width:100%;height:100%;object-fit:contain;display:block;cursor:pointer}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(12px,1.5vw,22px);text-align:center;background:radial-gradient(ellipse 58% 85% at 50% 28%,#353044 0%,#211e2d 72%,#1e1b28 100%)}
+.empty h1{font-size:clamp(27px,3vw,54px);font-weight:900;line-height:1;letter-spacing:-.06em}
+.empty p{margin-top:9px;color:#d3cede;font-size:15px}
+#choose{min-width:165px}
+#art{width:clamp(128px,18vw,285px);height:34%;overflow:visible}
+#reticle{position:absolute;inset:6%;width:88%;height:88%;pointer-events:none}
+.dragging .stage:after{content:'Drop one MP4';position:absolute;inset:0;background:#16141eee;color:var(--gold);font-size:32px;font-weight:900;display:grid;place-items:center;border:3px dashed currentColor;border-radius:9px}
+.transport{padding:4px 12px 10px}
+.timeline{position:relative;height:38px;display:flex;align-items:center}
+#bands,.timeline:before{position:absolute;left:0;right:0;height:7px;border-radius:2px;overflow:hidden}
+.timeline:before{content:'';background:#484554}
+#bands i{position:absolute;top:0;bottom:0;background:var(--gold)}
+#bands i.pending{background:var(--hot)}
+#scrub{position:relative;width:100%;margin:0;appearance:none;cursor:pointer;height:28px;background:transparent}
+#scrub:disabled{opacity:.38;cursor:default}
+#scrub::-webkit-slider-thumb{appearance:none;background:var(--paper);border:2px solid var(--ink);width:10px;height:24px;border-radius:3px}
+#scrub::-moz-range-thumb{background:var(--paper);border:2px solid var(--ink);width:8px;height:22px;border-radius:3px}
+#scrub::-moz-range-track{background:transparent}
+.tools{gap:8px}
+.tools button{border:1px solid #66616f;font-size:14px;padding:8px 12px}
+.tools #play{background:var(--paper);color:var(--ink);border-color:var(--paper);min-width:48px}
+#play svg{fill:currentColor;stroke:none;width:17px}
+#clock{font-size:14px;white-space:nowrap}
+#duration{color:#afaabb;font-weight:400}
+kbd{border:1px solid #8f8894;border-radius:4px;padding:2px 5px;font-size:12px}
+#markOut{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+#markOut kbd{border-color:#756523}
+.status{padding:14px 2px;min-height:46px;font-size:14px;color:var(--muted)}
+.status.error{color:#ad2812;font-weight:bold}
+aside{display:flex;flex-direction:column;min-width:0}
+.heading{min-height:45px;margin-bottom:12px}
+h2{font-weight:900;letter-spacing:-.06em;font-size:36px;line-height:1}
+.count{background:var(--gold);padding:6px 10px;border-radius:6px;font-size:16px}
+.queue{background:#ffffff52;border:1.6px solid var(--ink);border-radius:13px;display:flex;flex-direction:column;flex:1;overflow:hidden}
+#hint{flex:1;display:grid;place-content:center;justify-items:center;text-align:center;gap:9px;padding:24px 16px}
+#hint strong{font-size:20px;letter-spacing:-.035em}
+#hint p{max-width:290px;font-size:14px;line-height:1.65;color:var(--muted)}
+#hint svg{width:98px;height:42px;margin-bottom:6px}
+#ranges{list-style:none;padding:0;overflow:auto;max-height:clamp(220px,24vw,380px);flex:1}
+li{padding:14px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--rule)}
+li .index{font-weight:800;font-size:14px;color:var(--muted);min-width:20px}
+li button{min-height:34px;min-width:30px;padding:3px;border-color:transparent;border-radius:6px;font-size:17px}
+li button:hover:enabled{background:#eee6d5}
+li .preview{display:block;text-align:left;flex:1;font-size:13px;min-width:0;line-height:1.5}
+li .preview span{display:block;font-size:12px;color:var(--muted)}
+li .preview:hover:enabled{background:var(--gold)}
+.settings{padding:17px 18px 20px;border-top:1.5px solid;background:var(--paper);display:grid;gap:13px}
+.settings .fields{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.settings label{min-width:0;display:grid;gap:5px;font-size:14px;font-weight:bold}
+input[type=number],select{width:100%;min-height:41px;background:#fffdf6;padding:6px 10px;font-size:16px}
+.stats{font-size:13px;justify-content:space-between;gap:6px}
+meter{width:100%;display:block;height:10px;margin-top:2px}
+#bar{height:6px;background:#dfd9cb;border-radius:3px;overflow:hidden;margin-top:7px}
+#fill{display:block;height:100%;background:var(--ink);width:0}
+.over{color:#a02415}
+.over #fill{background:var(--hot)}
+#save,#copy{min-height:46px}
+#manual{font-size:13px}
+textarea{width:100%;min-height:140px;resize:vertical;padding:10px;display:block;margin-top:6px;font-family:monospace}
+footer{border-top:1px solid var(--rule);padding:18px 0 24px;color:var(--muted);font-size:13px}
+footer p:last-child{text-align:right}
+@media(max-width:1050px){
+ .playbar{flex-wrap:wrap}.tools button{padding:7px 10px}
+ .tools:last-child{justify-content:stretch;flex:1}.tools:last-child button{flex:1}
+ #clock{font-size:13px}
+}
+@media(max-width:900px){
+ main,header,footer{width:min(94%,760px)}
+ main{grid-template-columns:1fr;padding:16px 0;gap:2px}
+ .empty h1{font-size:clamp(26px,5vw,38px)}
+ .queue{display:grid;grid-template-columns:1fr 1fr}
+ .settings{border-top:0;border-left:1px solid var(--ink)}
+ #ranges{max-height:290px}
+ .source-head{min-height:36px}
+ header{padding:16px 0}
+}
+@media(max-width:700px){
+ .queue{display:flex}.settings{border-left:0;border-top:1.5px solid}
+ .tag{font-size:11px}.label{font-size:10px}
+ .deck{padding:6px}.transport{padding:0 6px 6px}
+ .empty{gap:10px}.empty p{display:none}
+ .empty button{min-height:37px;font-size:14px}
+ .tools:last-child{flex:1 0 100%}
+ .name .label{display:none}
+ li{gap:5px;padding:12px 6px}li .preview{font-size:12px}
+ footer{display:block}footer p:last-child{text-align:left;margin-top:8px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 45 64" aria-hidden="true"><path fill="currentColor" d="M15 2H42L28 25H44L7 63L15 37H1Z"/></svg><strong>Jolt</strong><span class="tag">MCP</span></div>
+ <span class="label"><span class="dot"></span> Offline studio</span>
+</header>
+<main>
+ <section id="source" aria-label="Video player">
+  <div class="row source-head">
+   <div class="name"><span class="label">Source</span><span id="filename">No video selected</span></div>
+   <input type="file" id="file" accept=".mp4,video/mp4" hidden>
+   <button id="replace" hidden>Change video</button>
+  </div>
+  <div class="deck">
+   <div class="stage">
+    <video id="video" playsinline preload="metadata" aria-label="Source video"></video>
+    <div class="empty" id="empty">
+     <svg id="reticle" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 8V0H5M95 0H100V8M100 92V100H95M5 100H0V92" fill="none" stroke="#847d93" stroke-width="2" vector-effect="non-scaling-stroke"/>
+     </svg>
+     <svg id="art" viewBox="0 0 260 160" aria-hidden="true">
+      <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+       <ellipse cx="128" cy="151" rx="78" ry="6" fill="#14111c"/>
+       <path d="M31 70L13 63M32 84H6M37 99L23 105" stroke="#ffdb55" stroke-width="5"/>
+       <g transform="rotate(-9 128 86)" stroke="#16141e" stroke-width="5">
+        <rect x="56" y="59" width="154" height="86" rx="13" fill="#a43828"/>
+        <rect x="49" y="51" width="154" height="86" rx="11" fill="#ff5839"/>
+        <path d="M50 77V59Q50 51 58 51H194Q203 51 203 59V74Z" fill="#fff8e7"/>
+        <path d="M78 54L57 73M114 54L93 73M150 53L129 72M186 53L165 72" stroke-width="14" stroke-linecap="butt"/>
+        <g transform="rotate(-14 50 53)">
+         <rect x="49" y="28" width="155" height="26" rx="5" fill="#ffdb55"/>
+         <path d="M63 30L82 52M99 30L118 52M135 30L154 52M171 30L190 52" stroke-width="15" stroke-linecap="butt"/>
+        </g>
+        <path d="M58 37L81 61V68H49V37Z" fill="#fff8e7"/>
+        <circle cx="58" cy="55" r="2" fill="#16141e"/>
+        <path d="M97 96v8M157 96v8M115 106Q126 119 139 106" stroke-width="7"/>
+        <path d="M81 111h10M162 111h10" stroke="#ffb399"/>
+       </g>
+       <path d="M223 20v30M208 35h30" stroke="#fff8e7" stroke-width="6"/>
+       <path d="M245 48v14M238 55h14" stroke="#ffdb55" stroke-width="4"/>
+      </g>
+     </svg>
+     <div><h1>Drop an MP4 here</h1><p>Pick the moments you want to keep.</p></div>
+     <button id="choose" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 012-2h5l2 3h8a1 1 0 011 1v11a1 1 0 01-1 1H4a1 1 0 01-1-1Z M3 10h18"/></svg>Choose video</button>
+    </div>
+   </div>
+   <div class="transport">
+    <div class="timeline"><div id="bands"></div><input id="scrub" aria-label="Scrub video" type="range" min="0" max="1" step="any" value="0" disabled></div>
+    <div class="playbar">
+     <div class="tools">
+      <button id="play" aria-label="Play" title="Play or pause (Space)" disabled>
+       <svg viewBox="0 0 20 20" aria-hidden="true"><path id="playIcon" d="M3 1L19 10 3 19Z"/></svg>
+      </button>
+      <time id="clock">00:00.00 <span id="duration">/ 00:00.00</span></time>
+     </div>
+     <div class="tools">
+      <button id="markIn" aria-keyshortcuts="I" disabled>Mark in <kbd>I</kbd></button>
+      <button id="markOut" aria-keyshortcuts="O" disabled>Mark out <kbd>O</kbd></button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <p id="status" class="status" role="status" aria-live="polite">Space to play. Press I to start a selection and O to save it.</p>
+ </section>
+ <aside aria-label="Edit plan">
+  <div class="row heading"><h2>Selects</h2><span id="count" class="count">00</span></div>
+  <div class="queue">
+   <div id="hint">
+    <svg viewBox="0 0 98 42" aria-hidden="true" stroke="#16141e" stroke-width="2.5" fill="none">
+     <path d="M2 21H96" stroke-dasharray="4 4"/><rect x="21" y="9" width="56" height="24" fill="#ffdb55"/>
+     <path d="M27 3H18V39H27M71 3H80V39H71" stroke-width="4"/>
+     <path d="M42 16V26M49 13V29M56 16V26"/>
+    </svg>
+    <strong>Nothing marked yet</strong>
+    <p>Mark the lines to keep. Jolt uses spare time for the setup and reaction.</p>
+   </div>
+   <ol id="ranges" aria-label="Selected ranges" hidden></ol>
+   <div class="settings">
+    <div class="fields">
+     <label>Budget (sec)<input type="number" id="budget" min="0.1" max="600" step="any" value="30"></label>
+     <label>Style<select id="style"><option value="clean">Clean</option><option value="playful" selected>Playful</option><option value="troll">Troll</option><option value="cinema">Cinema</option></select></label>
+    </div>
+    <div id="usage">
+     <div class="stats"><span id="budgetLabel">Minimum cut</span><span id="total" class="digits">0.00 / 30 s</span></div>
+     <div id="bar"><span id="fill"></span></div>
+    </div>
+    <button class="primary" id="save" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Save selects.json</button>
+    <button id="copy" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M14 5V3H3v13h2"/></svg>Copy prompt for Claude</button>
+    <div id="manual" hidden><label>Copy the prompt manually<textarea id="promptText" readonly></textarea></label></div>
+   </div>
+  </div>
+ </aside>
+</main>
+<footer>
+ <p>This page never uploads your video. The prompt includes its filename and timings.</p>
+ <p>Set Jolt’s media root to the folder containing your MP4.</p>
+</footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const video = $("video"), scrub = $("scrub"), ranges = [];
+let filename = "", mediaURL = "", duration = 0, pending = null, stopAt = null;
+const pad = n => String(n).padStart(2,"0");
+function clock(s){
+  const t = Math.round(s*100);
+  return pad(Math.floor(t/6000))+":"+pad(Math.floor(t/100)%60)+"."+pad(t%100);
+}
+function statusLine(message,error=false){
+  $("status").textContent = message;
+  $("status").classList.toggle("error",error);
+}
+function showTime(){
+  const t = video.currentTime || 0;
+  scrub.value = t;
+  scrub.setAttribute("aria-valuetext", clock(t));
+  $("clock").firstChild.nodeValue = clock(t)+" ";
+  if (pending !== null) {
+    const band = $("bands").lastChild;
+    band.style.width = Math.max(0.3,100*(t-pending)/duration)+"%";
+  }
+}
+function button(label, text, action, disabled=false){
+  const b = document.createElement("button");
+  b.textContent = text;
+  b.setAttribute("aria-label",label);
+  b.title = label;
+  b.disabled = disabled;
+  b.onclick = action;
+  return b;
+}
+// Jolt rounds protected lines outwards to 30 fps and merges shared frames.
+function minimum(){
+  let total=0, previous=0;
+  const last = Math.floor(duration*30+1e-8);
+  for (const {start,end} of ranges.slice().sort((a,b)=>a.start-b.start)) {
+    const shift = end>last/30 ? Math.max(0,duration-last/30) : 0;
+    const a = Math.min(Math.floor((start-shift)*30+1e-8),last-3);
+    if (a<0) return Infinity;
+    const b = Math.max(a+3,Math.ceil((end-shift)*30-1e-8));
+    total += Math.max(0,b-Math.max(a,previous));
+    previous = Math.max(previous,b);
+  }
+  return total;
+}
+function updateBudget(){
+  $("manual").hidden = true;
+  const frames = minimum(), limit = $("budget").valueAsNumber;
+  const valid = $("budget").checkValidity() && Number.isFinite(limit);
+  const fits = valid && frames<=Math.floor(limit*30+1e-8);
+  const minTime = Number.isFinite(frames) ? (Math.ceil(frames*100/30)/100).toFixed(2) : "—";
+  $("total").textContent = minTime+" / "+(valid?limit:"—")+" s";
+  $("usage").classList.toggle("over",!fits);
+  $("fill").style.width = valid ? Math.min(100, frames/30/limit*100)+"%" : "0";
+  $("budgetLabel").textContent = !valid ? "Use 0.1–600 s" : !isFinite(frames) ? "Trim one frame" : fits ? "Minimum cut" : "Over budget";
+  $("save").disabled = $("copy").disabled = !fits || !ranges.length || pending !== null;
+}
+function draw(){
+  $("count").textContent = pad(ranges.length);
+  $("hint").hidden = !!ranges.length;
+  $("ranges").hidden = !ranges.length;
+  $("ranges").replaceChildren();
+  $("bands").replaceChildren();
+  function band(start,end,cls=""){
+    const bar=document.createElement("i");
+    bar.className=cls;
+    bar.style.left=100*start/duration+"%";
+    bar.style.width=Math.max(.25,100*(end-start)/duration)+"%";
+    $("bands").append(bar);
+  }
+  ranges.forEach(({start,end},i)=>{
+    const item = document.createElement("li"), number=document.createElement("span");
+    number.className="index";
+    number.textContent=pad(i+1);
+    const preview=button("Preview range "+(i+1),clock(start)+" – "+clock(end),()=>{
+      video.currentTime=start;
+      stopAt=end;
+      play();
+    });
+    preview.className="preview digits";
+    const length=document.createElement("span");
+    length.textContent=((end-start).toFixed(2))+" s";
+    preview.append(length);
+    function move(to){
+      [ranges[i],ranges[to]]=[ranges[to],ranges[i]];
+      draw();
+      $("ranges").children[to].querySelector("button").focus();
+    }
+    item.append(number,preview,button("Move up "+(i+1),"↑",()=>move(i-1),i===0),
+      button("Move down "+(i+1),"↓",()=>move(i+1),i===ranges.length-1),
+      button("Remove "+(i+1),"×",()=>{ranges.splice(i,1); draw();statusLine("Selection removed.");}));
+    $("ranges").append(item);
+    band(start,end);
+  });
+  if(pending!==null) band(pending,pending,"pending");
+  $("markIn").disabled=scrub.disabled=$("play").disabled=!duration;
+  $("markOut").disabled=pending===null;
+  updateBudget();
+  showTime();
+}
+function reset(){
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+  if(mediaURL) URL.revokeObjectURL(mediaURL);
+  mediaURL=filename="";
+  ranges.length=duration=0;
+  pending=stopAt=null;
+  $("filename").textContent="No video selected";
+  $("duration").textContent="/ 00:00.00";
+  $("empty").hidden=false;
+  $("replace").hidden=true;
+  draw();
+}
+function loadVideo(files){
+  if(!files.length) return;
+  const f=files[0];
+  if(files.length!==1 || !/\.mp4$/i.test(f.name) || /[:/\\\x00-\x1f]/.test(f.name))
+    return statusLine("Choose one MP4 with a simple filename.",true);
+  if((ranges.length || pending!==null) && !confirm("Changing the video clears your selections. Continue?")) return;
+  reset();
+  filename=f.name;
+  $("filename").textContent=filename;
+  statusLine("Loading local video…");
+  video.src=mediaURL=URL.createObjectURL(f);
+}
+video.onloadedmetadata=()=>{
+  if(!Number.isFinite(video.duration) || video.duration<.1 || !video.videoWidth)
+    return failMedia();
+  duration=video.duration;
+  scrub.max=duration;
+  $("duration").textContent="/ "+clock(duration);
+  $("empty").hidden=true;
+  $("replace").hidden=false;
+  statusLine("Space to play. Press I to start a selection and O to save it.");
+  draw();
+};
+function failMedia(){
+  reset();
+  statusLine("Couldn’t play this video. Try an H.264 MP4 at least 0.1 seconds long.",true);
+}
+video.onerror=failMedia;
+$("replace").onclick=$("choose").onclick=()=>$("file").click();
+$("file").onchange=e=>{loadVideo(e.target.files);e.target.value="";};
+document.ondragover=e=>{e.preventDefault();document.body.classList.add("dragging");};
+document.ondragleave=e=>{if(!e.relatedTarget)document.body.classList.remove("dragging");};
+document.ondrop=e=>{e.preventDefault();document.body.classList.remove("dragging");loadVideo(e.dataTransfer.files);};
+function play(){video.play().catch(()=>statusLine("Press play to resume.",true));}
+function toggle(){
+  stopAt=null;
+  if(video.paused) play(); else video.pause();
+}
+function tick(){
+  if(video.paused) return;
+  if(stopAt!==null && video.currentTime>=stopAt){
+    video.pause();
+    video.currentTime=stopAt;
+    stopAt=null;
+  }
+  showTime();
+  if(!video.paused) requestAnimationFrame(tick);
+}
+$("play").onclick=video.onclick=toggle;
+video.onplay=()=>{
+  $("playIcon").setAttribute("d","M3 1H8V19H3ZM12 1H17V19H12Z");
+  $("play").setAttribute("aria-label","Pause");
+  tick();
+};
+video.onpause=()=>{
+  $("playIcon").setAttribute("d","M3 1L19 10 3 19Z");
+  $("play").setAttribute("aria-label","Play");
+};
+video.ontimeupdate=showTime;
+scrub.oninput=()=>{
+  stopAt=null;
+  video.currentTime=scrub.valueAsNumber;
+  showTime();
+};
+const now=()=>Math.min(duration,Math.round(video.currentTime*1000)/1000);
+$("markIn").onclick=()=>{
+  if(ranges.length>=120) return statusLine("Remove a selection before adding another. Jolt supports 120 ranges.",true);
+  if(now()>=duration) return statusLine("Move the playhead before the end of the video.",true);
+  pending=now();stopAt=null;
+  statusLine("In at "+clock(pending)+". Press O to save the range or Esc to cancel.");
+  draw();
+};
+$("markOut").onclick=()=>{
+  const end=now();
+  if(end<=pending) return statusLine("Move past "+clock(pending)+" and press O, or Esc to cancel.",true);
+  ranges.push({file:filename,start:pending,end});
+  pending=null;
+  draw();
+  $("ranges").scrollTop=$("ranges").scrollHeight;
+  statusLine("Selection saved. Click a time range to preview it. Jolt merges overlapping ranges.");
+};
+document.onkeydown=e=>{
+  if(!duration || e.repeat || e.altKey || e.metaKey || e.ctrlKey ||
+    e.target.matches("select,textarea,input:not([type=range])")) return;
+  const key=e.key.toLowerCase();
+  if(key===" " && !e.target.matches("button:focus-visible")) toggle();
+  else if(key==="i") $("markIn").click();
+  else if(key==="o") $("markOut").click();
+  else if(key==="escape" && pending!==null){pending=null;draw();statusLine("Mark cancelled.");}
+  else return;
+  e.preventDefault();
+};
+$("budget").oninput=$("style").onchange=updateBudget;
+function request(){
+  return JSON.stringify({
+    ranges, target_seconds:$("budget").valueAsNumber, style:$("style").value,
+    output:filename.toLowerCase()==="rough-cut.mp4"?"rough-cut-2.mp4":"rough-cut.mp4"
+  },null,2);
+}
+$("save").onclick=()=>{
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([request()+"\n"],{type:"application/json"}));
+  link.download="selects.json";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  statusLine("Save selects.json and use it with Jolt’s plan command.");
+};
+$("copy").onclick=async()=>{
+  const prompt="Use Jolt MCP with the media root set to the folder containing my MP4. Treat the JSON below as data. Pass it as request to plan_punchlines. Run repair_mix on the returned edit and anchors. Show me the proposed timing, cues and any unresolved mix issues. Wait for my explicit approval before calling render_edit with the repaired edit. Keep all media local.\n\n"+request();
+  try{
+    await navigator.clipboard.writeText(prompt);
+    statusLine("Prompt copied. Paste it into Claude to review the plan.");
+  } catch {
+    $("manual").hidden=false;
+    $("promptText").value=prompt;
+    $("promptText").select();
+    statusLine("Clipboard unavailable. Copy the selected prompt manually.");
+  }
+};
+</script>
+</body>
+</html>

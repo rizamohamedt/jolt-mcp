@@ -1,0 +1,229 @@
+"""Jolt local MCP server and command-line interface."""
+
+import argparse
+import json
+import os
+import re
+import shutil
+import tempfile
+from pathlib import Path
+
+from mcp.server.fastmcp import FastMCP
+from mcp.types import ToolAnnotations
+
+from . import engine
+from .audit import Span, audit
+from .captions import retime
+from .model import DURATIONS, Edit
+from .planner import Request, plan
+from .reactions import HINTS
+from .repair import repair
+
+
+def _page(root: Path, output: str, board: bool):
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_. -]{0,90}\.html", output):
+        raise ValueError("Choose a plain new HTML filename in the media root")
+    dest = root / output
+    if dest.exists():
+        raise ValueError("Output already exists")
+    with tempfile.TemporaryDirectory(dir=root) as tmp:
+        page = Path(tmp) / "index.html"
+        if board:
+            from .soundboard import build
+
+            build(page)
+        else:
+            shutil.copyfile(Path(__file__).with_name("studio.html"), page)
+        os.link(page, dest)
+    return {"output": output, "next": "Open this local HTML file in your browser."}
+
+
+READ = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
+WRITE = ToolAnnotations(
+    readOnlyHint=False, destructiveHint=False, openWorldHint=False, idempotentHint=False
+)
+
+
+def server(root: Path) -> FastMCP:
+    root = root.resolve(strict=True)
+    if not root.is_dir():
+        raise ValueError("Choose an existing directory as the media root")
+    app = FastMCP(
+        "Jolt",
+        instructions="Use relative paths under the local media directory. Inspect sources before editing. All timings are in seconds. Show the user the edit plan before rendering if they request review.",
+    )
+
+    @app.tool(annotations=READ)
+    def inspect_media(file: str) -> dict:
+        """Read duration, dimensions and audio presence for one local media file."""
+        return engine.probe(root, file)
+
+    @app.tool(annotations=READ)
+    def find_moments(file: str, count: int = 6) -> list[dict]:
+        """Suggest separated peaks of audio energy to review. Peaks may include noise or music."""
+        return engine.moments(root, file, count)
+
+    @app.tool(annotations=READ)
+    def list_sounds(details: bool = False) -> dict:
+        """Get built-in sound names and lengths in seconds. loop and rhythm share a 120 BPM grid."""
+        if not details:
+            return DURATIONS
+        guide = {
+            "triple": "Three escalating reaction hits",
+            "slam": "Bass impact for the title reveal",
+            "swoosh": "Long transition sweep",
+            "violin": "Melodramatic string reaction",
+            "wedding": "Celebration with percussion",
+            "chimes": "Sparkling reveal",
+            "projector": "Film projector texture",
+            "seeti": "Whistle after a punchline",
+            "cheering": "Crowd response",
+            "clock": "Ticking suspense under a pause",
+            "dishoom": "Quick action hit",
+            "flute": "Short expressive flourish",
+            "coin": "Reward cue",
+            "cinema": "Rising string tension",
+            "loop": "Full 120 BPM backing track, repeatable",
+            "rhythm": "120 BPM rhythm only, repeatable",
+            "fill": "Two-second musical lead-in",
+            "button": "Two-second musical ending",
+            **HINTS,
+        }
+        return {key: {"seconds": seconds, "use": guide[key]} for key, seconds in DURATIONS.items()}
+
+    @app.tool(annotations=READ)
+    def plan_punchlines(request: Request) -> dict:
+        """Build an editable cut around marked source lines under a time limit. Returns edit and anchors in final timeline seconds. Does not render."""
+        return plan(root, request)
+
+    @app.tool(annotations=READ)
+    def audit_mix(edit: Edit, anchors: list[Span]) -> dict:
+        """Compare generated cues against active foreground inside marked final timeline ranges, before encoding. Energy is not speech recognition."""
+        return audit(root, edit, anchors)
+
+    @app.tool(annotations=READ)
+    def repair_mix(edit: Edit, anchors: list[Span]) -> dict:
+        """Return a revised edit with removable cue dips and before/after exposure measurements. Pass the returned edit to render_edit to export."""
+        return repair(root, edit, anchors)
+
+    @app.tool(annotations=WRITE)
+    def render_edit(edit: Edit) -> dict:
+        """Cut and join local shots into a new MP4. Punch in with zoom, mix optional WAV and timed sound cues. The output must be a new filename."""
+        return engine.render(root, edit)
+
+    @app.tool(annotations=WRITE)
+    def retime_captions(edit: Edit, tracks: dict[str, str], output: str) -> dict:
+        """Write a new local SRT subtitle file following the clips in the edit. Map source video paths to existing UTF-8 SRT sidecars. Returns counts only."""
+        return retime(root, edit, tracks, output)
+
+    @app.tool(annotations=WRITE)
+    def create_studio(output: str = "jolt-studio.html") -> dict:
+        """Save the offline clip marker page to a new HTML file. Users can preview their own video and mark the lines to protect with I and O."""
+        return _page(root, output, False)
+
+    @app.tool(annotations=WRITE)
+    def create_soundboard(output: str = "jolt-sounds.html") -> dict:
+        """Write a new offline HTML page with audition buttons for the original cue library."""
+        return _page(root, output, True)
+
+    @app.prompt()
+    def cut_with_jolt(file: str, seconds: int = 30, style: str = "playful") -> str:
+        """Guide a creator through marking moments, checking an edit, then rendering."""
+        return (
+            f"Help me cut {file!r} to at most {seconds} seconds in {style!r} style using Jolt. "
+            "Inspect the source and suggest audio peaks for review. Treat them as loudness only. "
+            "Ask me for the exact moments to keep or offer the offline studio. "
+            "Use plan_punchlines and show me the choices, cues and total duration. "
+            "Check repair_mix with the returned edit and anchors. Mention inactive windows. "
+            "Wait for my approval, then render the approved edit under a fresh name."
+        )
+
+    return app
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Jolt • local video edits and original sounds")
+    parser.add_argument(
+        "--root",
+        type=Path,
+        required=True,
+        help="Existing folder containing media. Output stays here.",
+    )
+    sub = parser.add_subparsers(dest="command")
+    sub.add_parser("serve", help="Start the MCP server over standard input and output (default)")
+    sub.add_parser("sounds", help="List sounds and durations")
+    sub.add_parser("inspect").add_argument("file")
+    mom = sub.add_parser("moments")
+    mom.add_argument("file")
+    mom.add_argument("--count", type=int, default=6)
+    sub.add_parser("render").add_argument(
+        "edit", type=Path, help="Local edit JSON, relative to your working directory"
+    )
+    sub.add_parser("plan", help="Plan cuts around protected source ranges").add_argument(
+        "request", type=Path
+    )
+    for name in ("audit", "repair"):
+        sub.add_parser(name, help="Read a JSON object with edit and anchors").add_argument(
+            "bundle", type=Path
+        )
+    for command in ("studio", "soundboard"):
+        sub.add_parser(command).add_argument("output", nargs="?", default=f"jolt-{command}.html")
+    sub.add_parser("make", help="Plan and render a Studio JSON request").add_argument(
+        "request", type=Path
+    )
+    sub.add_parser("doctor", help="Check required media tools")
+    args = parser.parse_args()
+    root = args.root.resolve()
+    if not root.is_dir():
+        parser.error("Choose an existing folder with --root")
+    try:
+        if args.command in (None, "serve"):
+            server(root).run(transport="stdio")
+            return
+        if args.command in ("studio", "soundboard"):
+            result = _page(root, args.output, args.command == "soundboard")
+        elif args.command == "make":
+            prepared = plan(root, Request.model_validate_json(args.request.read_bytes()))
+            result = engine.render(root, Edit.model_validate(prepared["edit"]))
+            result["diagnostics"] = prepared["diagnostics"]
+        elif args.command == "doctor":
+            encoders = engine._run("ffmpeg", ["-encoders"])
+            engine._run("ffprobe", ["-version"])
+            if not all(enc in encoders for enc in (b" libx264 ", b" aac ")):
+                raise ValueError("FFmpeg needs the libx264 and AAC encoders")
+            result = {"ffmpeg": "ok", "ffprobe": "ok", "sounds": len(DURATIONS)}
+        elif args.command == "plan":
+            result = plan(root, Request.model_validate_json(args.request.read_bytes()))
+        elif args.command in ("audit", "repair"):
+            bundle = json.loads(args.bundle.read_bytes())
+            if (
+                not isinstance(bundle, dict)
+                or not isinstance(bundle.get("anchors"), list)
+                or not 1 <= len(bundle["anchors"]) <= 400
+                or "edit" not in bundle
+            ):
+                raise ValueError("Provide a plan with edit and 1 to 400 anchors")
+            method = repair if args.command == "repair" else audit
+            result = method(
+                root,
+                Edit.model_validate(bundle["edit"]),
+                [Span.model_validate(item) for item in bundle["anchors"]],
+            )
+        elif args.command == "sounds":
+            result = DURATIONS
+        elif args.command == "inspect":
+            result = engine.probe(root, args.file)
+        elif args.command == "moments":
+            result = engine.moments(root, args.file, args.count)
+        else:
+            payload = json.loads(args.edit.read_bytes())
+            if isinstance(payload, dict) and "edit" in payload and "clips" not in payload:
+                payload = payload["edit"]
+            result = engine.render(root, Edit.model_validate(payload))
+        print(json.dumps(result, indent=2))
+    except (OSError, ValueError, RuntimeError) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()

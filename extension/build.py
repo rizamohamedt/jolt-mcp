@@ -1,0 +1,84 @@
+"""Build dist/jolt.mcpb from an explicit allowlist. Requires Python 3.11+."""
+
+import json
+import tempfile
+import tomllib
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+ROOT = Path(__file__).resolve().parents[1]
+FILES = (
+    "LICENSE",
+    "README.md",
+    "pyproject.toml",
+    "uv.lock",
+    "src/jolt/__init__.py",
+    "src/jolt/audit.py",
+    "src/jolt/captions.py",
+    "src/jolt/cli.py",
+    "src/jolt/engine.py",
+    "src/jolt/foley.py",
+    "src/jolt/model.py",
+    "src/jolt/planner.py",
+    "src/jolt/reactions.py",
+    "src/jolt/repair.py",
+    "src/jolt/score.py",
+    "src/jolt/soundboard.py",
+    "src/jolt/studio.html",
+)
+
+# Keep the desktop-specific directory policy independent of the general CLI.
+ENTRY = b'''"""Start Jolt only after the host supplies a dedicated folder."""
+
+import argparse
+from pathlib import Path
+
+from jolt.cli import server
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--root", type=Path, required=True)
+chosen = parser.parse_args().root
+if not chosen.is_absolute() or not chosen.is_dir():
+    parser.error("Choose an existing media folder in the extension settings")
+root = chosen.resolve(strict=True)
+if root.parent == root or root == Path.home().resolve():
+    parser.error("Choose a dedicated project folder inside your drive or home directory")
+server(root).run(transport="stdio")
+'''
+
+
+def read_source(relative: str) -> bytes:
+    path = ROOT / relative
+    if path.resolve(strict=True) != path or not path.is_file():
+        raise ValueError(f"Expected a regular project file at {relative}")
+    return path.read_bytes()
+
+
+def build() -> Path:
+    files = {name: read_source(name) for name in FILES}
+    files["manifest.json"] = read_source("extension/manifest.json")
+    files["src/server.py"] = ENTRY
+    manifest = json.loads(files["manifest.json"])
+    project = tomllib.loads(files["pyproject.toml"].decode())["project"]
+    if manifest["version"] != project["version"]:
+        raise ValueError("Update the extension version to match pyproject.toml")
+    if manifest["server"]["entry_point"] != "src/server.py":
+        raise ValueError("Unexpected server entry point")
+
+    output = ROOT / "dist" / "jolt.mcpb"
+    output.parent.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output.parent) as folder:
+        archive = Path(folder) / output.name
+        with ZipFile(archive, "w") as bundle:
+            for name, contents in sorted(files.items()):
+                # Fixed timestamps and permissions keep ZIP metadata reproducible.
+                info = ZipInfo(name)
+                info.create_system = 3
+                info.external_attr = 0o100644 << 16
+                bundle.writestr(info, contents, compress_type=ZIP_DEFLATED, compresslevel=9)
+        archive.replace(output)
+    return output
+
+
+if __name__ == "__main__":
+    print(build().relative_to(ROOT))

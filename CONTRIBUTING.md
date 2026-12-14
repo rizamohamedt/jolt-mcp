@@ -1,0 +1,30 @@
+# Working on Jolt
+
+Install uv and FFmpeg with ffprobe, libx264 and AAC. The soundboard builder also uses libmp3lame.
+
+```sh
+uv sync --frozen
+uv run --frozen jolt-mcp --root . doctor
+uv run --frozen ruff check .
+uv run --frozen ruff format --check .
+uv run --frozen pytest -q
+uv run --offline --no-sync python benchmarks/timing.py
+```
+
+Tests exercise real stdio requests, synthetic video renders, sample-level mixing, safe output paths, timing and captions. FFmpeg-dependent tests may skip when its executables are missing.
+
+## Demos
+
+Create synthetic clips with `uv run --frozen python examples/demo.py demo`. Render `examples/edit.json` and experiment with `examples/selects.json`. The optional A/B demo uses an offline synthesized voice. Give it an empty output directory.
+
+```sh
+uv run --frozen --with espeakng-loader==0.2.4 python examples/compare.py demo-ab
+```
+
+Regenerate the banner with `node examples/banner.mjs`. Build a new soundboard with `uv run --frozen jolt-mcp --root demo soundboard`.
+
+For a new cue, include its duration, timing hint and a test for stereo output, deterministic synthesis and peak level. For planner changes, include an example showing which source frames should survive. Use synthetic or explicitly shareable media for tests, issues and examples.
+
+## Desktop bundle
+
+Run `uv run --frozen python extension/build.py` to create `dist/jolt.mcpb`. The build uses an explicit file list and fixed timestamps. The media folder comes from the desktop host’s folder picker. The bundle does not include Python or FFmpeg.

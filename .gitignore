@@ -1,0 +1,17 @@
+.venv/
+.env*
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+.DS_Store
+graphify-out/
+demo/
+*.mp4
+*.mkv
+*.mov
+*.webm
+*.wav

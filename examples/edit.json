@@ -1,0 +1,18 @@
+{
+  "output": "snooze.mp4",
+  "width": 960,
+  "height": 540,
+  "clips": [
+    {"file": "shot1.mp4", "duration": 3},
+    {"file": "shot2.mp4", "duration": 3}
+  ],
+  "cues": [
+    {"sound": "rhythm", "at": 0, "duration": 4.32, "gain_db": -11},
+    {"sound": "clock", "at": 0.3, "duration": 2.37, "gain_db": -8},
+    {"sound": "coin", "at": 0.33, "gain_db": -11},
+    {"sound": "swoosh", "at": 2.61, "gain_db": -10},
+    {"sound": "dishoom", "at": 3.47, "gain_db": -13},
+    {"sound": "slam", "at": 4.33, "gain_db": -9},
+    {"sound": "chimes", "at": 4.54, "gain_db": -10}
+  ]
+}
