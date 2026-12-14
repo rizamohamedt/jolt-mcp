@@ -16,3 +16,10 @@ demo/
 *.webm
 *.wav
 /review.png
+*.m4v
+*.srt
+*.vtt
+*.aac
+*.m4a
+*.mcpb
+/takes/

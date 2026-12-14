@@ -1,6 +1,10 @@
 # Jolt MCP
 
-A local MCP server that lets **Codex** and **Claude** turn a folder of recordings into a short comedy reel.
+Turn a folder of recordings into a comedy reel in **Claude** or **Codex**. Jolt finds changes in sound and picture, searches local subtitles, cuts the highlights and mixes 44 built-in sounds. Export in one request or direct the jokes one beat at a time.
+
+[Download for Claude Desktop](https://github.com/rizamohamedt/jolt-mcp/releases/latest/download/jolt.mcpb) · [Watch the 15-second demo](https://github.com/rizamohamedt/jolt-mcp/releases/download/v0.3.0/showcase.mp4) · [Recreate the demo](docs/finishing.md#reproduce-the-demo)
+
+The desktop extension is unsigned and requires uv and FFmpeg. [Setup instructions](docs/install.md#claude-desktop)
 
 [![A condensed Codex session with Jolt. Two clips become a five-second MP4 with a zoomed replay.](docs/session.svg)](docs/session.md)
 
@@ -26,13 +30,19 @@ claude mcp add --transport stdio jolt -- uvx --from git+https://github.com/rizam
 
 ## Try it on your recordings
 
-Put your clips in a `takes` subfolder, reopen your client, then ask:
+Put your recordings in a `takes` subfolder and reopen your client. Choose how much control you want.
+
+**Export straight away**
+
+> Use Jolt’s render_comedy on takes. Export a 30-second square reel called first.mp4 with six picks, existing subtitles and a four-second remix. Keep the watermark off.
+
+**Review the story first**
 
 > Use Jolt on the takes folder. Make a 30-second troll edit. Look for a confident prediction and the moment it goes wrong. You can preview frames and read short subtitle excerpts. Show me the cut before exporting.
 
 > Lose the drumroll. Let the reaction hang for a second, then replay the prediction at 1.3× zoom.
 
-For back-to-back reactions, ask for `rapid=true`. For a phone screen, add `aspect="9:16"`. [More prompts](docs/recipes.md)
+For back-to-back reactions, ask for `rapid=true`. For a phone screen, add `aspect="9:16"`. [Captions, music, polls and freeze frames](docs/finishing.md) · [More prompts](docs/recipes.md)
 
 ## Benchmarks
 
@@ -47,6 +57,6 @@ For back-to-back reactions, ask for `rapid=true`. For a phone screen, add `aspec
 
 ## What leaves your computer?
 
-Jolt processes recordings on your machine. Your MCP client receives filenames, timing and tool results. Frame previews send a sampled JPEG to your client. Caption excerpts are optional. You can ask for a timing-only draft and keep both off.
+Jolt processes recordings on your machine. Automatic export uses any matching local SRT files for burned-in captions unless you turn captions off. Your MCP client receives filenames, timing and tool results. Frame previews send a sampled JPEG to your client. Caption excerpts are optional. You can ask for a timing-only draft and keep both off.
 
 [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)

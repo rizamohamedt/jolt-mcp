@@ -4,6 +4,8 @@
 
 ## Choose your starting point
 
+For immediate export use [render_comedy](finishing.md). It scans the selected files, chooses moments, applies a mix repair and writes a new video. To review first, use one of the draft tools.
+
 Ask your MCP client for `build_reel` to explore a folder, `suggest_cut` for a quick pass over one recording’s loudest moments or `plan_punchlines` to preserve specific lines. All three return editable plans. Clients that support MCP Apps can display Jolt’s review panel in chat. In other clients, ask for the source filenames, timestamps, cut order and sound cues in text.
 
 | MCP tool | CLI after `jolt-mcp --root MEDIA` | Result |
@@ -11,6 +13,7 @@ Ask your MCP client for `build_reel` to explore a folder, `suggest_cut` for a qu
 | `scout_clips(folder, offset=0, limit=8, excerpts=false)` | MCP only | One page of source metadata, timing ranges and optional speech samples |
 | `preview_frames(ranges)` | MCP only | One JPEG with three frames per range, shared with your client |
 | `transcribe_clips(file or folder, language="auto")` | MCP only | New local SRTs and counts. Requires [whisper.cpp](transcription.md) |
+| `render_comedy(brief)` | `comedy takes --seconds 30 --remix 4` | Finished square MP4 and report with source times |
 | `build_reel(brief)` | `reel BRIEF.json` | Draft, candidate moments, alternatives and source coverage |
 | `suggest_cut(file, target_seconds=30, style="playful", output="highlights.mp4")` | MCP only | Single-video draft from audio peaks |
 | `inspect_media(file)` | `inspect FILE` | Duration, dimensions and audio presence |
@@ -88,7 +91,7 @@ uv run --frozen jolt-mcp --root MEDIA reel brief.json > draft.json
 ```
 
 - **Choose one input.** Set `folder` to a relative directory or `.` for the media root. Jolt scans direct files only, skipping hidden files and symlinks. For handpicked sources, replace the folder field with `"files": ["takes/a.mp4", "takes/b.mov"]`.
-- **Set a ceiling.** A brief allows 1–600 seconds and up to 32 shots. Defaults are 30 seconds and roughly one shot per six seconds. Available footage, spacing and complete caption matches can result in a shorter cut.
+- **Set a ceiling.** A brief allows 1–600 seconds and up to 96 moments. Defaults are 30 seconds and roughly one shot per six seconds. Available footage, spacing and complete caption matches can result in a shorter cut.
 - **Catch a quick reaction.** Set `rapid` to true for fast exchanges. Audio picks can be 1.2 seconds apart and picture changes 1.5 seconds apart. Overlapping picks share footage. Subtitles retain their own spacing rules. See [the paired test](../benchmarks/rapid.md).
 - **Choose a style.** `clean` preserves the original audio without adding cues. `playful` adds light accents, `troll` uses comic effects and `cinema` adds dramatic cues.
 - **Check coverage.** Look at `sources.scanned`, `sources.seconds`, `sources.with_subtitles`, `sources.skipped` and `notes`. A file can be scanned without appearing in the final picks. The planner favours different recordings and spaces picks from the same source. It can return up to six alternatives.
@@ -103,7 +106,7 @@ Each candidate identifies the file, source time, signal, score and reason. Score
 | Picture | Changes between frames sampled twice per second. Set `visual` to true to include these for every source. Jolt also tries this when the audio scan returns no picks. |
 | Captions | Add a `query` of up to 256 characters to search matching files such as `takes/a.srt` for `takes/a.mp4`. Jolt weighs word frequency, exact phrases across up to four adjacent cues and a small English vocabulary for introductions, laughter and reactions. |
 
-Caption matches get priority. Other picks can still appear. The reel scanner reads subtitle text only for a nonempty query and never starts speech recognition automatically. Request [local transcription](transcription.md) first if needed. Set `excerpts` to true only if you want to share up to 160 characters per caption hit with the client. Otherwise Jolt returns timing and reasons without subtitle text.
+For [burned-in captions](finishing.md), add `finish` to the brief. Caption matches get priority. Other picks can still appear. The search step reads subtitle text only for a nonempty query and never starts speech recognition automatically. Request [local transcription](transcription.md) first if needed. Set `excerpts` to true only if you want to share up to 160 characters per caption hit with the client. Otherwise Jolt returns timing and reasons without subtitle text.
 
 ### Review in chat
 
@@ -183,7 +186,7 @@ The resulting `anchors` refer to the **finished timeline**. If you change clip o
 }
 ```
 
-- Clips play in order. `start` is source time. Each `duration` rounds to a 30 fps frame. `zoom` ranges from 1 to 3 and crops around the center. Mismatched aspect ratios get black padding.
+- Clips play in order. `start` is source time. Each `duration` rounds to a 30 fps frame. `zoom` ranges from 1 to 3 and crops around the center. Mismatched aspect ratios get black padding unless you choose stage or fill in the [visual settings](finishing.md).
 - Cue `at` is time in the final video. `offset` is time in the sound. `loop` and `rhythm` can repeat. Both run at 120 BPM and last 32 seconds. Use `duration` to trim an effect. Cues duck under foreground audio by default. `duck: false` switches that off for an individual cue.
 - Clip `gain_db` or `mute` adjusts source audio. A top-level `soundtrack` WAV replaces clip audio. A short replacement leaves silence at the end. Cues are mixed over the foreground.
 - Dips lower the generated effects bus only. A dip starts fading in 45 ms ahead of its range and releases over 180 ms by default. Overlapping dips use the deepest reduction. Remove an entry to undo it.
