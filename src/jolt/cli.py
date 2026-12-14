@@ -13,8 +13,9 @@ from mcp.types import ToolAnnotations
 
 from . import engine
 from .audit import Span, audit
+from .audition import audition
 from .captions import retime
-from .model import DURATIONS, Edit
+from .model import DURATIONS, Edit, Sound
 from .planner import Request, plan
 from .reactions import HINTS
 from .repair import repair
@@ -90,6 +91,11 @@ def server(root: Path) -> FastMCP:
             **HINTS,
         }
         return {key: {"seconds": seconds, "use": guide[key]} for key, seconds in DURATIONS.items()}
+
+    @app.tool(annotations=READ, meta={"ui": {"visibility": ["app"]}})
+    def audition_cue(sound: Sound) -> dict:
+        """Play a short built-in sound preview in a supporting host. No project audio."""
+        return audition(sound)
 
     @app.tool(annotations=READ)
     def plan_punchlines(request: Request) -> dict:

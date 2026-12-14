@@ -13,6 +13,7 @@ FILES = (
     "uv.lock",
     "src/jolt/__init__.py",
     "src/jolt/audit.py",
+    "src/jolt/audition.py",
     "src/jolt/captions.py",
     "src/jolt/cli.py",
     "src/jolt/engine.py",
