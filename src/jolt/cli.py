@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.fastmcp import FastMCP, Image
 from mcp.types import ToolAnnotations
 
 from . import engine
@@ -17,10 +17,11 @@ from .audit import Span, audit
 from .audition import audition
 from .captions import retime
 from .model import DURATIONS, Edit, Sound
-from .planner import Request, plan
+from .planner import Range, Request, plan
 from .reactions import HINTS
 from .reel import Brief, assemble
 from .repair import repair
+from .storyboard import storyboard
 from .suggest import suggest
 
 
@@ -63,6 +64,13 @@ def server(root: Path) -> FastMCP:
     def inspect_media(file: str) -> dict[str, Any]:
         """Read duration, dimensions and audio presence for one local media file."""
         return engine.probe(root, file)
+
+    @app.tool(annotations=READ)
+    def preview_frames(ranges: list[Range]) -> Image:
+        """Only when the user allows sharing frames. Send one JPEG to the client with three
+        samples per source range (10%, 50%, 90%). Rows match input order, 1–8 per call.
+        Use these to compare setups and reactions across clips. No audio or caption text."""
+        return Image(data=storyboard(root, ranges), format="jpeg")
 
     @app.tool(annotations=READ)
     def find_moments(file: str, count: int = 6) -> list[dict]:
@@ -189,7 +197,9 @@ def server(root: Path) -> FastMCP:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Jolt MCP • local video tools for Codex and Claude")
+    parser = argparse.ArgumentParser(
+        description="Jolt MCP • local video tools for Codex and Claude"
+    )
     parser.add_argument(
         "--root",
         type=Path,

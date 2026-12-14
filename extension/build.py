@@ -29,6 +29,7 @@ FILES = (
     "src/jolt/score.py",
     "src/jolt/semantic.py",
     "src/jolt/soundboard.py",
+    "src/jolt/storyboard.py",
     "src/jolt/studio.html",
     "src/jolt/suggest.py",
 )

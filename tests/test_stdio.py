@@ -64,6 +64,10 @@ async def exercise(root):
         assert plan["duration"] <= 0.8
         assert plan["request"]["target_seconds"] == 0.8
         assert plan["request"]["ranges"][0]["file"] == "silent.mp4"
+        sheet = await session.call_tool("preview_frames", {"ranges": plan["request"]["ranges"]})
+        assert not sheet.isError, sheet.content
+        assert sheet.content[0].type == "image" and sheet.content[0].mimeType == "image/jpeg"
+        assert sheet.content[0].data.startswith("/9j/")
         review = await call(session, "audit_mix", edit=plan["edit"], anchors=plan["anchors"])
         assert review["regions"][0]["active_windows"] == 0
         repaired = await call(session, "repair_mix", edit=plan["edit"], anchors=plan["anchors"])
