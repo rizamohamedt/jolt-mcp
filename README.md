@@ -1,32 +1,39 @@
-![Jolt MCP. Edit around the punchline.](docs/hero.svg)
+# Jolt MCP
 
-**Turn a folder of footage into a highlight reel in Claude.** Jolt scans up to 64 local videos, suggests moments with source timestamps and renders your chosen cut as an MP4.
+**Turn a folder of random recordings into a short comedy reel with Codex or Claude.** Jolt is a local MCP server. Your assistant picks the story, Jolt handles the cuts, sound effects and MP4 export.
 
-[**Connect Claude**](docs/install.md) · [**Hear the before and after**](https://github.com/rizamohamedt/jolt-mcp/releases/latest/download/compare.mp4) · [**Copy a prompt**](docs/recipes.md)
+[Connect your client](docs/install.md) · [Try a prompt](docs/recipes.md) · [Tools](docs/tools.md) · [Benchmarks](benchmarks/README.md)
 
-## Try this in Claude
+## Try it
 
-Put your recordings in a `takes` folder inside Jolt’s media folder. Paste this into Claude.
+Put your videos in `takes` inside your media folder. Ask in your usual chat.
 
-```text
-Use Jolt’s build_reel on the takes folder. Make a playful 30-second
-draft with up to five moments. Show me the source times, why each
-moment made the cut and two alternatives if available. Check the
-mix and wait for my approval before exporting highlights.mp4.
+> Make a 30-second troll edit from the takes folder. Look for a confident prediction and the moment it goes wrong. Hold on the reaction. You can sample frames and read short subtitle excerpts. Show me the cut before exporting.
+
+If the shot needs work, tell your assistant what to change.
+
+> Drop the drumroll. Give the reaction half a second of silence, punch in 1.3× and check the mix.
+
+## Connect
+
+Install [uv](https://docs.astral.sh/uv/), Git and [FFmpeg](https://ffmpeg.org/). From your media folder, run the command for your client.
+
+**Codex**
+
+```sh
+codex mcp add jolt -- uvx --from git+https://github.com/rizamohamedt/jolt-mcp.git@main jolt-mcp --root "$PWD"
 ```
 
-![Jolt’s review panel showing selected shots and sound effects](docs/review.png)
+**Claude Code**
 
-**Review the picks in chat.** In clients supporting MCP Apps, swap a pick, preview an effect or repair the mix from the timeline. You can also ask Claude for changes in plain language.
+```sh
+claude mcp add --transport stdio jolt -- uvx --from git+https://github.com/rizamohamedt/jolt-mcp.git@main jolt-mcp --root "$PWD"
+```
 
-Jolt looks for changes in sound and picture. To search spoken words, put `take1.srt` beside `take1.mp4` and give Claude a phrase to find.
+[Claude Desktop and troubleshooting](docs/install.md) · [Local transcription](docs/transcription.md)
 
-## Direct the next cut
+## What leaves your computer?
 
-- **Keep the delivery.** “Keep 01:12–01:16 of takes/take1.mp4 intact. Leave a beat before the rimshot.”
-- **Change the mix.** “Lower the effects under the answer, then show me what changed.”
-- **Reuse captions.** “Retime the original subtitles to the approved cut and save highlights.srt.”
+Jolt processes recordings on your machine. Your MCP client receives filenames, timing and tool results. Frame previews send a sampled JPEG to your client. Caption excerpts are optional. You can ask for a timing-only draft and keep both off.
 
-Jolt processes video locally. Claude can receive filenames, timings and tool results. Caption excerpts are opt-in.
-
-[Tools and limits](docs/tools.md) · [Terminal demo](docs/tools.md#terminal-demo) · [Benchmarks](benchmarks/README.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
+[Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
