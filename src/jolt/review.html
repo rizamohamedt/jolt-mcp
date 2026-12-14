@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+  />
+  <title>Jolt • Cut review</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #fcf8ee;
+      --muted: #b0b0b9;
+      --edge: #303036;
+      --butter: #f8df86;
+      --orange: #ff6745;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      background: #111114;
+      color: var(--ink);
+      font:
+        14px -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+    }
+    main {
+      max-width: 1000px;
+      margin: auto;
+      padding: 22px 25px;
+    }
+    header,
+    .row,
+    .actions,
+    .file,
+    .bar,
+    .brand,
+    footer,
+    #styles,
+    .label,
+    .alt {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    header,
+    .bar,
+    footer {
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .brand,
+    .label,
+    .badge,
+    .num,
+    .track,
+    .time,
+    small {
+      font: 600 11px var(--mono);
+      letter-spacing: 1px;
+    }
+    .brand {
+      font-size: 13px;
+      letter-spacing: 1.8px;
+    }
+    .brand i {
+      width: 27px;
+      height: 22px;
+      transform: skewX(-13deg);
+      background:
+        linear-gradient(var(--orange), var(--orange)) center/6px 100% no-repeat,
+        linear-gradient(var(--orange), var(--orange)) left/6px 60% no-repeat,
+        linear-gradient(var(--orange), var(--orange)) right/6px 60% no-repeat;
+    }
+    .brand span {
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .badge {
+      border: 1px solid #444039;
+      color: var(--butter);
+      padding: 5px 8px;
+      border-radius: 5px;
+      font-size: 10px;
+    }
+    h1,
+    h2 {
+      margin: 0;
+      letter-spacing: -0.05em;
+      line-height: 1.1;
+    }
+    h1 {
+      font-size: clamp(24px, 4.8vw, 36px);
+    }
+    h2 {
+      font-size: 19px;
+      letter-spacing: -0.035em;
+    }
+    p {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
+      margin: 6px 0 0;
+    }
+    button {
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 550;
+      color: inherit;
+      border: 1px solid var(--edge);
+      border-radius: 7px;
+      padding: 8px 12px;
+      background: #222227;
+    }
+    button:hover {
+      background: #36363e;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    button:focus-visible {
+      outline: 2px solid var(--orange);
+      outline-offset: 2px;
+    }
+    #intro {
+      margin: 24px 0 18px;
+    }
+    #styles {
+      padding: 3px;
+      background: #202024;
+      border-radius: 9px;
+      gap: 1px;
+    }
+    #styles button {
+      background: none;
+      border: none;
+      color: #c3c3cb;
+      padding: 8px 11px;
+      text-transform: capitalize;
+    }
+    #styles button:hover {
+      color: white;
+    }
+    #styles button[aria-pressed="true"] {
+      background: var(--butter);
+      color: #1d1b13;
+    }
+    #deck {
+      padding: 15px;
+      background: #19191e;
+      border: 1px solid var(--edge);
+      border-radius: 12px;
+    }
+    #length {
+      font: 550 18px var(--mono);
+      letter-spacing: -0.04em;
+      color: var(--butter);
+    }
+    small {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: 0.25px;
+    }
+    #ruler {
+      margin: 15px 0 5px 51px;
+      font: 10px var(--mono);
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      padding-bottom: 10px;
+      background: repeating-linear-gradient(to right, #62626c 0 1px, transparent 1px 2.5%) left bottom/100%
+        5px no-repeat;
+    }
+    .track {
+      display: grid;
+      grid-template-columns: 51px 1fr;
+      align-items: center;
+      margin: 5px 0;
+      color: #bfbfc8;
+      font-size: 10px;
+      letter-spacing: 0.7px;
+    }
+    .lane {
+      position: relative;
+      overflow: hidden;
+      border-radius: 4px;
+      background: #28282e;
+      height: 17px;
+    }
+    #clips {
+      height: 36px;
+    }
+    #hits {
+      height: 22px;
+    }
+    .block {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      min-width: 2px;
+      border-radius: 4px;
+    }
+    #clips .block {
+      background: #e8e5d9;
+      border-right: 2px solid #19191e;
+      line-height: 36px;
+      color: #16161a;
+      padding-left: 7px;
+      min-width: 0;
+    }
+    #clips .block:nth-child(even) {
+      background: #c5c4c5;
+    }
+    #lines .block {
+      background: repeating-linear-gradient(-54deg, #f9df87 0 4px, #eec969 4px 6px);
+    }
+    #hits .block {
+      background: var(--orange);
+    }
+    #hits .block:nth-child(even) {
+      background: #ff9574;
+    }
+    #previews {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+      max-height: 86px;
+      overflow: auto;
+    }
+    #previews:empty {
+      display: none;
+    }
+    #previews button {
+      font-size: 12px;
+      text-transform: capitalize;
+      background: #2c2627;
+      border-color: #49322e;
+      padding: 5px 9px;
+    }
+    #previews button:hover,
+    #previews button.playing {
+      background: #513127;
+    }
+    #previews button:before {
+      content: "▶";
+      font-size: 10px;
+      color: var(--orange);
+      margin-right: 6px;
+    }
+    #sourcebar {
+      margin: 22px 0 7px;
+    }
+    #list {
+      max-height: 340px;
+      overflow: auto;
+    }
+    .row {
+      gap: 12px;
+      padding: 11px 1px;
+      border-top: 1px solid var(--edge);
+    }
+    .num {
+      color: var(--butter);
+      font-size: 12px;
+    }
+    .file {
+      min-width: 0;
+      flex: 1;
+    }
+    .info {
+      min-width: 0;
+      flex: 1;
+    }
+    strong {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 560;
+    }
+    .info p {
+      font-size: 12px;
+      margin: 3px 0 0;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+    .time {
+      font-size: 12px;
+      letter-spacing: -0.2px;
+      font-weight: 500;
+      color: #dad9df;
+      white-space: nowrap;
+    }
+    .actions {
+      gap: 4px;
+    }
+    .row .actions button {
+      background: none;
+      padding: 6px 9px;
+      font-size: 12px;
+      color: #e2e2e6;
+    }
+    .row .actions button:hover {
+      background: #2d2d31;
+      color: white;
+    }
+    .row .actions .remove {
+      border-color: transparent;
+      font: 18px/1 var(--mono);
+      color: var(--muted);
+    }
+    #alternates {
+      padding: 12px 14px;
+      background: #212126;
+      border-radius: 8px;
+    }
+    .alt {
+      justify-content: space-between;
+      padding: 6px 0;
+    }
+    footer {
+      padding-top: 14px;
+      border-top: 1px solid var(--edge);
+      margin-top: 10px;
+    }
+    #output {
+      font: 12px var(--mono);
+      color: #d2d2da;
+      overflow-wrap: anywhere;
+    }
+    #controls .primary {
+      background: var(--orange);
+      color: #141316;
+      border: 0;
+      font-weight: 700;
+      padding: 9px 15px;
+    }
+    #controls .primary:hover {
+      background: #ff8664;
+    }
+    #message {
+      margin-top: 10px;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+    #message.warn {
+      color: #ff9c86;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 590px) {
+      main {
+        padding: 16px 13px;
+      }
+      #intro {
+        margin: 18px 0 12px;
+      }
+      #deck {
+        padding: 12px;
+      }
+      #styles {
+        width: 100%;
+      }
+      #styles button {
+        flex: 1;
+        padding: 7px 4px;
+      }
+      .file {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+      }
+      .info {
+        flex: auto;
+      }
+      .time {
+        font-size: 11px;
+      }
+      .row {
+        gap: 7px;
+      }
+      .actions {
+        gap: 1px;
+      }
+      #output {
+        width: 100%;
+      }
+      #ruler span:nth-child(even) {
+        display: none;
+      }
+      .badge {
+        letter-spacing: 0;
+      }
+      .brand span {
+        letter-spacing: 0.5px;
+      }
+      #list {
+        max-height: 310px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <div class="brand"><i></i> JOLT <span>/ CUT REVIEW</span></div>
+      <span class="badge" id="state">CONNECTING</span>
+    </header>
+    <section id="workspace" hidden>
+      <div class="bar" id="intro">
+        <div>
+          <h1>Review your cut<span style="color: var(--orange)">.</span></h1>
+          <p id="summary"></p>
+        </div>
+        <div id="styles" role="group" aria-label="Edit style"></div>
+      </div>
+      <div id="deck">
+        <div class="bar">
+          <span class="label">TIMELINE</span>
+          <div class="row" style="border: 0; padding: 0">
+            <small id="budget"></small><span id="length"></span>
+          </div>
+        </div>
+        <div id="ruler"></div>
+        <div class="track">
+          CLIPS
+          <div id="clips" class="lane"></div>
+        </div>
+        <div class="track" title="Protected ranges">
+          KEEP
+          <div id="lines" class="lane"></div>
+        </div>
+        <div class="track">
+          SFX
+          <div id="hits" class="lane"></div>
+        </div>
+        <div id="previews" aria-label="Preview sound effects"></div>
+      </div>
+      <div class="bar" id="sourcebar">
+        <h2>Source picks</h2>
+        <small id="count"></small>
+      </div>
+      <div id="list"></div>
+      <div id="alternates" hidden></div>
+      <footer>
+        <span id="output"></span>
+        <div id="controls" class="actions"></div>
+      </footer>
+    </section>
+    <p role="status" id="message">Waiting for an edit from Jolt…</p>
+  </main>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    function node(tag, text, className) {
+      const el = document.createElement(tag);
+      if (text != null) el.textContent = text;
+      if (className) el.className = className;
+      return el;
+    }
+    function button(label, action, title, cls) {
+      const b = node("button", label, cls);
+      b.title = title || label;
+      b.setAttribute("aria-label", b.title);
+      b.onclick = action;
+      return b;
+    }
+    function notice(text, warn = false) {
+      $("message").textContent = text;
+      $("message").classList.toggle("warn", warn);
+    }
+    const pad = (n) => String(n).padStart(2, "0");
+    function clock(sec) {
+      const t = Math.round(sec * 10);
+      return pad(Math.floor(t / 600)) + ":" + pad(Math.floor(t / 10) % 60) + "." + (t % 10);
+    }
+    const files = (r) => r.file.split("/").pop();
+    const pending = new Map();
+    let serial = 0,
+      connected = false,
+      readOnly = false,
+      data,
+      busy = false,
+      audio,
+      player,
+      playback = 0;
+    function send(message) {
+      parent.postMessage({ jsonrpc: "2.0", ...message }, "*");
+    }
+    function request(method, params, limit = 120000) {
+      const id = ++serial;
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          pending.delete(id);
+          reject(new Error("No host response. Check the tool status in chat."));
+        }, limit);
+        pending.set(id, { resolve, reject, timer });
+        send({ method, params, id });
+      });
+    }
+    function unpack(result) {
+      const text = result?.content?.find((c) => c.type === "text")?.text;
+      if (result?.isError) throw new Error(text || "The host could not complete the tool call.");
+      return result?.structuredContent || JSON.parse(text || "{}");
+    }
+    async function call(name, args) {
+      const result = await request(
+        "tools/call",
+        { name, arguments: args },
+        name === "render_edit" ? 900000 : 120000,
+      );
+      return unpack(result);
+    }
+    function onHost(event) {
+      const m = event.data;
+      if (event.source !== parent || !m || m.jsonrpc !== "2.0") return;
+      if (!m.method && pending.has(m.id)) {
+        const p = pending.get(m.id);
+        pending.delete(m.id);
+        clearTimeout(p.timer);
+        if (m.error) p.reject(new Error(m.error.message));
+        else p.resolve(m.result);
+      } else if (m.method === "ping") send({ id: m.id, result: {} });
+      else if (m.method === "ui/resource-teardown") {
+        stop();
+        audio?.close();
+        observer.disconnect();
+        send({ id: m.id, result: {} });
+        window.removeEventListener("message", onHost);
+      } else if (connected && m.method === "ui/notifications/tool-result" && !data) {
+        try {
+          const next = unpack(m.params);
+          if (!next.request?.ranges || !next.edit?.clips || !next.anchors)
+            throw new Error("Review the tool result in chat to continue.");
+          data = {
+            ...next,
+            alternatives: next.alternatives || [],
+            candidates: next.candidates || next.request.ranges.map(() => ({})),
+          };
+          paint();
+        } catch (e) {
+          notice(e.message, true);
+        }
+      } else if (m.method === "ui/notifications/tool-cancelled") notice("This edit was cancelled.");
+    }
+    const observer = new ResizeObserver(([entry]) => {
+      if (connected)
+        send({
+          method: "ui/notifications/size-changed",
+          params: { height: Math.ceil(entry.target.getBoundingClientRect().height) },
+        });
+    });
+    function fallback() {
+      $("state").textContent = "TEXT MODE";
+      notice(
+        "Use the edit plan in chat. Ask Jolt to adjust the picks or style and review the plan before export.",
+      );
+    }
+    async function init() {
+      if (parent === window) return fallback();
+      window.addEventListener("message", onHost);
+      try {
+        const host = await request(
+          "ui/initialize",
+          {
+            protocolVersion: "2026-01-26",
+            appInfo: { name: "Jolt", version: "0.1.0" },
+            appCapabilities: { availableDisplayModes: ["inline"] },
+          },
+          8000,
+        );
+        if (host.protocolVersion !== "2026-01-26") return fallback();
+        connected = true;
+        readOnly = !host.hostCapabilities?.serverTools;
+        send({ method: "ui/notifications/initialized", params: {} });
+        observer.observe(document.querySelector("main"));
+      } catch {
+        fallback();
+      }
+    }
+    function stop() {
+      playback++;
+      player?.stop();
+      player = null;
+      document.querySelector(".playing")?.classList.remove("playing");
+    }
+    async function listen(sound, b) {
+      stop();
+      const ticket = playback;
+      b.classList.add("playing");
+      try {
+        audio ??= new AudioContext();
+        await audio.resume();
+        const { data: bytes } = await call("audition_cue", { sound });
+        const clip = await audio.decodeAudioData(Uint8Array.from(atob(bytes), (c) => c.charCodeAt(0)).buffer);
+        if (ticket !== playback) return;
+        player = audio.createBufferSource();
+        player.buffer = clip;
+        const gain = audio.createGain();
+        gain.gain.value = 0.42;
+        player.connect(gain).connect(audio.destination);
+        player.onended = () => b.classList.remove("playing");
+        player.start();
+      } catch (e) {
+        b.classList.remove("playing");
+        notice(e.message, true);
+      }
+    }
+    async function apply(message, action) {
+      if (busy || readOnly) return;
+      busy = true;
+      stop();
+      $("workspace").inert = true;
+      notice(message);
+      try {
+        await action();
+      } catch (e) {
+        notice(e.message, true);
+      } finally {
+        busy = false;
+        $("workspace").inert = false;
+      }
+    }
+    function revise(update) {
+      return apply("Replanning the cut…", async () => {
+        const next = structuredClone(data);
+        await update(next);
+        const planned = await call("plan_punchlines", { request: next.request });
+        if (!planned.edit?.clips) throw new Error("The host did not return an edit. Try again in chat.");
+        data = { ...next, ...planned, repaired: false };
+        paint();
+      });
+    }
+    function repair() {
+      return apply("Checking foreground audio and placing dips…", async () => {
+        const mix = await call("repair_mix", { edit: data.edit, anchors: data.anchors });
+        if (!mix.edit) throw new Error("Mix results unavailable.");
+        data.edit = mix.edit;
+        data.repaired = true;
+        paint();
+        notice(
+          `Added ${mix.added_dips} dips. ${mix.unresolved_indices.length} conflicts remain. ${mix.inactive_indices.length} ranges had no active foreground. Changing the cut resets the mix.`,
+        );
+      });
+    }
+    function confirmExport() {
+      $("controls").replaceChildren(
+        button("Cancel", paint),
+        button(
+          "Confirm export",
+          () =>
+            apply("Rendering locally…", async () => {
+              const done = await call("render_edit", { edit: data.edit });
+              if (!done.output) throw new Error("Check the export status in chat.");
+              $("state").textContent = "EXPORTED";
+              $("workspace").inert = false;
+              readOnly = true;
+              $("controls").replaceChildren();
+              document.querySelectorAll("button").forEach((b) => (b.disabled = true));
+              notice("Saved " + done.output + " in your media folder.");
+            }),
+          "Confirm export",
+          "primary",
+        ),
+      );
+      notice(`Create ${data.edit.output} in your media folder? Existing files will be kept.`);
+    }
+    function describe(p) {
+      return (
+        p.excerpt || p.reason || (p.rms_db != null ? `Audio peak · ${p.rms_db} dB` : "Marked source range")
+      );
+    }
+    function options(i) {
+      const pane = $("alternates");
+      pane.hidden = false;
+      pane.replaceChildren(node("h2", "Replace pick " + pad(i + 1)));
+      for (const [j, p] of data.alternatives.entries()) {
+        const row = node("div", null, "alt"),
+          text = node("div", null, "info");
+        text.append(node("strong", files(p) + " · " + clock(p.time)), node("p", describe(p)));
+        row.append(
+          text,
+          button(
+            "Use pick",
+            () =>
+              revise(async (next) => {
+                const old = next.request.ranges[i];
+                let { file, start, end } = p;
+                if (start == null || end == null) {
+                  const { duration } = await call("inspect_media", { file });
+                  const span = Math.min(duration, old.end - old.start);
+                  start = Math.max(0, Math.min(p.time - span * 0.6, duration - span));
+                  end = Math.min(duration, start + span);
+                }
+                next.request.ranges[i] = { file, start, end };
+                next.alternatives[j] = {
+                  ...next.candidates[i],
+                  ...old,
+                  time: next.candidates[i].time ?? (old.start + old.end) / 2,
+                };
+                next.candidates[i] = p;
+              }),
+            "Use " + files(p) + " at " + clock(p.time),
+          ),
+        );
+        pane.append(row);
+      }
+      pane.append(button("Cancel", () => (pane.hidden = true)));
+      pane.scrollIntoView({ block: "nearest" });
+    }
+    function block(lane, start, len, label, title) {
+      const el = node("div", label, "block");
+      el.title = title;
+      el.style.left = (start / data.duration) * 100 + "%";
+      el.style.width = (len / data.duration) * 100 + "%";
+      $(lane).append(el);
+    }
+    function paint() {
+      const { edit, request: req, candidates, alternatives, anchors, duration } = data;
+      $("workspace").hidden = false;
+      $("state").textContent = "DRAFT";
+      $("summary").textContent =
+        `${edit.clips.length} clips  ·  ${anchors.length} protected ranges  ·  ${edit.cues.length} effects`;
+      $("styles").replaceChildren(
+        ...["clean", "playful", "troll", "cinema"].map((style) => {
+          const b = button(
+            style,
+            () =>
+              revise((next) => {
+                next.request.style = style;
+                next.request.sounds = style !== "clean";
+              }),
+            "Style " + style,
+          );
+          b.setAttribute("aria-pressed", style === req.style);
+          return b;
+        }),
+      );
+      $("length").textContent = clock(duration);
+      $("budget").textContent = req.target_seconds + "s budget";
+      for (const k of ["clips", "hits", "lines", "ruler", "previews", "list"]) $(k).replaceChildren();
+      for (let i = 0; i <= 5; i++)
+        $("ruler").append(node("span", Number(((duration * i) / 5).toFixed(2)) + "s"));
+      let cursor = 0;
+      edit.clips.forEach((clip, i) => {
+        block(
+          "clips",
+          cursor,
+          clip.duration,
+          pad(i + 1) + "  " + files(clip),
+          clip.file + " · " + clock(clip.start) + " – " + clock(clip.start + clip.duration),
+        );
+        cursor += clip.duration;
+      });
+      anchors.forEach((a) =>
+        block("lines", a.start, a.end - a.start, "", "Keep " + clock(a.start) + " – " + clock(a.end)),
+      );
+      for (const cue of edit.cues)
+        block("hits", cue.at, cue.duration ?? 0.1, "", cue.sound + " · " + clock(cue.at));
+      for (const sound of new Set(edit.cues.map((c) => c.sound))) {
+        const b = button(sound, () => listen(sound, b), "Preview " + sound);
+        $("previews").append(b);
+      }
+      $("count").textContent = alternatives.length ? alternatives.length + " alternatives" : "Source time";
+      $("alternates").hidden = true;
+      req.ranges.forEach((r, i) => {
+        const row = node("div", null, "row"),
+          file = node("div", null, "file"),
+          info = node("div", null, "info"),
+          act = node("div", null, "actions");
+        info.append(node("strong", r.file), node("p", describe(candidates[i])));
+        file.append(info, node("span", clock(r.start) + " – " + clock(r.end), "time"));
+        if (alternatives.length) act.append(button("Swap", () => options(i), "Swap pick " + (i + 1)));
+        const remove = button(
+          "×",
+          () =>
+            revise((next) => {
+              next.request.ranges.splice(i, 1);
+              next.candidates.splice(i, 1);
+            }),
+          "Remove pick " + (i + 1),
+          "remove",
+        );
+        remove.disabled = req.ranges.length === 1;
+        act.append(remove);
+        row.append(node("span", pad(i + 1), "num"), file, act);
+        $("list").append(row);
+      });
+      $("output").textContent = edit.output;
+      const fix = button(data.repaired ? "Mix checked" : "Repair mix", repair);
+      fix.disabled = data.repaired || !edit.cues.length;
+      $("controls").replaceChildren(fix, button("Export MP4 ↗", confirmExport, "Export MP4", "primary"));
+      notice(data.note || "Check the selected ranges before export.");
+      if (readOnly) {
+        document.querySelectorAll("button").forEach((b) => (b.disabled = true));
+        fallback();
+      }
+    }
+    init();
+  </script>
+</html>
