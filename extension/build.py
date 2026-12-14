@@ -9,7 +9,6 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
     "LICENSE",
-    "README.md",
     "pyproject.toml",
     "uv.lock",
     "src/jolt/__init__.py",
@@ -33,17 +32,24 @@ ENTRY = b'''"""Start Jolt only after the host supplies a dedicated folder."""
 import argparse
 from pathlib import Path
 
-from jolt.cli import server
 
-parser = argparse.ArgumentParser()
-parser.add_argument("--root", type=Path, required=True)
-chosen = parser.parse_args().root
-if not chosen.is_absolute() or not chosen.is_dir():
-    parser.error("Choose an existing media folder in the extension settings")
-root = chosen.resolve(strict=True)
-if root.parent == root or root == Path.home().resolve():
-    parser.error("Choose a dedicated project folder inside your drive or home directory")
-server(root).run(transport="stdio")
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root", type=Path, required=True)
+    chosen = parser.parse_args().root
+    if not chosen.is_absolute() or not chosen.is_dir():
+        parser.error("Choose an existing media folder in the extension settings")
+    root = chosen.resolve(strict=True)
+    if root.parent == root or root == Path.home().resolve():
+        parser.error("Choose a dedicated project folder inside your drive or home directory")
+
+    from jolt.cli import server
+
+    server(root).run(transport="stdio")
+
+
+if __name__ == "__main__":
+    main()
 '''
 
 
@@ -60,6 +66,11 @@ def build() -> Path:
     files["src/server.py"] = ENTRY
     manifest = json.loads(files["manifest.json"])
     project = tomllib.loads(files["pyproject.toml"].decode())["project"]
+    # Hatchling needs a README. Use local extension guidance without website assets.
+    files["README.md"] = (
+        f"# {manifest['display_name']}\n\n{manifest['long_description']}\n\n"
+        f"[Project documentation]({manifest['homepage']})\n"
+    ).encode()
     if manifest["version"] != project["version"]:
         raise ValueError("Update the extension version to match pyproject.toml")
     if manifest["server"]["entry_point"] != "src/server.py":
