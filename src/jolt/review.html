@@ -86,6 +86,14 @@
     .actions { gap: 6px; flex-wrap: wrap }
     .actions button { padding: 6px 10px }
     .actions .remove { border: 0; font-size: 18px; color: var(--hint) }
+    .tune { border: 0; padding: 0; font-weight: 530; text-align: left; max-width: 100%; overflow-wrap:anywhere }
+    .tune::after { content: "  ›"; color:var(--hint) }
+    .tune:enabled:hover { color:var(--accent); background:transparent }
+    .options { display:flex; align-items:center; gap: 8px; flex-wrap: wrap; margin: 12px 0 }
+    .options label { display: flex; align-items:center; gap:6px; color:var(--hint) }
+    .options select { max-width: 112px }
+    #alternates h2 { overflow-wrap:anywhere }
+    #alternates > button { margin:12px 6px 0 0 }
     #alternates { border-top: 1px solid var(--rule); padding: 16px 0 }
     .alt { padding: 9px 0; flex-wrap: wrap }
     footer { padding-top: 15px; border-top: 1px solid var(--rule) }
@@ -120,7 +128,10 @@
   <main>
     <header>
       <div class="brand"><i aria-hidden="true">›</i> jolt <span>/ review</span></div>
-      <span id="state">CONNECTING</span>
+      <div class="actions">
+        <button id="undo" hidden>Undo</button>
+        <span id="state">CONNECTING</span>
+      </div>
     </header>
     <section id="workspace" hidden>
       <div class="bar" id="intro">
@@ -333,12 +344,25 @@
         $("workspace").inert = false;
       }
     }
+    const historyStack = [];
+    function checkpoint() {
+      historyStack.push(data);
+      if (historyStack.length > 12) historyStack.shift();
+    }
+    $("undo").onclick = () => {
+      if (readOnly || busy || !historyStack.length) return;
+      stop();
+      data = historyStack.pop();
+      paint();
+      notice("Restored the previous cut.");
+    };
     function revise(update) {
       return apply("Replanning the cut…", async () => {
         const next = structuredClone(data);
         await update(next);
         const planned = await call("plan_punchlines", { request: next.request });
         if (!planned.edit?.clips) throw new Error("The host did not return an edit. Try again in chat.");
+        checkpoint();
         data = { ...next, ...planned, repaired: false };
         paint();
       });
@@ -347,8 +371,8 @@
       return apply("Checking foreground audio and placing dips…", async () => {
         const mix = await call("repair_mix", { edit: data.edit, anchors: data.anchors });
         if (!mix.edit) throw new Error("Mix results unavailable.");
-        data.edit = mix.edit;
-        data.repaired = true;
+        checkpoint();
+        data = { ...data, edit: mix.edit, repaired: true };
         paint();
         notice(
           `Added ${mix.added_dips} dips. ${mix.unresolved_indices.length} conflicts remain. ${mix.inactive_indices.length} ranges had no active foreground. Changing the cut resets the mix.`,
@@ -381,6 +405,54 @@
       return (
         p.excerpt || p.reason || (p.rms_db != null ? `Audio peak · ${p.rms_db} dB` : "Marked source range")
       );
+    }
+    function tune(i) {
+      const pane = $("alternates"), r = data.request.ranges[i];
+      pane.hidden = false;
+      pane.replaceChildren(node("h2", pad(i + 1) + "  " + files(r)));
+      const move = (delta) => revise(next => {
+        for (const list of [next.request.ranges, next.candidates]) {
+          const [item] = list.splice(i, 1);
+          list.splice(i + delta, 0, item);
+        }
+      });
+      const earlier = button("Move earlier", () => move(-1));
+      const later = button("Move later", () => move(1));
+      const replay = button("Add replay", () => revise(next => {
+        next.request.ranges.push({ ...r, beat: "callback", replay: true,
+          zoom: Math.max(1.25, r.zoom || 1), accent: null });
+        next.candidates.push({ ...next.candidates[i] });
+      }));
+      earlier.disabled = i === 0;
+      later.disabled = i === data.request.ranges.length - 1;
+      replay.disabled = data.request.ranges.length >= 120;
+      const actions = node("div", null, "options");
+      actions.append(earlier, later, replay);
+      const settings = node("div", null, "options");
+      function field(name, values, value) {
+        const label = node("label", name), select = node("select");
+        select.setAttribute("aria-label", name);
+        for (const item of new Set([...values, value])) select.add(new Option(item, item));
+        select.value = value;
+        label.append(select);
+        settings.append(label);
+        return select;
+      }
+      const beat = field("Beat", ["auto", "setup", "payoff", "reaction", "callback", "deadpan"], r.beat || "auto");
+      beat.disabled = data.request.style !== "troll";
+      const zoom = field("Zoom", ["1", "1.15", "1.25", "1.5", "2", "3"], String(r.zoom || 1));
+      const accent = field("Sound", ["auto", "none", "bonk", "bruh", "rewind", "cricket", "scratch", "rimshot"], r.accent || "auto");
+      accent.disabled = data.request.style === "clean";
+      const applyBeat = button("Apply", () => revise(next => {
+        Object.assign(next.request.ranges[i], {
+          beat: beat.value, zoom: Number(zoom.value),
+          accent: accent.value === "auto" ? null : accent.value
+        });
+      }));
+      const close = button("Close", () => { pane.hidden = true; });
+      pane.append(actions, settings, node("p", "Beat controls use Troll style. A replay adds another shot at the end."), applyBeat, close);
+      pane.scrollIntoView({ block: "nearest" });
+      close.focus({ preventScroll:true });
     }
     function options(i) {
       const pane = $("alternates");
@@ -431,6 +503,7 @@
       const { edit, request: req, candidates, alternatives, anchors, duration } = data;
       $("workspace").hidden = false;
       $("state").textContent = "DRAFT";
+      $("undo").hidden = !historyStack.length || readOnly;
       const label = (n, word) => n + " " + word + (n === 1 ? "" : "s");
       const length = node("span", clock(duration));
       length.id = "length";
@@ -487,7 +560,12 @@
           file = node("div", null, "file"),
           info = node("div", null, "info"),
           act = node("div", null, "actions");
-        info.append(node("strong", r.file), node("p", describe(candidates[i])));
+        const details = [
+          r.replay ? "Replay" : null, r.beat && r.beat !== "auto" ? r.beat : null,
+          r.zoom > 1 ? r.zoom + "×" : null, r.accent ? "Sound " + r.accent : null,
+        ].filter(Boolean).join(" · ");
+        info.append(button(r.file, () => tune(i), "Adjust pick " + (i + 1), "tune"),
+          node("p", details || describe(candidates[i])));
         file.append(info, node("span", clock(r.start) + " – " + clock(r.end), "time"));
         if (alternatives.length) act.append(button("Swap", () => options(i), "Swap pick " + (i + 1)));
         const remove = button(
@@ -509,7 +587,7 @@
       const fix = button(data.repaired ? "Mix checked" : "Repair mix", repair);
       fix.disabled = data.repaired || !edit.cues.length;
       $("controls").replaceChildren(fix, button("Export MP4", confirmExport, "Export MP4", "primary"));
-      notice("Review the source times before exporting.");
+      notice("Select a filename to change order, zoom or effects.");
       if (readOnly) {
         document.querySelectorAll("button,select").forEach((b) => (b.disabled = true));
         fallback();

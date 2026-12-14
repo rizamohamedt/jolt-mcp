@@ -7,6 +7,7 @@ const assert = require("node:assert/strict");
 async function run(browser) {
   const page = await browser.newPage({ viewport: { width: 780, height: 990 }, deviceScaleFactor: 1 });
   const errors = [];
+  page.setDefaultTimeout(4000);
   await page.route("**/*", (route) =>
     route.fulfill({ contentType: "text/html", body: "<!doctype html><body></body>" }),
   );
@@ -135,6 +136,19 @@ async function run(browser) {
   await click("Style clean");
   await app.locator("#previews button").first().waitFor({ state: "hidden", timeout: 2000 });
   await click("Style troll");
+  await click("Adjust pick 1");
+  await app.getByLabel("Beat", { exact: true }).selectOption("deadpan");
+  await app.getByLabel("Zoom", { exact: true }).selectOption("1.5");
+  await click("Apply");
+  await app.getByText("deadpan · 1.5×", { exact: true }).waitFor({ timeout: 3000 });
+  await click("Adjust pick 1");
+  await click("Move later");
+  await app.locator(".tune").first().filter({hasText:"Outtakes.mp4"}).waitFor({ timeout: 3000 });
+  await click("Adjust pick 1");
+  await click("Add replay");
+  await app.getByText("Replay · callback · 1.25×").waitFor({ timeout: 3000 });
+  await click("Undo");
+  assert.equal(await app.locator("#list .row").count(), 3);
   await click("Repair mix");
   await click("Export MP4");
   await click("Cancel");
