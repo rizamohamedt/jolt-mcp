@@ -32,3 +32,13 @@ Install Chrome and Node.js 20 or newer, then run `npm ci` and `npm run test:revi
 ## Desktop bundle
 
 Run `uv run --frozen python extension/build.py` to create `dist/jolt.mcpb`. The build uses an explicit file list and fixed timestamps. The media folder comes from the desktop host’s folder picker. The bundle does not include Python or FFmpeg.
+
+## Verify both packages
+
+Run these commands from a checkout. The check starts each packaged server over stdio in a temporary project and renders a synthetic interruption with a three-part stutter. It uses the same FFmpeg installation as the test suite. The isolated environments may download dependencies on first use.
+
+```sh
+uv build --wheel
+uv run --frozen python extension/build.py
+uv run --frozen python extension/verify.py
+```
