@@ -158,6 +158,57 @@ async def exercise(root):
         assert "Hello" not in json.dumps(done)
         assert (await session.call_tool("render_comedy", {"brief": automatic})).isError
 
+        await exercise_story(session, root)
+
+
+async def exercise_story(session, root):
+    # Isolate this selection from the earlier exports. Use a real stdio client
+    # to round-trip the draft, add a callback, repair the mix and export.
+    folder = root / "takes"
+    folder.mkdir()
+    for name, words in [("close", "You can go, Jamie."), ("wait", "One more question.")]:
+        shutil.copyfile(root / "silent.mp4", folder / f"{name}.mp4")
+        (folder / f"{name}.srt").write_text(
+            f"1\n00:00:00,100 --> 00:00:00,900\n{words}\n", encoding="utf8"
+        )
+
+    def cli(*args):
+        data = subprocess.check_output(
+            [sys.executable, "-m", "jolt.cli", "--root", str(root), *args], timeout=30
+        )
+        return json.loads(data)
+
+    selection = {"folder": "takes"}
+    selection_file = root / "selection.json"
+    selection_file.write_text(json.dumps(selection))
+    report = await call(session, "find_context", selection=selection)
+    assert report == await asyncio.to_thread(cli, "context", str(selection_file))
+    assert "Jamie" not in json.dumps(report)
+    assert report["groups"][0]["kind"] == "interruption"
+    nearby = await call(session, "read_dialogue", file="takes/close.mp4", at=0.25)
+    assert "excerpts" not in nearby and nearby["focus_index"] == 0
+    shared = await call(session, "read_dialogue", file="takes/close.mp4", at=0.25, excerpts=True)
+    assert "Jamie" in shared["excerpts"][0]
+    assert shared == await asyncio.to_thread(
+        cli, "dialogue", "takes/close.mp4", "--at", "0.25", "--excerpts"
+    )
+    draft = await call(session, "plan_story", story={"selection": selection, "target_seconds": 5})
+    assert draft["requires_review"] and "Jamie" not in json.dumps(draft)
+    script = draft["story"]
+    script["callback"] = {"group": 0}
+    script["outro"] = [{"range_index": 1, "stutter": True}, {"range_index": 0, "dry": True}]
+    revised = await call(session, "plan_story", story=script)
+    assert len(revised["anchors"]) == 8 and revised["duration"] <= 5
+    assert all(a["remix"] for a in revised["anchors"][-4:])
+    path = root / "story.json"
+    path.write_text(json.dumps(revised))
+    assert revised == await asyncio.to_thread(cli, "story", str(path))
+    repaired = await call(session, "repair_mix", edit=revised["edit"], anchors=revised["anchors"])
+    assert not (root / "story.mp4").exists()
+    result = await call(session, "render_edit", edit=repaired["edit"])
+    assert result["output"] == "story.mp4" and result["caption_tracks"] == 2
+    assert result["duration"] == revised["duration"]
+
 
 @pytest.mark.skipif(
     not shutil.which("ffmpeg") or not shutil.which("ffprobe"), reason="FFmpeg required"
