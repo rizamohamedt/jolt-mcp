@@ -100,7 +100,7 @@ _PATTERNS = {
     ),
     "poll": _pattern(
         r"who wants|anyone (?:want|in)|do you (?:all )?want|raise (?:a|your) hand|"
-        r"show of hands|kis(?: kis)? ko|kisko|hath utha(?:o|a?ye)|want a break"
+        r"show of hands|kis(?: kis)? ko|kisko|hath utha(?:o|a?ye)|^(?:you )?want a break"
     ),
     "consensus": _pattern(
         r"no one|nobody|everyone agrees|unanimous|kisi ko nahi|koi nahi|sab raazi"

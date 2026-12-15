@@ -94,7 +94,11 @@ def recover(path, duration, cues, retry):
     if any("poll" in line.tags or re.search(r"\bbreak\b", line.text) for line in lines):
         visible = onscreen.recover(path, duration)
         if _has_vote(_lines(visible, duration)):
-            return visible
+            # Burned-in subtitles can cover only the exchange. Retain
+            # whole speech cues outside that window, never both versions.
+            before = [c for c in cues if c.end <= visible[0].start]
+            after = [c for c in cues if c.start >= visible[-1].end]
+            return before + visible + after
 
     runs = _runs(lines)
     if not runs:

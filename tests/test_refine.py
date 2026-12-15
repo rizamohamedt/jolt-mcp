@@ -24,7 +24,7 @@ def test_partial_poll_requires_a_full_exchange_on_screen(monkeypatch):
     path = Path("party.mp4")
     assert refine.recover(path, 6, first, _fail) is first
     screen.append(_Caption(2000, 3000, "No one."))
-    assert refine.recover(path, 6, first, _fail) is screen
+    assert refine.recover(path, 6, first, _fail) == screen
     monkeypatch.setattr(refine.onscreen, "recover", lambda *_: _fail())
     assert refine.recover(path, 6, screen, _fail) is screen
     assert refine.recover(path, 61, first, _fail) is first
@@ -78,3 +78,14 @@ def test_word_timing_uses_whisper_boundaries_including_zero_duration_tokens(tmp_
         _Caption(1700, 1900, "Gone"),
     ]
     assert refine.clauses(path, 1) == []
+
+
+def test_partial_subtitling_preserves_the_rest_of_the_audio(monkeypatch):
+    spoken = _rows("Next stop.", "Who wants tea?", "Unclear.", "Next stop.")
+    visible = [
+        _Caption(1000, 1700, "Show of hands."),
+        _Caption(1800, 2300, "Count me in."),
+        _Caption(2400, 3000, "No one?"),
+    ]
+    monkeypatch.setattr(refine.onscreen, "recover", lambda *_: visible)
+    assert refine.recover(None, 4, spoken, _fail) == [spoken[0], *visible, spoken[-1]]

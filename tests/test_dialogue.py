@@ -351,3 +351,16 @@ def test_poll_needs_nonoverlapping_responses(tmp_path):
     srt = tmp_path / "cup.srt"
     srt.write_text(srt.read_text().replace("03,100", "02,100"))
     assert not _groups(analyze(tmp_path, [name], phrases=[]), "dissent")
+
+
+@pytest.mark.parametrize(
+    "answers", [("Nobody.", "I want a break."), ("I want a break.", "Nobody.")]
+)
+def test_positive_vote_is_not_another_prompt(tmp_path, answers):
+    name = _track(tmp_path, "trip.mp4", "Want a break?", *answers)
+    (group,) = _groups(analyze(tmp_path, [name], phrases=[], excerpts=True), "dissent")
+    assert [m["excerpt"] for m in group["moments"]] == [
+        "Want a break?",
+        "Nobody.",
+        "I want a break.",
+    ]
