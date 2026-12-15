@@ -190,14 +190,15 @@ def _tally(im, text, count, age, color):
     _type(d, x + 0.169 * u, y, f"{count}×", size, 0.14 * u, PALETTE["paper"])
 
 
-def _vote(im, text, age, reveal):
+def _vote(im, text, age, reveal, response):
     question, first, second = (part.strip() for part in (text or "BREAK? | YES | NO").split("|"))
     d = ImageDraw.Draw(im)
     w, h = im.size
     u = min(w, h)
     # The majority initially appears unanimous. Keep the second choice visible
     # after the lone dissent so the revision is easy to read at a glance.
-    reported, dissent = age >= reveal * 0.45, age >= reveal
+    majority = response if response is not None else reveal * 0.45
+    reported, dissent = age + 1e-8 >= majority, age >= reveal
     answers = [
         (first, "1" if dissent else "0"),
         (second, "ALL BUT ONE" if dissent else "EVERYONE" if reported else "0"),
@@ -288,7 +289,7 @@ def _recording(im, text, age, reveal, progress, replay):
 
 def context_graphic(im: Image.Image, v: Overlay, age: float, caption: bool):
     """Each frame is a pure function of time, including a seek into the punchline."""
-    reveal = v.reveal if v.reveal is not None else v.duration * 2 / 3
+    reveal = v.reveal_at
     age = max(0.0, age)
     if abs(age - reveal) < 1e-8:
         age = reveal
@@ -328,7 +329,7 @@ def context_graphic(im: Image.Image, v: Overlay, age: float, caption: bool):
                     -6,
                 )
         elif v.kind == "vote":
-            _vote(panel, text, age, reveal)
+            _vote(panel, text, age, reveal, v.response)
         elif v.kind == "deadline":
             _deadline(panel, text, age, reveal)
         else:

@@ -95,6 +95,12 @@ class Overlay(Strict):
             "Defaults to two thirds of the layer."
         ),
     )
+    response: float | None = Field(
+        None,
+        ge=0,
+        lt=600,
+        description="Vote only. Seconds from the start of the layer to the majority reply, at or before the dissent.",
+    )
     value: int | None = Field(
         None,
         strict=True,
@@ -110,6 +116,8 @@ class Overlay(Strict):
     def visible(self):
         if self.reveal is not None and (self.kind not in REVEALS or self.reveal >= self.duration):
             raise ValueError("Set reveal inside a timed graphic, relative to its start")
+        if self.response is not None and (self.kind != "vote" or self.response > self.reveal_at):
+            raise ValueError("A vote response must arrive by the reveal")
         if self.value is not None and self.kind not in {"speedometer", "tally"}:
             raise ValueError("Only speedometer and tally accept a value")
         if self.kind == "poll" or (self.kind == "vote" and self.text.strip()):
@@ -122,3 +130,8 @@ class Overlay(Strict):
         ):
             raise ValueError("This graphic needs text")
         return self
+
+    @property
+    def reveal_at(self) -> float:
+        """Time of the punchline on this layer's local clock."""
+        return self.reveal if self.reveal is not None else self.duration * 2 / 3

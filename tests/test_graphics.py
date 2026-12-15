@@ -87,11 +87,13 @@ def test_timer_locks_at_interruption_not_next_frame(tmp_path, lettering):
 
 
 def test_vote_clocks_first_choice_at_the_dissent(tmp_path, lettering):
-    vote = Overlay(kind="vote", text="Again? | Yep | Nope", at=0, duration=3, reveal=1.7)
+    vote = Overlay(
+        kind="vote", text="Again? | Yep | Nope", at=0, duration=3, response=1.2, reveal=1.7
+    )
     frame = frames(tmp_path, [vote])
-    frame(0)
+    frame(35)
     assert lettering == ["AGAIN?", "Yep", "0", "Nope", "0"]
-    frame(50)
+    frame(36)
     assert lettering[-4:] == ["Yep", "0", "Nope", "EVERYONE"]
     frame(51)
     assert lettering[-4:] == ["Yep", "1", "Nope", "ALL BUT ONE"]
@@ -139,6 +141,8 @@ def test_replay_headline_and_progress(tmp_path, lettering):
     [
         {"kind": "vote", "text": "Q? | Yes"},
         {"kind": "vote", "text": "Q? | | No"},
+        {"kind": "vote", "response": 0.7, "reveal": 0.5},
+        {"kind": "interval", "response": 0.3},
         {"kind": "stopwatch", "reveal": 1},
         {"kind": "stopwatch", "reveal": -1},
         {"kind": "deadline", "reveal": float("nan")},
