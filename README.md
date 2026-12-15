@@ -1,10 +1,10 @@
 # Jolt MCP
 
-Turn a folder of recordings into a comedy reel in **Claude** or **Codex**. Jolt finds changes in sound and picture, searches local subtitles, cuts the highlights and mixes 44 built-in sounds. Export in one request or direct the jokes one beat at a time.
+Turn a folder of recordings into a comedy reel in **Claude** or **Codex**. Jolt pairs setups with reactions across local subtitles, times visual jokes to dialogue and mixes 44 built-in sounds. Export in one request or direct the jokes one beat at a time.
 
 [Download for Claude Desktop](https://github.com/rizamohamedt/jolt-mcp/releases/latest/download/jolt.mcpb) · [Watch the 15-second demo](https://github.com/rizamohamedt/jolt-mcp/releases/download/v0.3.0/showcase.mp4) · [Recreate the demo](docs/finishing.md#reproduce-the-demo)
 
-The desktop extension is unsigned and requires uv and FFmpeg. [Setup instructions](docs/install.md#claude-desktop)
+The unsigned desktop download requires uv and FFmpeg. For [dialogue tools](docs/context.md), use the source setup below. [Setup instructions](docs/install.md#claude-desktop)
 
 [![A condensed Codex session with Jolt. Two clips become a five-second MP4 with a zoomed replay.](docs/session.svg)](docs/session.md)
 
@@ -36,9 +36,9 @@ Put your recordings in a `takes` subfolder and reopen your client. Choose how mu
 
 > Use Jolt’s render_comedy on takes. Export a 30-second square reel called first.mp4 with six picks, existing subtitles and a four-second remix. Keep the watermark off.
 
-**Review the story first**
+**[Review the story first](docs/context.md)**
 
-> Use Jolt on the takes folder. Make a 30-second troll edit. Look for a confident prediction and the moment it goes wrong. You can preview frames and read short subtitle excerpts. Show me the cut before exporting.
+> Use Jolt on the takes folder. Make a 30-second troll edit. Use find_context on the subtitles to pair a confident prediction with the moment it goes wrong. Bring the prediction back in a musical outro with plan_story. You can preview frames and read short subtitle excerpts. Show me the cut before exporting.
 
 > Lose the drumroll. Let the reaction hang for a second, then replay the prediction at 1.3× zoom.
 
@@ -46,8 +46,9 @@ For back-to-back reactions, ask for `rapid=true`. For a phone screen, add `aspec
 
 ## Benchmarks
 
-| Test | Result | Baseline |
+| Test | Result | Comparison |
 | --- | ---: | ---: |
+| [Dialogue groups found](benchmarks/context.md) | 17 / 19 | 4 extra suggestions |
 | [Events found within 0.5 s](benchmarks/retrieval.md) | 82.5% | 67.5% by loudness |
 | [Marked ranges kept intact](benchmarks/budgets.md) | 53,384 / 53,384 | 38,114 with fixed windows |
 | [64 clips to a draft](benchmarks/throughput.md) | 4.60 s | 10.13 s with one worker |

@@ -4,12 +4,17 @@
 
 ## Choose your starting point
 
+For [contextual comedy](context.md), inspect the dialogue with `find_context` and `read_dialogue`. Use `plan_story` to place interruptions, votes, callbacks and a musical ending. Review the story in chat.
+
 For immediate export use [render_comedy](finishing.md). It scans the selected files, chooses moments, applies a mix repair and writes a new video. To review first, use one of the draft tools.
 
 Ask your MCP client for `build_reel` to explore a folder, `suggest_cut` for a quick pass over one recording’s loudest moments or `plan_punchlines` to preserve specific lines. All three return editable plans. Clients that support MCP Apps can display Jolt’s review panel in chat. In other clients, ask for the source filenames, timestamps, cut order and sound cues in text.
 
 | MCP tool | CLI after `jolt-mcp --root MEDIA` | Result |
 | --- | --- | --- |
+| `find_context(selection)` | `context SELECTION.json` | Matched dialogue groups, missing sidecars and scan limits |
+| `read_dialogue(file, at=0, before=2, after=4, excerpts=false)` | `dialogue FILE --at 3` | Nearby source ranges and optional excerpts |
+| `plan_story(story)` | `story STORY.json` | Reusable story, timed graphics, mix anchors and editable draft |
 | `scout_clips(folder, offset=0, limit=8, excerpts=false)` | MCP only | One page of source metadata, timing ranges and optional speech samples |
 | `preview_frames(ranges)` | MCP only | One JPEG with three frames per range, shared with your client |
 | `transcribe_clips(file or folder, language="auto")` | MCP only | New local SRTs and counts. Requires [whisper.cpp](transcription.md) |
