@@ -23,7 +23,17 @@ Graphic = Literal[
     "freeze",
     "punch",
     "glitch",
+    "stopwatch",
+    "speedometer",
+    "tally",
+    "vote",
+    "interval",
+    "recording",
+    "deadline",
+    "evidence",
 ]
+
+REVEALS = frozenset({"stopwatch", "speedometer", "vote", "interval", "recording", "deadline"})
 
 
 class Crop(Strict):
@@ -75,13 +85,37 @@ class Overlay(Strict):
     at: float = Field(ge=0, lt=600)
     duration: float = Field(gt=0, le=600)
     color: Literal["gold", "mint", "red", "paper"] = "gold"
+    reveal: float | None = Field(
+        None,
+        ge=0,
+        lt=600,
+        description=(
+            "Seconds after this layer starts when the clock stops, speed peaks, vote flips, "
+            "interval is cancelled, recording exports or deadline submission lands. "
+            "Defaults to two thirds of the layer."
+        ),
+    )
+    value: int | None = Field(
+        None,
+        strict=True,
+        ge=1,
+        le=999999,
+        description=(
+            "Speedometer maximum (default 1000, text sets units), or the number of times "
+            "the phrase in text has been heard so far for a tally (default 1)."
+        ),
+    )
 
     @model_validator(mode="after")
     def visible(self):
-        if self.kind == "poll":
+        if self.reveal is not None and (self.kind not in REVEALS or self.reveal >= self.duration):
+            raise ValueError("Set reveal inside a timed graphic, relative to its start")
+        if self.value is not None and self.kind not in {"speedometer", "tally"}:
+            raise ValueError("Only speedometer and tally accept a value")
+        if self.kind == "poll" or (self.kind == "vote" and self.text.strip()):
             items = self.text.split("|")
             if len(items) != 3 or not all(part.strip() for part in items):
-                raise ValueError("A poll needs a question | first choice | punchline")
+                raise ValueError(f"A {self.kind} needs a question | first choice | second choice")
         if (
             self.kind in {"stamp", "caption", "card", "message", "counter"}
             and not self.text.strip()

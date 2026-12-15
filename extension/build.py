@@ -28,6 +28,7 @@ FILES = (
     "src/jolt/reactions.py",
     "src/jolt/reel.py",
     "src/jolt/remix.py",
+    "src/jolt/graphics.py",
     "src/jolt/repair.py",
     "src/jolt/review.html",
     "src/jolt/scan.py",

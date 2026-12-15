@@ -9,112 +9,26 @@ import subprocess
 from bisect import bisect_right
 from contextlib import ExitStack
 from functools import lru_cache
-from pathlib import Path
 from threading import Timer
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageOps
 
 from . import captions
+from .graphics import (
+    INK,
+    INSERTS,
+    PALETTE,
+    _badge,
+    _card,
+    _face,
+    _lines,
+    _smooth,
+    _type,
+    context_graphic,
+)
 from .model import FPS
 from .semantic import _visible
 from .style import Look
-
-INK = "#120e18"
-PALETTE = {"paper": "#fff6e5", "gold": "#ffd34a", "mint": "#77f2cd", "red": "#ff624c"}
-FONT = Path(__file__).parent / "fonts" / "BarlowCondensed-ExtraBold.ttf"
-
-
-@lru_cache(100)
-def _face(size):
-    return ImageFont.truetype(str(FONT), max(1, size), layout_engine=ImageFont.Layout.BASIC)
-
-
-def _smooth(t):
-    v = min(1, max(0, t))
-    return v * v * (3 - 2 * v)
-
-
-def _type(d, x, y, text, size, width, color, stroke=0):
-    text = " ".join(text.split())
-    face = _face(max(1, round(size)))
-    if face.getlength(text) > width:
-        face = _face(max(1, math.floor(face.size * width / face.getlength(text))))
-    l, t, r, b = face.getbbox(text)
-    d.text(
-        (round(x - (l + r) / 2), round(y - (b + t) / 2)),
-        text,
-        fill=color,
-        font=face,
-        stroke_width=round(stroke),
-        stroke_fill=INK,
-    )
-
-
-def _lines(text, maxlen=22):
-    words = text.split()
-    if len(text) <= maxlen or len(words) < 2:
-        return [text]
-    k = min(
-        range(1, len(words)), key=lambda i: abs(len(" ".join(words[:i])) - len(" ".join(words[i:])))
-    )
-    return [" ".join(words[:k]), " ".join(words[k:])]
-
-
-def _badge(im, s, x, y, size, color, t, tilt=0, fg=INK):
-    if not s:
-        return
-    size = max(
-        1, round(size * (0.85 + 0.15 * _smooth(t / 0.09) + 0.04 * math.sin(min(math.pi, t * 24))))
-    )
-    w = min(round(im.width * 0.86), round(_face(size).getlength(s) + size * 0.95))
-    h = round(size * 1.37)
-    panel = Image.new("RGBA", (w + 8, h + 8))
-    d = ImageDraw.Draw(panel)
-    d.rounded_rectangle((5, 5, w + 5, h + 5), radius=h // 7, fill=INK)
-    d.rounded_rectangle((0, 0, w, h), radius=h // 7, fill=color, outline=INK, width=max(1, h // 30))
-    _type(d, w / 2, h / 2, s, size, w * 0.88, fg)
-    if tilt:
-        panel = panel.rotate(tilt, expand=True, resample=Image.Resampling.BICUBIC)
-    im.paste(panel, (round(x - panel.width / 2), round(y - panel.height / 2)), panel)
-
-
-@lru_cache(6)
-def _cardbg(w, h):
-    im = Image.new("RGB", (w, h), "#721a19")
-    d = ImageDraw.Draw(im)
-    x, y = w / 2, h / 2
-    for j in range(28):
-        points = [(x, y)]
-        for a in (j, j + 0.56):
-            angle = a * math.pi / 14
-            points.append((x + (w + h) * math.cos(angle), y + (w + h) * math.sin(angle)))
-        d.polygon(points, fill="#9d2a15")
-    u = min(w, h)
-    inset = round(0.035 * u)
-    d.rectangle((inset, inset, w - inset, h - inset), outline="#ffb646", width=max(1, inset // 10))
-    for i in range(21):
-        for px, py in [
-            (inset + i * (w - 2 * inset) / 20, inset),
-            (inset + i * (w - 2 * inset) / 20, h - inset),
-            (inset, inset + i * (h - 2 * inset) / 20),
-            (w - inset, inset + i * (h - 2 * inset) / 20),
-        ]:
-            r = u * 0.005
-            d.ellipse((px - r, py - r, px + r, py + r), fill="#fff6cf")
-    return im
-
-
-def _card(im, text, t, color):
-    w, h = im.size
-    im.paste(_cardbg(w, h))
-    d = ImageDraw.Draw(im)
-    u = min(w, h)
-    lines = _lines(text.upper(), 12)
-    for i, line in enumerate(lines):
-        y = h * 0.465 + (i - (len(lines) - 1) / 2) * u * 0.167 + u * 0.04 * (1 - _smooth(t / 0.14))
-        size = u * (0.22 if len(lines) == 1 else 0.177)
-        _type(d, w / 2, y + u * 0.009, line, size, w * 0.83, INK, u * 0.009)
-        _type(d, w / 2, y, line, size, w * 0.83, color if i == 0 else PALETTE["paper"], u * 0.005)
 
 
 @lru_cache(8)
@@ -194,7 +108,7 @@ def _poll(im, v, age):
             )
 
 
-def _overlay(im, v, t):
+def _overlay(im, v, t, reserve_captions=False):
     age = t - v.at
     c = PALETTE[v.color]
     w, h = im.size
@@ -236,6 +150,8 @@ def _overlay(im, v, t):
         _badge(im, v.text or "REPLAY", w * 0.17, h * 0.14, u * 0.044, c, age)
     elif v.kind in ("freeze", "glitch") and v.text:
         _badge(im, v.text, w * 0.5, h * 0.63, u * 0.073, c, age, -3)
+    elif v.kind in INSERTS or v.kind in {"stopwatch", "speedometer", "tally"}:
+        context_graphic(im, v, age, reserve_captions)
 
 
 def _motion(im, kind, age, color):
@@ -285,6 +201,7 @@ class Renderer:
         self.frame = 0
         self.held = None
         self.overlay = edit.overlays or []
+        self.explicit_captions = any(v.kind == "caption" for v in self.overlay)
         if not self.look.captions:
             return
         budget = 16 * 1024 * 1024
@@ -347,11 +264,18 @@ class Renderer:
             if label:
                 sh = round(0.34 * h)
                 im.paste(INK, (0, h - sh, w, h), _gradient(w, sh))
+        # Preserve the insert's layout between spoken lines. Using the current
+        # subtitle alone would cause the artwork to jump during every pause.
+        reserve_captions = bool(self.tracks) or self.explicit_captions
+        occupied = any(v.kind in INSERTS or v.kind == "stopwatch" for v in layers)
         for v in layers:
-            _overlay(im, v, t)
+            if v.kind == "replay" and occupied and not v.text:
+                continue
+            _overlay(im, v, t, reserve_captions)
         if (
             self.look.title
             and t < 1.55
+            and not occupied
             and not any(v.kind in {"card", "poll", "timer", "message"} for v in layers)
         ):
             _badge(im, self.look.title, w * 0.5, h * 0.135, u * 0.07, PALETTE["gold"], t, 3)
@@ -377,9 +301,7 @@ class Renderer:
 
     def encode(self, path, clip, dest, source_args):
         w, h = self.edit.width, self.edit.height
-        stage = self.look.framing == "stage" and (
-            bool(self.tracks) or any(layer.kind == "caption" for layer in self.overlay)
-        )
+        stage = self.look.framing == "stage" and (bool(self.tracks) or self.explicit_captions)
         ph = round(0.747 * h / 2) * 2 if stage else h
         crop = clip.crop or self.look.crop
         filters = [f"tpad=stop_mode=clone:stop_duration=1,fps={FPS}:start_time=0"]
