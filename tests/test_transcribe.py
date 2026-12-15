@@ -187,3 +187,29 @@ def test_timeout_leaves_no_partial_file(media, monkeypatch):
         transcribe.transcribe(root, "takes/one.mp4")
     assert not list(root.glob(".jolt-*"))
     assert not (root / "takes/one.srt").exists()
+
+
+def test_generated_sidecar_prefers_complete_onscreen_poll(media, monkeypatch):
+    from jolt import dialogue, onscreen
+    from jolt.captions import _Caption
+
+    root, _ = media
+    screen = [
+        _Caption(300, 1200, "Who wants dessert?"),
+        _Caption(1500, 2100, "Count me in."),
+        _Caption(2500, 3200, "Nobody."),
+    ]
+    monkeypatch.setattr(onscreen, "recover", lambda *_: screen)
+
+    def recognize(command, audio, seconds):
+        for wav in audio:
+            wav.with_suffix(".wav.srt").write_bytes(
+                SRT.replace(b"Private dialogue", b"Who wants dessert?")
+            )
+
+    monkeypatch.setattr(transcribe, "_recognize", recognize)
+    result = transcribe.transcribe(root, "takes/one.mp4")
+    assert result["written"] == 3
+    report = dialogue.analyze(root, [result["file"]], phrases=[])
+    assert report["groups"][0]["kind"] == "dissent"
+    assert "dessert" not in json.dumps([report, result])

@@ -32,6 +32,7 @@ FILES = (
     "src/jolt/planner.py",
     "src/jolt/reactions.py",
     "src/jolt/reel.py",
+    "src/jolt/refine.py",
     "src/jolt/remix.py",
     "src/jolt/repair.py",
     "src/jolt/review.html",

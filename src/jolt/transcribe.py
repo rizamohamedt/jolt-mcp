@@ -8,7 +8,7 @@ from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from . import captions, engine, reel
+from . import captions, engine, reel, refine
 from .model import source
 
 _MAX_SECONDS = 2 * 3600
@@ -28,7 +28,7 @@ def _local(root: Path, name: str) -> Path:
     return current
 
 
-def _command(language: str) -> list[str]:
+def _command(language: str, *, words=False) -> list[str]:
     if not re.fullmatch(r"auto|[a-z]{2,3}", language):
         raise ValueError("Use auto or a lowercase Whisper language code such as en")
     model = Path(os.environ.get("JOLT_WHISPER_MODEL", ""))
@@ -37,7 +37,11 @@ def _command(language: str) -> list[str]:
     tool = shutil.which("whisper-cli")
     if not tool:
         raise RuntimeError("Install whisper.cpp and put whisper-cli on PATH")
-    return [tool, "-m", str(model), "-l", language, "-osrt", "-ml", "44", "-sow"]
+    base = [tool, "-m", str(model), "-l", language, "-sow"]
+    if words:
+        # A narrower beam can preserve repeats collapsed by the first decode.
+        return [*base, "-bs", "3", "-ml", "1", "-oj"]
+    return [*base, "-osrt", "-ml", "44"]
 
 
 def _recognize(command, audio, seconds):
@@ -83,7 +87,11 @@ def _extract(path, duration, wav):
     )
 
 
-def _publish(root, name, duration, wav):
+def _prepare(path, duration, wav, language):
+    def retry():
+        _recognize(_command(language, words=True), [wav], duration)
+        return refine.clauses(wav.with_suffix(".wav.json"), duration)
+
     srt = wav.with_suffix(".wav.srt")
     if srt.is_symlink() or not srt.is_file():
         raise ValueError("No subtitles returned. Check the model and language.")
@@ -96,6 +104,26 @@ def _publish(root, name, duration, wav):
     cues = captions._parse(data)
     if any(len(cue.text) > 65536 for cue in cues):
         raise ValueError("Generated subtitle too long for search")
+    recovered = refine.recover(path, duration, cues, retry)
+    if recovered is not cues and all(len(c.text) <= captions.MAX_RENDER_CHARS for c in recovered):
+        replacement = "".join(
+            f"{i}\n{captions._stamp(cue.start)} --> {captions._stamp(cue.end)}\n{cue.text}\n\n"
+            for i, cue in enumerate(recovered, 1)
+        ).encode()
+        try:
+            valid = (
+                len(replacement) <= captions._MAX_INPUT
+                and captions._parse(replacement) == recovered
+            )
+        except ValueError:
+            valid = False
+        if valid:
+            srt.write_bytes(replacement)
+            cues = recovered
+    return srt, len(cues)
+
+
+def _publish(root, name, duration, srt, written):
     # Recheck the source path after inference. link() also refuses a newly created target.
     dest = _local(root, name).with_suffix(".srt")
     os.link(srt, dest)
@@ -103,7 +131,7 @@ def _publish(root, name, duration, wav):
         "file": name,
         "output": dest.relative_to(root).as_posix(),
         "duration": duration,
-        "written": len(cues),
+        "written": written,
     }
 
 
@@ -143,7 +171,8 @@ def _process(root, jobs, language, skipped=None):
             _recognize(command, ready.values(), sum(group.values()))
             for name, wav in ready.items():
                 try:
-                    results.append(_publish(root, name, group[name], wav))
+                    prepared = _prepare(_local(root, name), group[name], wav, language)
+                    results.append(_publish(root, name, group[name], *prepared))
                 except (ValueError, OSError) as exc:
                     if skipped is None:
                         raise
