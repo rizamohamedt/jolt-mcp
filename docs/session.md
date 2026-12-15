@@ -16,8 +16,8 @@ The [terminal summary](session.svg) condenses a Codex CLI 0.164.0 run on the two
 Run these commands from a checkout with uv and FFmpeg installed. Use a new demo folder. The [saved edit](../examples/codex.json) contains the arguments that Codex passed to the renderer.
 
 ```sh
-uv run --frozen python examples/demo.py demo/takes
-uv run --frozen jolt-mcp --root demo render examples/codex.json
+uv run --frozen python examples/demo.py demo-session/takes
+uv run --frozen jolt-mcp --root demo-session render examples/codex.json
 ```
 
-Open `demo/snooze.mp4`. To try the prompt with your own assistant, connect it to `demo` and choose a new filename. Your assistant may make different choices.
+Open `demo-session/snooze.mp4`. To try the prompt with your own assistant, connect it to `demo-session` and choose a new filename. Your assistant may make different choices.

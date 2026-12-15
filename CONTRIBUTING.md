@@ -21,13 +21,13 @@ Create synthetic clips with `uv run --frozen python examples/demo.py demo`. Rend
 uv run --frozen --with espeakng-loader==0.2.4 python examples/compare.py demo-ab
 ```
 
-To reproduce the [Codex session](docs/session.md), generate the two clips under `demo/takes` and render `examples/codex.json`. Build a new soundboard with `uv run --frozen jolt-mcp --root demo soundboard`.
+To reproduce the [Codex session](docs/session.md), generate the two clips under `demo-session/takes` and render `examples/codex.json`. Build a new soundboard with `uv run --frozen jolt-mcp --root demo soundboard`.
 
 For a new cue, include its duration, timing hint and a test for stereo output, deterministic synthesis and peak level. For planner changes, include an example showing which source frames should survive. Use synthetic or explicitly shareable media for tests, issues and examples.
 
 ## Inline review
 
-With Chrome and `playwright-core` available to Node, run `node tests/review.cjs`. The test runs the MCP Apps page inside a sandboxed iframe with a simulated host. Add `--snapshot` to write an ignored `review.png` in the repository root. The [README transcript](docs/session.md) is a separate Codex CLI example.
+Install Chrome and Node.js 20 or newer, then run `npm ci` and `npm run test:review` from the checkout. Only the browser tests need Node. The test runs the MCP Apps page inside a sandboxed iframe with a simulated host. Add `--snapshot` to write an ignored `review.png` in the repository root. The [README transcript](docs/session.md) is a separate Codex CLI example.
 
 ## Desktop bundle
 

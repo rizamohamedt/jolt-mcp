@@ -1,4 +1,4 @@
-// Run from the repository root with playwright-core on NODE_PATH and Chrome installed.
+// Run npm ci and npm run test:review from the repository root with Chrome installed.
 // Pass --snapshot to update the inline review image from this synthetic fixture.
 const { chromium } = require("playwright-core");
 const { readFileSync } = require("node:fs");

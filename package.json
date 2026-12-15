@@ -1,0 +1,10 @@
+{
+  "name": "jolt-review-tests",
+  "private": true,
+  "scripts": {
+    "test:review": "node tests/review.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
+}
