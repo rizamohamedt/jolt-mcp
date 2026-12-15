@@ -139,7 +139,7 @@ class _Shot:
         return beat, accent, max(m.zoom for m in marks)
 
 
-def _shots(file, marks, duration, setup, reaction):
+def _shots(file, marks, duration, setup, reaction, *, separate=False):
     """Divide gaps among ordinary shots. Each replay gets its own source handles."""
     last = _frames(duration)
     if last < 3:
@@ -153,7 +153,7 @@ def _shots(file, marks, duration, setup, reaction):
         shift = max(0.0, duration - last / FPS) if mark.end > last / FPS else 0.0
         first = min(_frames(mark.start - shift), last - 3)
         stop = max(first + 3, ceil(round((mark.end - shift) * FPS, 9)))
-        if not mark.replay and shots and first <= shots[-1].stop:
+        if not separate and not mark.replay and shots and first <= shots[-1].stop:
             prev = shots.pop()
             combined = prev.marks + [(index, mark)]
             shift = max(shift, prev.shift)
@@ -177,7 +177,7 @@ def _shots(file, marks, duration, setup, reaction):
     shots[-1].after = min(reaction, last - shots[-1].stop)
     for left, right in pairwise(shots):
         # Share this gap only once, even when these shots will play out of order.
-        gap = right.first - left.stop
+        gap = max(0, right.first - left.stop)
         left.after, right.before = _apportion([reaction, setup], gap)
     return shots + replays
 
@@ -269,8 +269,14 @@ def _quiet_move(
     return next(i for i, rms in enumerate(levels) if rms <= max(0.001, 1.25 * min(levels)))
 
 
-def plan(root: Path, request: Request) -> dict:
-    """Overlaps share their earliest slot unless explicitly requested as replays."""
+def plan(root: Path, request: Request, *, joins: set[int] | None = None) -> dict:
+    """Ordinary plans merge touching lines. Stories preserve the given order.
+
+    When joins is supplied every mark is a separate shot. A joined mark cuts
+    straight into the next one, without padding either side of that cut.
+    """
+    if joins is not None and not joins.issubset(range(len(request.ranges) - 1)):
+        raise ValueError("A join must have a following shot")
     root = root.resolve(strict=True)
     by_file = {}
     for index, mark in enumerate(request.ranges):
@@ -284,9 +290,19 @@ def plan(root: Path, request: Request) -> dict:
         if not info["width"]:
             raise ValueError(f"{file} has no video stream")
         shots.extend(
-            _shots(file, marks, info["duration"], _frames(request.setup), _frames(request.reaction))
+            _shots(
+                file,
+                marks,
+                info["duration"],
+                _frames(request.setup),
+                _frames(request.reaction),
+                separate=joins is not None,
+            )
         )
     shots.sort(key=lambda s: s.order)
+    if joins:
+        for index in joins:
+            shots[index].after = shots[index + 1].before = 0
     required = sum(s.minimum for s in shots)
     budget = _frames(available(request.target_seconds, request.finish))
     if required > budget:
