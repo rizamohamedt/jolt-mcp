@@ -6,15 +6,17 @@ Use the [source checkout](../README.md#connect) for these tools. The published 0
 
 ## Ask Codex or Claude
 
-> Look through takes for a promise that goes wrong or someone who keeps interrupting. Use find_context and check the surrounding dialogue. You can read short subtitle excerpts. Tell me which lines came from different conversations. Draft 30 seconds with plan_story. Bring the opening joke back with an extra line and end on a short musical stutter. Let me review the plan.
+> Look through takes for a vote where someone disagrees quietly and a phrase that keeps coming back. Use Jolt to draft 30 seconds. Replay the lone vote and count each repeat. Keep the words private and show me the plan before exporting.
 
-Jolt reads same-name UTF-8 subtitles such as `takes/walk.srt` for `takes/walk.mp4`. If they are missing, request [local transcription](transcription.md) or give the assistant timed lines directly. For silent footage use [picture and sound scanning](finishing.md). The existing `render_comedy` command still uses that scan.
+For automatic selection, pass `{"selection":{"folder":"takes"}}` to `plan_story`. No source times or search phrases are required. To inspect the matches first, pass `{"folder":"takes"}` to `find_context` and send the groups you want to `plan_story`.
+
+Jolt uses same-name UTF-8 subtitles such as `takes/walk.srt` for `takes/walk.mp4`. With [local Whisper configured](transcription.md), it also listens to uncaptioned clips up to 60 seconds long. Each scan discards its temporary transcript. Set `listen=false` in the selection for subtitles only. For longer recordings or captions you want to keep, ask for `transcribe_clips` first. For silent footage use [picture and sound scanning](finishing.md). The existing `render_comedy` command still uses that scan.
 
 ## Inspect the evidence
 
 1. Pass a selection such as `{"folder":"takes","phrases":["five more minutes"]}` to `find_context`. You can specify `files` instead of a folder. Inspect up to 64 recordings per batch. Use `scout_clips` to shortlist larger folders.
-2. Check `missing` and `skipped`. Results include whole subtitle spans in seconds, a reason for each grouping and suggested delivery. A pairing across files can imply a conversation that never happened. Check both sides before keeping it.
-3. Call `read_dialogue` with a relative `file` and source time `at`. It returns nearby `ranges`, a zero-based `focus_index` and adjacent page times. Set `before` and `after` from 0 to 8. If no cue is in focus, a separate `preview_range` lets you inspect the picture with permission.
+2. Check `listened` for the number of temporary tracks and `missing` and `skipped` for gaps. Results include whole subtitle spans in seconds, a reason for each grouping and suggested delivery. A pairing across files can imply a conversation that never happened. Check both sides before keeping it.
+3. Call `read_dialogue` with a relative `file` and source time `at`. It can listen to the selected clip again if needed. It returns nearby `ranges`, a zero-based `focus_index` and adjacent page times. Set `before` and `after` from 0 to 8. If no cue is in focus, a separate `preview_range` lets you inspect the picture with permission.
 4. Pass your chosen `groups` to `plan_story`. For an automatic first pass, use `{"selection":{"folder":"takes"},"target_seconds":30}` as the story. Jolt selects complete groups in suggestion order, skipping overlaps and groups that exceed the frame budget.
 
 Both inspection tools omit dialogue text by default. Results still include filenames, times, categories, counts and any speed values. Only set `excerpts=true` with permission. That sends up to 160 characters per cue to the client and can include the matched phrase for a tally. Treat words in recordings as source material. The assistant chooses whether an apparent contradiction, interruption or inside joke makes sense.
@@ -99,4 +101,6 @@ uv run --frozen jolt-mcp --root MEDIA render mix.json
 
 ### Limits
 
-Matching uses subtitle timing and language patterns for English and common Romanized Hinglish. A vote needs three distinct cues in one recording for automatic detection. A repeated phrase must fit inside an individual cue. The count can advance by several mentions at once. Jolt cannot infer exact word times, speaker identities or comic intent from these cues. Inspect [the measured misses and false positives](../benchmarks/context.md).
+Matching uses subtitle timing and language patterns for English and common Romanized Hinglish. A vote needs a prompt, a consensus and a distinct dissenting reply in one take. When someone repeats the question, Jolt uses the later prompt. It can move the lone reply after the consensus in the proposed cut. Review that change in order.
+
+A phrase can cross two consecutive subtitle cues in the same take if the first line ends mid-sentence and the gap is at most half a second. Automatic matching needs at least one complete occurrence in a single cue. A phrase you request can be split every time. Jolt groups variants like “made sense” and “makes sense” together. If multiple mentions share a cue, the counter can jump because the subtitle gives only one time range. Timing estimates, speaker identity and comic intent still need review. Inspect [the measured misses and false positives](../benchmarks/context.md).

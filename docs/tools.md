@@ -12,7 +12,7 @@ Ask your MCP client for `build_reel` to explore a folder, `suggest_cut` for a qu
 
 | MCP tool | CLI after `jolt-mcp --root MEDIA` | Result |
 | --- | --- | --- |
-| `find_context(selection)` | `context SELECTION.json` | Matched dialogue groups, missing sidecars and scan limits |
+| `find_context(selection)` | `context SELECTION.json` | Dialogue groups, temporary speech track count and missing tracks |
 | `read_dialogue(file, at=0, before=2, after=4, excerpts=false)` | `dialogue FILE --at 3` | Nearby source ranges and optional excerpts |
 | `plan_story(story)` | `story STORY.json` | Reusable story, timed graphics, mix anchors and editable draft |
 | `scout_clips(folder, offset=0, limit=8, excerpts=false)` | MCP only | One page of source metadata, timing ranges and optional speech samples |
