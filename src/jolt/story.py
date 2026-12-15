@@ -200,7 +200,7 @@ def plan_story(root: Path, story: Story) -> dict:
     if story.selection:
         report = find_context(root, story.selection)
         groups = select_groups(report, planner._frames(seconds), 120 - 2 * story.finish.remix)
-        analysis = {k: report[k] for k in ("scanned", "missing", "skipped", "cues")}
+        analysis = {k: report[k] for k in ("scanned", "listened", "missing", "skipped", "cues")}
         analysis["proposed"] = len(report["groups"])
         story = Story.model_validate({**story.model_dump(), "selection": None, "groups": groups})
     groups = story.groups

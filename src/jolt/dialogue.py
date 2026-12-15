@@ -185,27 +185,30 @@ def _line(name, cue, duration, excerpts=False):
     )
 
 
-def _read(root, files, durations, excerpts):
+def _read(root, files, durations, excerpts, tracks):
     remaining = _MAX_INPUT
     cue_budget, word_budget = 100_000, 300_000
     seen, missing, skipped, lines = set(), [], [], []
     for name in files:
         video = source(root, name)
-        side = video.with_suffix(".srt")
-        if side.is_symlink() or not side.is_file():
-            missing.append(name)
-            continue
-        if side in seen:
-            skipped.append({"file": name, "reason": "Duplicate subtitle track"})
-            continue
-        seen.add(side)
-        path = _track(root, side.relative_to(root).as_posix())
-        try:
-            with path.open("rb") as stream:
-                data = stream.read(remaining + 1)
-        except OSError:
-            skipped.append({"file": name, "reason": "Could not read subtitle track"})
-            continue
+        if name in tracks:
+            data = tracks[name]
+        else:
+            side = video.with_suffix(".srt")
+            if side.is_symlink() or not side.is_file():
+                missing.append(name)
+                continue
+            if side in seen:
+                skipped.append({"file": name, "reason": "Duplicate subtitle track"})
+                continue
+            seen.add(side)
+            path = _track(root, side.relative_to(root).as_posix())
+            try:
+                with path.open("rb") as stream:
+                    data = stream.read(remaining + 1)
+            except OSError:
+                skipped.append({"file": name, "reason": "Could not read subtitle track"})
+                continue
         remaining -= len(data)
         cue_budget -= data.count(b"-->")
         if remaining < 0 or cue_budget < 0:
@@ -458,6 +461,7 @@ def analyze(
     excerpts: bool = False,
     limit: int = 24,
     durations: dict[str, float] | None = None,
+    tracks: dict[str, bytes] | None = None,
 ) -> dict:
     """Suggest context using subtitle order, cue timing and explicit language patterns."""
     if (
@@ -474,7 +478,9 @@ def analyze(
         or any(not isinstance(p, str) or len(p) > 128 or not _normalize(p) for p in phrases)
     ):
         raise ValueError("Choose up to 16 phrases containing words, each up to 128 characters")
-    lines, missing, skipped = _read(root.resolve(strict=True), files, durations, excerpts)
+    lines, missing, skipped = _read(
+        root.resolve(strict=True), files, durations, excerpts, tracks or {}
+    )
     buckets = {kind: [] for kind in _REASONS}
     for kind, moments in _links(lines):
         if len(buckets[kind]) < limit:

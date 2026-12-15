@@ -2,19 +2,20 @@
 
 from pathlib import Path
 
-from . import captions, engine, semantic
+from . import captions, engine, semantic, transcribe
 from .model import source
 
 
-def _load(root, video, duration, notes):
+def _load(root, video, duration, notes, raw=None):
     side = video.with_suffix(".srt")
-    if side.is_symlink() or not side.is_file():
+    if raw is None and (side.is_symlink() or not side.is_file()):
         notes.append("No regular same-name SRT. Provide one or request local transcription.")
         return []
     try:
-        path = captions._track(root, side.relative_to(root).as_posix())
-        with path.open("rb") as stream:
-            raw = stream.read(captions._MAX_INPUT + 1)
+        if raw is None:
+            path = captions._track(root, side.relative_to(root).as_posix())
+            with path.open("rb") as stream:
+                raw = stream.read(captions._MAX_INPUT + 1)
         if len(raw) > captions._MAX_INPUT or raw.count(b"-->") > 100_000:
             notes.append("Use a subtitle track up to 16 MiB and 100,000 cues.")
             return []
@@ -37,7 +38,13 @@ def _load(root, video, duration, notes):
 
 
 def read_dialogue(
-    root: Path, file: str, at: float = 0, before: int = 2, after: int = 4, excerpts: bool = False
+    root: Path,
+    file: str,
+    at: float = 0,
+    before: int = 2,
+    after: int = 4,
+    excerpts: bool = False,
+    listen: bool = True,
 ) -> dict:
     """Focus the latest active subtitle or the next one, with source times in seconds."""
     if type(at) not in (int, float) or not 0 <= at <= 43200:
@@ -46,6 +53,8 @@ def read_dialogue(
         raise ValueError("before and after must each be integers from 0 to 8")
     if type(excerpts) is not bool:
         raise ValueError("excerpts must be a boolean")
+    if type(listen) is not bool:
+        raise ValueError("listen must be a boolean")
     root = root.resolve(strict=True)
     video = source(root, file)
     if video != root / file:
@@ -56,8 +65,10 @@ def read_dialogue(
     if not info["width"] or not 0.1 <= duration <= 43200:
         raise ValueError("Choose a video between 0.1 seconds and 12 hours")
 
-    notes = []
-    cues = _load(root, video, duration, notes)
+    skipped = []
+    tracks = transcribe.listen(root, {name: info}, skipped) if listen else {}
+    notes = [row["reason"] for row in skipped]
+    cues = _load(root, video, duration, notes, tracks.get(name))
     focus = len(cues)
     for i, cue in enumerate(cues):
         if cue.start / 1000 > at:

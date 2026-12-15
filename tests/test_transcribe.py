@@ -213,3 +213,121 @@ def test_generated_sidecar_prefers_complete_onscreen_poll(media, monkeypatch):
     report = dialogue.analyze(root, [result["file"]], phrases=[])
     assert report["groups"][0]["kind"] == "dissent"
     assert "dessert" not in json.dumps([report, result])
+
+
+def test_context_listens_without_publishing_or_disclosing_words(media, monkeypatch):
+    from jolt import context, lines
+
+    root, calls = media
+    video = "takes/one.mp4"
+    old = root / "takes/old.srt"
+    old.with_suffix(".mp4").touch()
+    old.write_bytes(SRT)
+    temp = []
+
+    def recognize(command, audio, seconds):
+        (wav,) = audio
+        temp.append(wav.parent)
+        assert not wav.is_relative_to(root)
+        wav.with_suffix(".wav.srt").write_bytes(SRT)
+
+    monkeypatch.setattr(transcribe, "_recognize", recognize)
+    result = context.find_context(root, context.ContextQuery(folder="takes"))
+    assert result["listened"] == 1 and result["missing"] == []
+    assert result["groups"][0]["kind"] == "repetition"
+    assert "Private" not in json.dumps(result)
+    assert "excerpts" not in lines.read_dialogue(root, video)
+    assert lines.read_dialogue(root, video, excerpts=True)["excerpts"] == ["Private dialogue"]
+    assert not lines.read_dialogue(root, video, listen=False)["ranges"]
+    assert len(temp) == 3 and all(not p.exists() for p in temp)
+    assert not (root / "takes/one.srt").exists()
+    assert old.read_bytes() == SRT
+    assert not calls
+
+
+def test_context_preserves_existing_tracks_when_listening_unavailable(media, monkeypatch):
+    from jolt import context
+
+    root, calls = media
+    video = "takes/one.mp4"
+    old = root / "takes/old.srt"
+    old.with_suffix(".mp4").touch()
+    old.write_bytes(SRT)
+    for setting in ["off", "unset", "broken"]:
+        if setting == "unset":
+            monkeypatch.delenv("JOLT_WHISPER_MODEL")
+        if setting == "broken":
+            monkeypatch.setenv("JOLT_WHISPER_MODEL", "unavailable")
+        result = context.find_context(
+            root, context.ContextQuery(folder="takes", listen=setting != "off")
+        )
+        assert result["listened"] == 0 and result["missing"] == [video]
+        assert result["cues"] == 1
+        assert bool(result["skipped"]) == (setting == "broken")
+    assert not calls
+
+
+def test_automatic_listening_skips_silent_long_and_linked_subtitles(media):
+    root, calls = media
+    (root / "takes/one.srt").symlink_to(root / "missing.srt")
+    info = {"has_audio": True, "duration": 5}
+    inputs = {
+        "takes/one.mp4": info,
+        "long.mp4": {**info, "duration": 60.1},
+        "silent.mp4": {**info, "has_audio": False},
+    }
+    assert transcribe.listen(root, inputs, []) == {}
+    assert not calls
+
+
+def test_generated_final_cue_is_clipped_to_video(media, monkeypatch):
+    from jolt import context
+
+    root, _ = media
+
+    def overshoot(command, audio, seconds):
+        for wav in audio:
+            wav.with_suffix(".wav.srt").write_bytes(SRT.replace(b"01,500", b"06,000"))
+
+    monkeypatch.setattr(transcribe, "_recognize", overshoot)
+    result = context.find_context(root, context.ContextQuery(folder="takes"))
+    assert result["cues"] == 1 and not result["skipped"]
+    transcribe.transcribe_folder(root, "takes")
+    assert (root / "takes/one.srt").read_bytes() == SRT.replace(b"01,500", b"05,000")
+
+
+def test_second_decode_keeps_separate_lines_and_cleans_word_offsets(media, monkeypatch):
+    from jolt import context
+
+    root, _ = media
+    calls = []
+
+    def decode(command, audio, seconds):
+        (wav,) = audio
+        calls.append(command)
+        if "-oj" in command:
+            words = ["First", "cherry", "pie.", "More", "cherry", "pie.", "Last", "cherry", "pie."]
+            wav.with_suffix(".wav.json").write_text(
+                json.dumps(
+                    {
+                        "transcription": [
+                            {"text": w, "offsets": {"from": i * 300, "to": (i + 1) * 300}}
+                            for i, w in enumerate(words)
+                        ]
+                    }
+                )
+            )
+        else:
+            wav.with_suffix(".wav.srt").write_text(
+                "1\n00:00:00,000 --> 00:00:00,900\nFirst.\n\n"
+                "2\n00:00:00,900 --> 00:00:01,800\nMore cherry pie.\n\n"
+                "3\n00:00:01,800 --> 00:00:02,700\nLast cherry pie.\n"
+            )
+
+    monkeypatch.setattr(transcribe, "_recognize", decode)
+    result = context.find_context(root, context.ContextQuery(folder="takes"))
+    (group,) = result["groups"]
+    assert [m["count"] for m in group["moments"]] == [1, 2, 3]
+    assert len(calls) == 2 and "-oj" in calls[1] and "-osrt" not in calls[1]
+    assert "cherry" not in json.dumps(result)
+    assert list((root / "takes").iterdir()) == [root / "takes/one.mp4"]

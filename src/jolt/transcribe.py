@@ -87,6 +87,25 @@ def _extract(path, duration, wav):
     )
 
 
+def _fit(cues, duration):
+    # Whisper may pad its last segment to the next whole second. Only touch
+    # generated tracks, and never shift a line that starts beyond the picture.
+    end = round(duration * 1000)
+    if all(c.end <= end for c in cues):
+        return cues
+    return [captions._Caption(c.start, min(c.end, end), c.text) for c in cues if c.start < end]
+
+
+def _encode(cues):
+    data = "".join(
+        f"{i}\n{captions._stamp(cue.start)} --> {captions._stamp(cue.end)}\n{cue.text}\n\n"
+        for i, cue in enumerate(cues, 1)
+    ).encode()
+    if len(data) > captions._MAX_INPUT or captions._parse(data) != cues:
+        raise ValueError("Could not verify generated subtitles")
+    return data
+
+
 def _prepare(path, duration, wav, language):
     def retry():
         _recognize(_command(language, words=True), [wav], duration)
@@ -104,22 +123,25 @@ def _prepare(path, duration, wav, language):
     cues = captions._parse(data)
     if any(len(cue.text) > 65536 for cue in cues):
         raise ValueError("Generated subtitle too long for search")
-    recovered = refine.recover(path, duration, cues, retry)
-    if recovered is not cues and all(len(c.text) <= captions.MAX_RENDER_CHARS for c in recovered):
-        replacement = "".join(
-            f"{i}\n{captions._stamp(cue.start)} --> {captions._stamp(cue.end)}\n{cue.text}\n\n"
-            for i, cue in enumerate(recovered, 1)
-        ).encode()
+    original = cues
+    cues = _fit(original, duration)
+    if not cues:
+        raise ValueError("No speech within the recording")
+    recovered = _fit(refine.recover(path, duration, cues, retry), duration)
+    if (
+        recovered
+        and recovered is not cues
+        and all(len(c.text) <= captions.MAX_RENDER_CHARS for c in recovered)
+    ):
         try:
-            valid = (
-                len(replacement) <= captions._MAX_INPUT
-                and captions._parse(replacement) == recovered
-            )
+            data = _encode(recovered)
         except ValueError:
-            valid = False
-        if valid:
-            srt.write_bytes(replacement)
-            cues = recovered
+            pass  # Keep the valid speech track if an optional refinement failed.
+        else:
+            srt.write_bytes(data)
+            return srt, len(recovered)
+    if cues is not original:
+        srt.write_bytes(_encode(cues))
     return srt, len(cues)
 
 
@@ -150,11 +172,15 @@ def _groups(jobs):
         yield group
 
 
-def _process(root, jobs, language, skipped=None):
+def _process(root, jobs, language, skipped=None, *, temporary=None):
+    # Atomic sidecar publication needs the media filesystem. Read-only scans
+    # use a private system temporary directory, including for read-only drives.
+    scratch = root if temporary is None else None
+    remaining = captions._MAX_INPUT
     command = _command(language)
     results = []
     for group in _groups(jobs):
-        with TemporaryDirectory(dir=root, prefix=".jolt-") as folder:
+        with TemporaryDirectory(dir=scratch, prefix=".jolt-") as folder:
             ready = {}
             for index, (name, duration) in enumerate(group.items()):
                 wav = Path(folder) / f"{index}.wav"
@@ -172,7 +198,16 @@ def _process(root, jobs, language, skipped=None):
             for name, wav in ready.items():
                 try:
                     prepared = _prepare(_local(root, name), group[name], wav, language)
-                    results.append(_publish(root, name, group[name], *prepared))
+                    if temporary is None:
+                        results.append(_publish(root, name, group[name], *prepared))
+                    else:
+                        srt, _ = prepared
+                        with srt.open("rb") as stream:
+                            data = stream.read(remaining + 1)
+                        if len(data) > remaining:
+                            raise ValueError("Generated tracks exceed 16 MiB per batch")
+                        temporary[name] = data
+                        remaining -= len(data)
                 except (ValueError, OSError) as exc:
                     if skipped is None:
                         raise
@@ -187,6 +222,31 @@ def _skip(info):
     if not 0.1 <= info["duration"] <= _MAX_SECONDS:
         return "Choose a video between 0.1 seconds and 2 hours"
     return None
+
+
+def listen(root, media, skipped):
+    """Fill missing short tracks for one context scan. Never install a sidecar."""
+    tracks = {}
+    if not os.environ.get("JOLT_WHISPER_MODEL"):
+        return tracks
+    jobs = {
+        name: info["duration"]
+        for name, info in media.items()
+        if info["duration"] <= 60
+        and info.get("has_audio")
+        and not os.path.lexists((root / name).with_suffix(".srt"))
+    }
+    if jobs:
+        try:
+            _process(root, jobs, "auto", skipped, temporary=tracks)
+        except (RuntimeError, OSError):
+            # A missing model or offline helper must not hide the usable SRTs.
+            failed = {row["file"] for row in skipped}
+            for name in jobs:
+                if name not in tracks and name not in failed:
+                    skipped.append({"file": name, "reason": "Check local Whisper and FFmpeg setup"})
+
+    return tracks
 
 
 def transcribe(root: Path, file: str, language: str = "auto") -> dict:
