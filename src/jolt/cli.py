@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import tempfile
+from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
@@ -70,6 +71,9 @@ def server(root: Path) -> FastMCP:
             "Respect requested review before rendering. Use a fresh MP4 filename."
         ),
     )
+
+    # FastMCP 1.x otherwise advertises the SDK release as the server version.
+    app._mcp_server.version = version("jolt-mcp")
 
     @app.tool(annotations=READ)
     def inspect_media(file: str) -> dict[str, Any]:
@@ -249,6 +253,7 @@ def main():
     parser = argparse.ArgumentParser(
         description="Jolt MCP • local video tools for Codex and Claude"
     )
+    parser.add_argument("--version", action="version", version="%(prog)s " + version("jolt-mcp"))
     parser.add_argument(
         "--root",
         type=Path,

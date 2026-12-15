@@ -5,6 +5,7 @@ import json
 import shutil
 import subprocess
 import sys
+from importlib.metadata import version
 
 import numpy as np
 import pytest
@@ -22,7 +23,8 @@ async def exercise(root):
         command=sys.executable, args=["-m", "jolt.cli", "--root", str(root), "serve"]
     )
     async with stdio_client(server) as (read, write), ClientSession(read, write) as session:
-        await session.initialize()
+        info = await session.initialize()
+        assert info.serverInfo.version == version("jolt-mcp")
         available = {tool.name: tool for tool in (await session.list_tools()).tools}
         tools = available.keys()
         review_uri = "ui://jolt/review.html"
