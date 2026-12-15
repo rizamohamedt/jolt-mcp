@@ -253,7 +253,7 @@ class Renderer:
             if budget < 0:
                 raise ValueError("Combined subtitle inputs exceed 16 MiB")
             cues = captions._parse(raw)
-            if any(len(c.text) > 8192 for c in cues):
+            if any(len(c.text) > captions.MAX_RENDER_CHARS for c in cues):
                 raise ValueError("Shorten SRT cues to 8192 characters or fewer")
             self.tracks[video] = ([s.start for s in cues], cues)
 

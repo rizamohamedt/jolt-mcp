@@ -22,8 +22,8 @@ def _load(root, video, duration, notes):
     except (OSError, ValueError):
         notes.append("Could not read this UTF-8 SRT. Check the subtitle format.")
         return []
-    if any(len(cue.text) > 65536 for cue in cues):
-        notes.append("Shorten each subtitle to 65,536 characters or fewer.")
+    if any(len(cue.text) > captions.MAX_RENDER_CHARS for cue in cues):
+        notes.append("Shorten each subtitle to 8192 characters or fewer.")
         return []
     # Match dialogue analysis. Allow a small timestamp rounding error at EOF.
     valid = [

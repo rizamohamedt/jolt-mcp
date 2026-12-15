@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from itertools import groupby, zip_longest
 from pathlib import Path
 
-from .captions import _MAX_INPUT, _parse, _track
+from .captions import _MAX_INPUT, MAX_RENDER_CHARS, _parse, _track
 from .model import source
 from .semantic import _visible, _vocabulary, _words
 
@@ -191,6 +191,11 @@ def _read(root, files, durations, excerpts):
         except ValueError:
             skipped.append({"file": name, "reason": "Could not parse UTF-8 SRT"})
             continue
+        if any(len(c.text) > MAX_RENDER_CHARS for c in cues):
+            skipped.append(
+                {"file": name, "reason": "Shorten subtitle cues to 8192 characters or fewer"}
+            )
+            continue
         duration = durations[name] if durations is not None else 43200
         rejected = 0
         for cue in cues:
@@ -198,8 +203,6 @@ def _read(root, files, durations, excerpts):
             if cue.end / 1000 > duration + 0.05 + 1e-9 or cue.start / 1000 >= duration:
                 rejected += 1
                 continue
-            if len(cue.text) > 65536:
-                raise ValueError("A single subtitle exceeds 65,536 characters")
             visible = _visible(cue.text)
             text = _normalize(visible)
             if not text:

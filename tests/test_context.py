@@ -37,7 +37,7 @@ def test_scan_and_batch_privacy(tmp_path, monkeypatch):
 
 
 def test_selection_deduplicates_overlaps_and_counts_replays():
-    moments = [dict(file="a.mp4", start=i, end=i + 1) for i in range(4)]
+    moments = [{"file": "a.mp4", "start": i, "end": i + 1} for i in range(4)]
     report = {
         "durations": {"a.mp4": 5},
         "groups": [
@@ -59,3 +59,12 @@ def test_bad_selection():
     ):
         with pytest.raises(ValueError):
             ContextQuery(**fields)
+
+
+def test_search_excludes_oversized_caption_tracks(tmp_path, monkeypatch):
+    _track(tmp_path, "long", "The deadline " + "x" * 8192)
+    _track(tmp_path, "short", "We missed the deadline.")
+    monkeypatch.setattr(engine, "probe", lambda *_: {"duration": 2, "width": 360})
+    results = find_context(tmp_path, ContextQuery(folder="."))
+    assert results["skipped"][0]["file"] == "long.mp4"
+    assert results["groups"][0]["moments"][0]["file"] == "short.mp4"

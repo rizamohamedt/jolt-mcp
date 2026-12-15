@@ -13,6 +13,7 @@ from .model import FPS, Edit, source
 _STAMP = r"[0-9]{2,}:[0-5][0-9]:[0-5][0-9],[0-9]{3}"
 _RANGE = re.compile(rf"({_STAMP})[ \t]*-->[ \t]*({_STAMP})")
 _MAX_INPUT = 16 * 1024 * 1024
+MAX_RENDER_CHARS = 8192
 _MAX_OUTPUT = 64 * 1024 * 1024
 
 
