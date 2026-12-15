@@ -30,6 +30,7 @@ FILES = (
     "src/jolt/remix.py",
     "src/jolt/graphics.py",
     "src/jolt/dialogue.py",
+    "src/jolt/context.py",
     "src/jolt/repair.py",
     "src/jolt/review.html",
     "src/jolt/scan.py",
