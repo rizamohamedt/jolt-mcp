@@ -1,11 +1,16 @@
 """Check the timed joke graphics against the same clock used for encoded frames."""
 
+import shutil
+import subprocess
+
+import numpy as np
 import pytest
 from PIL import Image, ImageChops
 from pydantic import ValidationError
+from scipy.io import wavfile
 
-from jolt import graphics
-from jolt.model import FPS, Clip, Edit
+from jolt import engine, graphics
+from jolt.model import FPS, RATE, Clip, Edit
 from jolt.paint import Renderer
 from jolt.style import Look, Overlay
 
@@ -131,7 +136,7 @@ def test_replay_headline_and_progress(tmp_path, lettering):
     frame = frames(tmp_path, [replay])
     before, after = frame(15), frame(72)
     assert lettering[:2] == ["INSTANT REPLAY", "1 VOTE FOUND"]
-    # Only the decorative waveform changes once the badge has settled.
+    # Only the playback highlight changes once the badge has settled.
     _, top, _, bottom = ImageChops.difference(before, after).getbbox()
     assert top > 0.3 * before.height and bottom < 0.7 * before.height
 
@@ -155,3 +160,95 @@ def test_replay_headline_and_progress(tmp_path, lettering):
 def test_reject_inconsistent_data(fields):
     with pytest.raises(ValidationError):
         Overlay(at=0, duration=1, **fields)
+
+
+def test_envelope_excludes_sound_effects_and_tracks_silent_cuts(tmp_path, monkeypatch):
+    src = tmp_path / "foreground.raw"
+    silent = tmp_path / "muted.raw"
+    samples = RATE // 2
+    stereo = np.zeros((samples, 2), dtype="<f4")
+    stereo[:, 1] = 0.1
+    stereo.tofile(src)
+    silent.touch()
+    edit = Edit(
+        clips=[Clip(file="a.mp4", duration=0.5), Clip(file="b.mp4", duration=0.5, mute=True)],
+        output="out.mp4",
+    )
+    assert Renderer(tmp_path, edit, []).waveform is None
+    insert = Overlay(kind="evidence", at=0.25, duration=0.5)
+    edit.overlays = [insert]
+    waveform = Renderer(tmp_path, edit, []).waveform
+    # Deliberately mix a cue over the muted half. The waveform must only show the voice.
+    cue = (samples, samples, 0, stereo, 1, False)
+    monkeypatch.setattr(engine, "_cues", lambda *_: [cue])
+    tracks = [(src, samples, 0), (silent, samples, 0)]
+    pcm = engine._mix(edit, tmp_path, tracks, on_foreground=waveform.measure)
+    assert np.fromfile(pcm, "<i2").reshape(-1, 2)[samples:, 1].max() > 1000
+    bars = waveform.bars(insert)
+    assert bars[:41] == pytest.approx([1.0] * 41)
+    assert 0.5 < bars[41] < 1.0  # The mixer fades the last 5 ms of each clip.
+    assert bars[42:] == [0.0] * 42
+    assert len(waveform.bars(Overlay(kind="recording", at=0.7, duration=0.1))) == 84
+
+
+@pytest.mark.skipif(
+    not shutil.which("ffmpeg") or not shutil.which("ffprobe"), reason="FFmpeg required"
+)
+def test_encoded_waveform_matches_replacement_wav(tmp_path):
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=gray:s=320x180:r=30:d=2",
+            "-c:v",
+            "libx264",
+            tmp_path / "in.mp4",
+        ],
+        check=True,
+        timeout=30,
+    )
+    # Silence, then a tone, then silence. Its location changes sides between inserts.
+    wave = np.zeros(2 * RATE, dtype="<i2")
+    wave[RATE // 2 : 3 * RATE // 2] = 12000 * np.sin(2 * np.pi * 500 * np.arange(RATE) / RATE)
+    wavfile.write(tmp_path / "voice.wav", RATE, wave)
+    edit = Edit(
+        clips=[Clip(file="in.mp4", duration=2)],
+        output="evidence.mp4",
+        width=320,
+        height=320,
+        soundtrack="voice.wav",
+        overlays=[
+            Overlay(kind="recording", at=0, duration=1),
+            Overlay(kind="evidence", at=1, duration=1),
+        ],
+    )
+    engine.render(tmp_path, edit)
+    for second in [0, 1]:
+        raw = subprocess.check_output(
+            [
+                "ffmpeg",
+                "-v",
+                "error",
+                "-ss",
+                str(second + 0.3),
+                "-i",
+                tmp_path / edit.output,
+                "-frames:v",
+                "1",
+                "-pix_fmt",
+                "gray",
+                "-f",
+                "rawvideo",
+                "-",
+            ],
+            timeout=30,
+        )
+        # Inspect a stripe above the waveform baseline and below the title.
+        stripe = np.frombuffer(raw, dtype=np.uint8).reshape(320, 320)[127:135]
+        sides = (stripe[:, 44:144], stripe[:, 176:276])
+        assert sides[second].mean() < 35
+        assert sides[1 - second].mean() > 55

@@ -278,7 +278,7 @@ def _protect(cues, clock, dips):
     cues *= (10 ** (-attenuation / 20))[:, None]
 
 
-def _audio_blocks(edit, temp, tracks, *, separate):
+def _audio_blocks(edit, temp, tracks, *, separate, on_foreground=None):
     """Mix one-second blocks before the master limiter.
 
     Audits get separate foreground and cue buses. When encoding without dips both names
@@ -297,6 +297,8 @@ def _audio_blocks(edit, temp, tracks, *, separate):
                 if len(raw):
                     audio[: len(raw)] = raw * 10 ** (gain_db / 20)
                     _fade(audio[: len(raw)], pos, actual)
+                if on_foreground is not None:
+                    on_foreground(clock, audio)
                 envelope, duck = _duck(audio, duck)
                 bus = np.zeros_like(audio) if separate or edit.dips else audio
                 for start, span, offset, data, gain, lower in layers:
@@ -318,11 +320,13 @@ def _audio_blocks(edit, temp, tracks, *, separate):
                 clock += size
 
 
-def _mix(edit, temp, tracks):
+def _mix(edit, temp, tracks, *, on_foreground=None):
     """Stream foreground and effects in one-second blocks to a stereo PCM file."""
     dest = temp / "mix.pcm"
     with dest.open("xb") as out:
-        for audio, _ in _audio_blocks(edit, temp, tracks, separate=False):
+        for audio, _ in _audio_blocks(
+            edit, temp, tracks, separate=False, on_foreground=on_foreground
+        ):
             # A smooth, bounded knee leaves typical speech levels unchanged.
             hot = np.abs(audio) > 0.82
             audio[hot] = np.sign(audio[hot]) * (
@@ -388,6 +392,11 @@ def render(root: Path, edit: Edit) -> dict:
             from .paint import Renderer
 
             painter = Renderer(root, edit, paths)
+        # Meter the existing audio pass for replay graphics, before any effects
+        # reach the foreground. This avoids a second decode or a second mix.
+        tracks = _tracks(edit, temp, paths, info, soundtrack)
+        meter = painter.waveform.measure if painter and painter.waveform else None
+        pcm = _mix(edit, temp, tracks, on_foreground=meter)
         lines = []
         frame = 0
         for i, (clip, path) in enumerate(zip(edit.clips, paths, strict=True)):
@@ -402,8 +411,6 @@ def render(root: Path, edit: Edit) -> dict:
             cut_us = round((frame + clip.frames) * 1_000_000 / FPS) - round(frame * 1_000_000 / FPS)
             lines.append(f"file '{video.name}'\nduration {cut_us / 1_000_000:.6f}\n")
             frame += clip.frames
-        tracks = _tracks(edit, temp, paths, info, soundtrack)
-        pcm = _mix(edit, temp, tracks)
         manifest = temp / "cuts.txt"
         manifest.write_text("".join(lines), encoding="ascii")
         result = temp / "movie.mp4"

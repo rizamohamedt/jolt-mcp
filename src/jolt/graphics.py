@@ -242,11 +242,13 @@ def _deadline(im, text, age, reveal):
     )
 
 
-def _recording(im, text, age, reveal, progress, replay):
-    """A stylized transport animation. The waveform is decorative, never an audio measurement."""
+def _recording(im, text, age, v, bars):
+    """A simulated transport with a real foreground level trace and linear playhead."""
     d = ImageDraw.Draw(im)
     w, h = im.size
     u = min(w, h)
+    replay = v.kind == "evidence"
+    reveal = v.reveal_at
     if replay:
         _badge(im, "INSTANT REPLAY", w / 2, 0.205 * h, 0.10 * u, PALETTE["red"], age, -4)
     else:
@@ -257,10 +259,11 @@ def _recording(im, text, age, reveal, progress, replay):
         d.ellipse(
             (x - r, y - r, x + r, y + r), fill=PALETTE["red"] if age % 1 < 0.75 else "#773b36"
         )
-    for i in range(84):
-        x = w * (0.10 + 0.8 * i / 83)
-        height = h * (0.025 + 0.13 * abs(math.sin(i * 4.6) * math.cos(i * 1.85)))
-        ink = PALETTE["gold" if replay else "mint"] if i / 83 <= progress else "#675f70"
+    for i, level in enumerate(bars):
+        pos = (i + 0.5) / len(bars)
+        x = w * (0.10 + 0.8 * pos)
+        height = h * (0.006 + 0.148 * level)
+        ink = PALETTE["gold" if replay else "mint"] if pos <= age / v.duration else "#675f70"
         d.line((x, h / 2 - height, x, h / 2 + height), fill=ink, width=max(1, round(0.005 * w)))
     if replay:
         _type(d, w / 2, 0.811 * h, text or "LISTEN AGAIN", 0.105 * u, w * 0.78, PALETTE["paper"])
@@ -275,6 +278,7 @@ def _recording(im, text, age, reveal, progress, replay):
                 PALETTE["gold" if i else "paper"],
                 age,
             )
+        progress = _smooth(age / reveal)
         x, y = w * (0.47 + 0.26 * progress), h * (0.6 + 0.23 * progress)
         r = 0.075 * u
         d.polygon(
@@ -287,7 +291,7 @@ def _recording(im, text, age, reveal, progress, replay):
         _badge(im, "EXPORTED", w / 2, 0.745 * h, 0.156 * u, PALETTE["gold"], age - reveal, 6)
 
 
-def context_graphic(im: Image.Image, v: Overlay, age: float, caption: bool):
+def context_graphic(im: Image.Image, v: Overlay, age: float, caption: bool, bars=None):
     """Each frame is a pure function of time, including a seek into the punchline."""
     reveal = v.reveal_at
     age = max(0.0, age)
@@ -333,6 +337,5 @@ def context_graphic(im: Image.Image, v: Overlay, age: float, caption: bool):
         elif v.kind == "deadline":
             _deadline(panel, text, age, reveal)
         else:
-            replay = v.kind == "evidence"
-            _recording(panel, text, age, reveal, age / v.duration if replay else progress, replay)
+            _recording(panel, text, age, v, bars if bars is not None else [0.0] * 84)
         im.paste(panel)

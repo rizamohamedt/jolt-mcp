@@ -11,6 +11,7 @@ from contextlib import ExitStack
 from functools import lru_cache
 from threading import Timer
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageOps
 
 from . import captions
@@ -26,9 +27,41 @@ from .graphics import (
     _type,
     context_graphic,
 )
-from .model import FPS
+from .model import FPS, RATE
 from .semantic import _visible
 from .style import Look
+
+_TRANSPORT = frozenset({"recording", "evidence"})
+
+
+class _Waveform:
+    """Cache four stereo RMS levels per frame, up to 288 kB for a ten-minute cut."""
+
+    hz = FPS * 4
+
+    def __init__(self, frames):
+        self.levels = np.zeros(frames * 4, dtype=np.float32)
+        self._cache = {}
+
+    def measure(self, sample, audio):
+        # Decoded blocks are a whole number of video frames, including tails.
+        hop = RATE // self.hz
+        windows = audio.reshape(-1, hop * 2)
+        start = sample // hop
+        values = np.sqrt(np.mean(np.square(windows, dtype=np.float64), axis=1))
+        self.levels[start : start + len(values)] = np.nan_to_num(values, posinf=1.0)
+
+    def bars(self, v):
+        """Take the peak window in each display column and scale to this insert."""
+        key = v.at, v.duration
+        if key not in self._cache:
+            first = math.floor(v.at * self.hz)
+            end = math.ceil((v.at + v.duration) * self.hz)
+            section = self.levels[first : max(first + 1, end)]
+            offsets = np.arange(84) * len(section) // 84
+            peaks = np.maximum.reduceat(section, offsets)
+            self._cache[key] = (peaks / max(1e-5, peaks.max())).tolist()
+        return self._cache[key]
 
 
 @lru_cache(8)
@@ -108,7 +141,7 @@ def _poll(im, v, age):
             )
 
 
-def _overlay(im, v, t, reserve_captions=False):
+def _overlay(im, v, t, reserve_captions=False, waveform=None):
     age = t - v.at
     c = PALETTE[v.color]
     w, h = im.size
@@ -151,7 +184,8 @@ def _overlay(im, v, t, reserve_captions=False):
     elif v.kind in ("freeze", "glitch") and v.text:
         _badge(im, v.text, w * 0.5, h * 0.63, u * 0.073, c, age, -3)
     elif v.kind in INSERTS or v.kind in {"stopwatch", "speedometer", "tally"}:
-        context_graphic(im, v, age, reserve_captions)
+        bars = waveform.bars(v) if waveform and v.kind in _TRANSPORT else None
+        context_graphic(im, v, age, reserve_captions, bars)
 
 
 def _motion(im, kind, age, color):
@@ -202,6 +236,9 @@ class Renderer:
         self.held = None
         self.overlay = edit.overlays or []
         self.explicit_captions = any(v.kind == "caption" for v in self.overlay)
+        self.waveform = (
+            _Waveform(edit.frames) if any(v.kind in _TRANSPORT for v in self.overlay) else None
+        )
         if not self.look.captions:
             return
         budget = 16 * 1024 * 1024
@@ -271,7 +308,7 @@ class Renderer:
         for v in layers:
             if v.kind == "replay" and occupied and not v.text:
                 continue
-            _overlay(im, v, t, reserve_captions)
+            _overlay(im, v, t, reserve_captions, self.waveform)
         if (
             self.look.title
             and t < 1.55
