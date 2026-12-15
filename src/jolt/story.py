@@ -221,6 +221,10 @@ def plan_story(root: Path, story: Story) -> dict:
     cues = list(edit.cues)
     sound = story.style != "clean"
     for group, start in zip(groups, starts, strict=True):
+        if group.replay_gain_db:
+            # Each story moment is a distinct shot. The fourth shot in a vote
+            # is the replay. Include the gain in audits and in the waveform.
+            edit.clips[start + 3].gain_db = group.replay_gain_db
         _direct(group, anchors[start:], marks[start:], layers, cues, sound)
     if story.callback:
         group = groups[story.callback.group]

@@ -149,3 +149,15 @@ def test_validate_script_before_rendering(clips):
     (clips / "story.mp4").touch()
     with pytest.raises(ValueError, match="new output"):
         plan_story(clips, Story(groups=[group]))
+
+
+def test_quiet_dissent_changes_only_on_the_insert(clips):
+    groups = [
+        {"kind": "custom", "moments": [mark(2)]},
+        {"kind": "dissent", "moments": [mark(0, 1), mark(0, 3), mark(0, 2)], "replay_gain_db": 6},
+    ]
+    result = plan_story(clips, Story(groups=groups, style="clean"))
+    assert [c["gain_db"] for c in result["edit"]["clips"]] == [0, 0, 0, 0, 6]
+    groups[-1]["replay_vote"] = False
+    with pytest.raises(ValueError, match="Replay gain"):
+        Story(groups=groups)

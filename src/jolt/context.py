@@ -96,8 +96,17 @@ class Group(Strict):
     graphics: bool = Field(True, description="Apply timed graphics for this kind of dialogue")
     replay_vote: bool = Field(True, description="In dissent groups, bring back the lone reply")
 
+    replay_gain_db: float = Field(
+        0,
+        ge=-80,
+        le=12,
+        description="Gain on the dissent replay only. Boost a quiet reply without changing the first play.",
+    )
+
     @model_validator(mode="after")
     def complete(self):
+        if self.replay_gain_db and (self.kind != "dissent" or not self.replay_vote):
+            raise ValueError("Replay gain needs a dissent group with replay_vote enabled")
         if self.kind == "dissent" and len(self.moments) != 3:
             raise ValueError(
                 "Provide the poll, the consensus and the dissenting reply, in that order"
