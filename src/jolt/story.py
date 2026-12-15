@@ -128,7 +128,9 @@ def _direct(group, anchors, marks, layers, cues, sound):
         # Claim and exception stay in the supplied story order. The cinema
         # card takes the tail of the reply only when it has time to read.
         reveal = anchors[2]["start"]
-        end = anchors[2]["end"]
+        # The source may start partway through a frame. Hold the insert
+        # until the actual replay reveal, covering any subframe lead-in.
+        end = anchors[3]["start"] if group.replay_vote else anchors[2]["end"]
         start = anchors[0]["start"]
         split = end
         if group.replay_vote and end - reveal >= 0.8:

@@ -161,3 +161,13 @@ def test_quiet_dissent_changes_only_on_the_insert(clips):
     groups[-1]["replay_vote"] = False
     with pytest.raises(ValueError, match="Replay gain"):
         Story(groups=groups)
+
+
+def test_no_flash_of_source_before_an_off_grid_replay(clips):
+    moments = [mark(0), mark(0, 1), mark(0, 3.23, length=2.17)]
+    story = Story(groups=[{"kind": "dissent", "moments": moments}])
+    result = plan_story(clips, story)
+    layers = {v["kind"]: v for v in result["edit"]["overlays"]}
+    poster = layers["interval"]
+    assert poster["at"] + poster["duration"] == pytest.approx(layers["evidence"]["at"])
+    assert layers["evidence"]["at"] > result["anchors"][2]["end"]
