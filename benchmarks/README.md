@@ -1,9 +1,10 @@
 # Jolt benchmarks
 
-These six tests separate finding moments, planning cuts, rendering, mixing and runtime. All inputs are synthetic. The results measure engineering behavior. Whether a joke lands still needs a viewer.
+These seven tests cover dialogue matching, finding moments, planning cuts, rendering, mixing and runtime. All inputs are synthetic. The results measure engineering behavior. Whether a joke lands still needs a viewer.
 
 | Experiment | Jolt | Comparison |
 | --- | ---: | ---: |
+| [Dialogue groups across 22 scenes](context.md) | 17 / 19 labelled groups | 4 extra suggestions |
 | [Events found within 500 ms](retrieval.md) | 99 / 120 | 81 / 120 by loudness |
 | [Fast exchanges on a second seed](rapid.md) | 117 / 120 with rapid mode | 100 / 120 with default spacing |
 | [Marked spans kept whole in 9,600 plans](budgets.md) | 53,384 / 53,384 | 38,114 / 53,384 with fixed windows |
@@ -20,6 +21,7 @@ Use Python 3.11 or newer with uv, FFmpeg and ffprobe. The test suite runs smalle
 ```sh
 uv sync --frozen
 uv run --frozen pytest -q tests/test_benchmarks.py
+uv run --frozen python benchmarks/context.py
 uv run --frozen python benchmarks/retrieval.py
 uv run --frozen python benchmarks/rapid.py
 uv run --frozen python benchmarks/budgets.py
