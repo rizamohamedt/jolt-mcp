@@ -3,7 +3,7 @@
 Run from the checkout with
     uv run --frozen --with espeakng-loader==0.2.4 python examples/compare.py demo
 
-Only this example needs eSpeak NG. Its bundled synthesizer runs locally.
+The bundled eSpeak NG synthesizer runs locally.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ INK, WHITE, SUBTLE = "#141320", "#fff8e5", "#b8b5cb"
 MINT, RED, GOLD = "#61f6c5", "#ff795b", "#ffdc68"
 
 
-def voice(path: Path) -> list[Span]:
+def voice(path: Path, *, lines=LINES, seconds=SECONDS) -> list[Span]:
     """Render each phrase once. Use its sample count for the protected span."""
     lib = espeakng_loader.load_library()
     if lib is None:
@@ -55,10 +55,10 @@ def voice(path: Path) -> list[Span]:
         return 0
 
     lib.espeak_SetSynthCallback(collect)
-    speech = np.zeros(RATE * SECONDS)
+    speech = np.zeros(RATE * seconds)
     spans = []
     try:
-        for start, line in LINES:
+        for start, line in lines:
             chunks.clear()
             text = line.encode()
             if lib.espeak_Synth(text, c.c_size_t(len(text) + 1), 0, 1, 0, 1, None, None):
