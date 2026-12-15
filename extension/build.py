@@ -26,6 +26,8 @@ FILES = (
     "src/jolt/graphics.py",
     "src/jolt/lines.py",
     "src/jolt/model.py",
+    "src/jolt/onscreen.py",
+    "src/jolt/onscreen.swift",
     "src/jolt/paint.py",
     "src/jolt/planner.py",
     "src/jolt/reactions.py",
