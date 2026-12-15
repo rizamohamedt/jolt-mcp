@@ -1,6 +1,6 @@
 """Find reviewable comic patterns in timed dialogue without returning a transcript.
 
-A moment always uses a complete subtitle. Pairing two different recordings is an
+A moment always uses complete subtitle cues. Pairing two different recordings is an
 editorial suggestion, never evidence of who said what in the same conversation.
 """
 
@@ -100,7 +100,7 @@ _PATTERNS = {
     ),
     "poll": _pattern(
         r"who wants|anyone (?:want|in)|do you (?:all )?want|raise (?:a|your) hand|"
-        r"show of hands|kis(?: kis)? ko|kisko|hath uthao|hath uthaye"
+        r"show of hands|kis(?: kis)? ko|kisko|hath utha(?:o|a?ye)|want a break"
     ),
     "consensus": _pattern(
         r"no one|nobody|everyone agrees|unanimous|kisi ko nahi|koi nahi|sab raazi"
@@ -161,6 +161,30 @@ def _metaphor(line):
         return dict(line.moment("payoff"), motif="deadline")
 
 
+def _line(name, cue, duration, excerpts=False):
+    visible = _visible(cue.text)
+    text = _normalize(visible)
+    if not text:
+        return None
+    tags = {tag for tag, pattern in _PATTERNS.items() if pattern.search(text)}
+    if "nothing can go wrong" in text or "nothing went wrong" in text:
+        tags.discard("setback")
+    if "?" in visible or "？" in visible or text.startswith(("kya ", "kyun ", "kaise ")):
+        tags.add("question")
+    if visible.rstrip("’”'\"").endswith((".", "!", "?", "。", "！", "？", "।", "…")):
+        tags.add("terminal")
+    if re.fullmatch(r"\([^()]*\)|\[[^\[\]]*\]|♪.*♪", visible):
+        tags.add("sound")
+    return _Line(
+        name,
+        cue.start / 1000,
+        min(cue.end / 1000, duration),
+        text,
+        tags,
+        visible[:160] if excerpts else "",
+    )
+
+
 def _read(root, files, durations, excerpts):
     remaining = _MAX_INPUT
     cue_budget, word_budget = 100_000, 300_000
@@ -203,28 +227,13 @@ def _read(root, files, durations, excerpts):
             if cue.end / 1000 > duration + 0.05 + 1e-9 or cue.start / 1000 >= duration:
                 rejected += 1
                 continue
-            visible = _visible(cue.text)
-            text = _normalize(visible)
-            if not text:
+            line = _line(name, cue, duration, excerpts)
+            if line is None:
                 continue
-            word_budget -= text.count(" ") + 1
+            word_budget -= line.text.count(" ") + 1
             if word_budget < 0:
                 raise ValueError("Use at most 300,000 subtitle words per batch")
-            tags = {tag for tag, pattern in _PATTERNS.items() if pattern.search(text)}
-            if "nothing can go wrong" in text or "nothing went wrong" in text:
-                tags.discard("setback")
-            if "?" in visible or "？" in visible or text.startswith(("kya ", "kyun ", "kaise ")):
-                tags.add("question")
-            lines.append(
-                _Line(
-                    name,
-                    cue.start / 1000,
-                    min(cue.end / 1000, duration),
-                    text,
-                    tags,
-                    visible[:160] if excerpts else "",
-                )
-            )
+            lines.append(line)
         if rejected:
             skipped.append({"file": name, "reason": f"{rejected} cues outside the recording"})
     return lines, missing, skipped
@@ -261,11 +270,22 @@ def _links(lines):
             if payoff:
                 yield kind, [setup, payoff.moment("payoff")]
         if "poll" in line.tags:
-            consensus = next((n for n in nearby if "consensus" in n.tags), None)
+            # A restated question supersedes the earlier prompt. Never use
+            # the same answer for two polls or combine overlapping speakers.
+            answers = []
+            for other in nearby:
+                if "poll" in other.tags:
+                    break
+                answers.append(other)
+            consensus = next((n for n in answers if "consensus" in n.tags), None)
             minority = next(
-                (n for n in nearby if "minority" in n.tags and n is not consensus), None
+                (n for n in answers if "minority" in n.tags and "consensus" not in n.tags), None
             )
-            if consensus and minority:
+            if (
+                consensus
+                and minority
+                and (consensus.end <= minority.start or minority.end <= consensus.start)
+            ):
                 yield "dissent", [setup, consensus.moment("payoff"), minority.moment("reaction")]
         if i + 1 == len(lines):
             continue
@@ -293,14 +313,26 @@ _FILLER = _vocabulary(
 )
 
 
-def _anchors(text):
-    words = text.split()
+def _echo_key(text):
+    # Keep verb forms together only in this idiom. Do not stem unrelated words
+    # or rewrite the original captions used for review.
+    return re.sub(r"\b(?:makes|making|made)(?= sense\b)", "make", text)
+
+
+def _anchors(words, split=0):
     last = None
     for i, word in enumerate(words):
         if word not in _FILLER:
-            if last is not None and word != words[last] and i - last <= 3:
+            if (
+                last is not None
+                and word != words[last]
+                and i - last <= 3
+                and (not split or last < split <= i)
+            ):
                 yield " ".join(words[last : i + 1])
             last = i
+    if split:
+        return
     # A stutter can itself be the gag, even for a filler word. Count whole
     # utterances and adjacent runs, not every "or" across a day of recordings.
     for word, run in groupby(words):
@@ -309,45 +341,113 @@ def _anchors(text):
             yield from [word] * count
 
 
-def _echoes(lines, phrases):
-    # Store a single integer for a first sighting, expanding to a list of
-    # occurrences only if repeated. Cap the output of any running count at 8 cues.
-    first, repeated = {}, defaultdict(list)
-    requested = {p: _pattern(re.escape(p)) for p in phrases}
+def _hits(lines, requested):
+    """Yield matched phrases and inclusive source cue indices, never word times."""
+    consumed = {}
     for i, line in enumerate(lines):
-        hits = Counter(_anchors(line.text))
-        for phrase, pattern in requested.items():
-            if phrase in line.text:
-                hits[phrase] = len(pattern.findall(line.text))
-        for phrase, count in hits.items():
-            if not count:
-                continue
-            if phrase not in first:
-                first[phrase] = i
-                if count == 1:
-                    continue
-            events = repeated[phrase]
-            if not events and first[phrase] != i:
-                events.append((first[phrase], 1))
-            if len(events) < 8:
-                events.append((i, count))
-    # Multiple overlapping word pairs often point to exactly the same subtitle
-    # spans. Return those spans once, preferring a requested phrase.
-    seen = set()
-    for phrase in sorted(repeated, key=lambda key: (key not in phrases, -len(repeated[key]))):
-        events = repeated[phrase]
-        if " " not in phrase and phrase not in phrases and sum(n for _, n in events) < 3:
+        # A split query can consume the start of the next subtitle. Do not
+        # count the same words again in overlapping searches for e.g. "go go".
+        offsets, consumed = consumed, {}
+        if "sound" in line.tags:
             continue
-        key = tuple(i for i, _ in events)
+        text = _echo_key(line.text)
+        hits = Counter(_anchors(text.split()))
+        for phrase, pattern in requested.items():
+            source_text = text if " " in phrase else line.text
+            if phrase in source_text:
+                hits[phrase] = len(pattern.findall(source_text, offsets.get(phrase, 0)))
+        for phrase, count in hits.items():
+            if count:
+                yield phrase, i, i, count
+
+        if i + 1 == len(lines) or "terminal" in line.tags:
+            continue
+        nxt = lines[i + 1]
+        if (
+            line.file != nxt.file
+            or "sound" in nxt.tags
+            or not 0 <= nxt.start - line.end <= 0.5 + 1e-9
+        ):
+            continue
+        # Only count matches that straddle the join. Both sides will also
+        # be searched individually, including any other hits on these lines.
+        joined = _echo_key(line.text + " " + nxt.text)
+        split = text.count(" ") + 1
+        words = joined.split()
+        crossing = set(_anchors(words, split))
+        if requested:
+            boundary = len(" ".join(words[:split]))
+            for phrase, pattern in requested.items():
+                if " " not in phrase or phrase not in joined:
+                    continue
+                for match in pattern.finditer(joined, offsets.get(phrase, 0)):
+                    if match.start() < boundary < match.end():
+                        crossing.add(phrase)
+                        consumed[phrase] = match.end() - boundary - 1
+                        break
+        for phrase in sorted(crossing):
+            yield phrase, i, i + 1, 1
+
+
+def _echoes(lines, phrases):
+    # Store one span per first sighting, expanding to a list only for repetitions.
+    first, repeated = {}, defaultdict(list)
+    labels = {_echo_key(p): p for p in phrases}
+    requested = {p: _pattern(re.escape(p)) for p in labels}
+    for phrase, i, j, count in _hits(lines, requested):
+        event = (i, j, count)
+        if phrase not in first:
+            first[phrase] = event
+            if count == 1:
+                continue
+        events = repeated[phrase]
+        if not events and first[phrase] != event:
+            events.append(first[phrase])
+        if len(events) < 8:
+            events.append(event)
+
+    def rank(phrase):
+        if phrase in requested:
+            return 0, list(requested).index(phrase)
+        # Prefer a run in one take. Break ties in favor of repeated wording
+        # in different sentences over duplicates of an identical line.
+        events = repeated[phrase]
+        local = Counter(lines[i].file for i, _, _ in events)
+        variants = {" ".join(line.text for line in lines[i : j + 1]) for i, j, _ in events}
+        return 1, -max(local.values()), -len(events), -len(variants)
+
+    # Several matching word pairs can point to the same spoken lines.
+    seen = set()
+    for phrase in sorted(repeated, key=rank):
+        events = repeated[phrase]
+        if phrase not in requested:
+            if " " not in phrase and sum(n for _, _, n in events) < 3:
+                continue
+            # Don't propose a new catchphrase solely from cue boundaries.
+            if not any(i == j for i, j, _ in events):
+                continue
+        spans = []
+        for i, j, count in events:
+            if spans and spans[-1][1] == i:
+                # Two mentions share a subtitle. Protect the whole span once.
+                i, _, previous = spans.pop()
+                count += previous
+            spans.append((i, j, count))
+        key = tuple((i, j) for i, j, _ in spans)
         if key in seen:
             continue
         seen.add(key)
         moments = []
         total = 0
-        for i, count in events:
+        for i, j, count in spans:
             total += count
-            moments.append(dict(lines[i].moment("callback" if moments else "setup"), count=total))
-        yield "inside_joke" if phrase in phrases else "repetition", moments, phrase
+            moment = lines[i].moment("callback" if moments else "setup")
+            moment.update(count=total, end=lines[j].end)
+            if i != j and lines[i].excerpt:
+                moment["excerpt"] = " ".join(line.excerpt for line in lines[i : j + 1])[:160]
+            moments.append(moment)
+        kind = "inside_joke" if phrase in requested else "repetition"
+        yield kind, moments, labels.get(phrase, phrase)
 
 
 def analyze(

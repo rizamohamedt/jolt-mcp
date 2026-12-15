@@ -228,3 +228,126 @@ def test_multiple_occurrences_in_one_cue_use_original_span(tmp_path):
     assert group["moments"] == [
         {"file": name, "start": 0.1, "end": 1.1, "count": 3, "beat": "setup"}
     ]
+
+
+@pytest.mark.parametrize("phrases", [[], ["makes sense"]])
+def test_count_variants_and_split_phrases_with_whole_spans(tmp_path, phrases):
+    name = _track(
+        tmp_path,
+        "take.mp4",
+        "The chart makes",
+        "sense.",
+        "It made sense yesterday.",
+        "Is this making sense?",
+        "That would make",
+        "sense later.",
+    )
+    kind = "inside_joke" if phrases else "repetition"
+    result = analyze(tmp_path, [name], phrases=phrases)
+    assert "sense" not in json.dumps(result)
+    (group,) = _groups(result, kind)
+    assert [(m["start"], m["end"], m["count"]) for m in group["moments"]] == [
+        (0.1, 2.6, 1),
+        (3.1, 4.1, 2),
+        (4.6, 5.6, 3),
+        (6.1, 8.6, 4),
+    ]
+    shared = analyze(tmp_path, [name], phrases=phrases, excerpts=True)
+    (group,) = _groups(shared, kind)
+    assert group["phrase"] == (phrases[0] if phrases else "make sense")
+    assert group["moments"][0]["excerpt"] == "The chart makes sense."
+
+
+def test_two_mentions_sharing_a_subtitle_protect_the_span_once(tmp_path):
+    name = _track(tmp_path, "take.mp4", "Tartan hat and a tartan", "hat!", "Tartan hat.")
+    result = analyze(tmp_path, [name], phrases=[])
+    (group,) = _groups(result, "repetition")
+    assert [(m["start"], m["end"], m["count"]) for m in group["moments"]] == [
+        (0.1, 2.6, 2),
+        (3.1, 4.1, 3),
+    ]
+
+
+def test_only_explicit_search_allows_all_occurrences_split(tmp_path):
+    name = _track(tmp_path, "take.mp4", "Purple", "bicycle.", "Purple", "bicycle.")
+    assert not _groups(analyze(tmp_path, [name], phrases=[]), "repetition")
+    result = analyze(tmp_path, [name], phrases=["purple bicycle"])
+    (group,) = _groups(result, "inside_joke")
+    assert [m["count"] for m in group["moments"]] == [1, 2]
+
+
+@pytest.mark.parametrize("stop", [".", "?", "!", "overlap", "gap", "file"])
+def test_never_bridge_separate_utterances(tmp_path, stop):
+    if stop == "file":
+        names = [
+            _track(tmp_path, "left.mp4", "Stone soup.", "Stone"),
+            _track(tmp_path, "right.mp4", "Soup"),
+        ]
+        srt = tmp_path / "right.srt"
+        srt.write_text(srt.read_text().replace("00,100", "03,100").replace("01,100", "04,100"))
+    else:
+        punctuation = stop if len(stop) == 1 else ""
+        names = [_track(tmp_path, "take.mp4", "Stone soup.", "Stone" + punctuation, "Soup")]
+        if stop in {"gap", "overlap"}:
+            srt = tmp_path / "take.srt"
+            onset = "03,101" if stop == "gap" else "02,500"
+            srt.write_text(srt.read_text().replace("03,100", onset))
+    result = analyze(tmp_path, names, phrases=["stone soup"])
+    assert not _groups(result, "inside_joke")
+
+
+def test_stage_directions_are_not_recurring_dialogue(tmp_path):
+    name = _track(tmp_path, "sound.mp4", *(["[Speaking in foreign language]", "(Music)"] * 3))
+    assert not _groups(analyze(tmp_path, [name], phrases=[]), "repetition")
+
+
+def test_local_run_ranks_above_incidental_matches_across_files(tmp_path):
+    names = [_track(tmp_path, f"{i}.mp4", "Take two.") for i in range(5)]
+    names.append(_track(tmp_path, "local.mp4", "Rice cake.", "A rice cake!", "Rice cake."))
+    result = analyze(tmp_path, names, phrases=[], excerpts=True, limit=1)
+    assert result["groups"][0]["phrase"] == "rice cake"
+
+
+def test_varied_context_wins_ties_unless_user_requested_an_order(tmp_path):
+    name = _track(
+        tmp_path,
+        "take.mp4",
+        "Hot chocolate.",
+        "Hot chocolate.",
+        "More hot chocolate.",
+        "Mint tea.",
+        "Cold mint tea.",
+        "Mint tea again.",
+    )
+    automatic = analyze(tmp_path, [name], phrases=[], excerpts=True, limit=1)
+    assert automatic["groups"][0]["phrase"] == "mint tea"
+    directed = analyze(tmp_path, [name], phrases=["hot chocolate", "mint tea"], excerpts=True)
+    assert [g["phrase"] for g in _groups(directed, "inside_joke")] == ["hot chocolate", "mint tea"]
+
+
+@pytest.mark.parametrize("lines", [("Go", "go go"), ("Go", "go", "go")])
+def test_split_query_cannot_reuse_the_same_word_twice(tmp_path, lines):
+    name = _track(tmp_path, "take.mp4", *lines)
+    result = analyze(tmp_path, [name], phrases=["go go"])
+    assert not _groups(result, "inside_joke")
+
+
+def test_restated_poll_does_not_reuse_the_same_answers(tmp_path):
+    name = _track(
+        tmp_path,
+        "survey.mp4",
+        "Who wants a refill?",
+        "More tea?",
+        "Show of hands.",
+        "I do.",
+        "Nobody?",
+    )
+    (vote,) = _groups(analyze(tmp_path, [name], phrases=[]), "dissent")
+    assert [m["start"] for m in vote["moments"]] == [3.1, 6.1, 4.6]
+
+
+def test_poll_needs_nonoverlapping_responses(tmp_path):
+    name = _track(tmp_path, "cup.mp4", "Anyone want coffee?", "Nobody.", "Count me in.")
+    srt = tmp_path / "cup.srt"
+    srt.write_text(srt.read_text().replace("03,100", "02,100"))
+    assert not _groups(analyze(tmp_path, [name], phrases=[]), "dissent")
