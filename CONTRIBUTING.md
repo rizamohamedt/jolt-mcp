@@ -48,7 +48,7 @@ uv run --frozen python extension/verify.py
 The site builds the [guide](README.md) and [tool explorer](website/calls.json) from Markdown, the live FastMCP tool definitions and checked example arguments. When adding a tool, add an example keyed by its name. Use files from the [five-second example](examples/first_cut.py) where possible.
 
 ```sh
-uv run --locked --with markdown-it-py==4.0.0 python website/build.py
+uv run --locked --with markdown-it-py==4.0.0 --with latex2mathml==3.78.1 python website/build.py
 python3 website/check.py
 ```
 

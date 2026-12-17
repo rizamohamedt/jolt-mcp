@@ -11,6 +11,7 @@ from string import Template
 from urllib.parse import urlsplit
 
 import jsonschema
+from latex2mathml.converter import convert
 from markdown_it import MarkdownIt
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
@@ -35,6 +36,7 @@ GUIDES = {
     "docs/transcription.md": ("transcription/", "transcription"),
     "docs/session.md": ("session/", "codex session"),
     "benchmarks/README.md": ("benchmarks/", "benchmarks"),
+    "benchmarks/models.md": ("benchmarks/models/", "model comparison"),
     "CONTRIBUTING.md": ("contributing/", "contributing"),
 }
 PAGES = {file: route for file, (route, _) in GUIDES.items()}
@@ -71,6 +73,15 @@ def article(source):
     if source == "README.md":
         text = text.split("<!-- guide -->")[1]
     md = MarkdownIt("commonmark", {"html": False, "highlight": code_block}).enable("table")
+    default_fence = md.renderer.rules["fence"]
+
+    def fence(tokens, index, options, env):
+        if tokens[index].info == "math":
+            equation = convert(tokens[index].content.strip(), display="block")
+            return f'<div class="equation">{equation}</div>'
+        return default_fence(tokens, index, options, env)
+
+    md.renderer.rules["fence"] = fence
     tokens = md.parse(text)
     title = "quickstart"
     contents = []
@@ -90,10 +101,55 @@ def article(source):
     body = md.renderer.render(tokens, md.options, {})
     if source == "README.md":
         body = "<h1>quickstart</h1>" + body
+    if source == "benchmarks/models.md":
+        split = body.index("<h2")
+        body = body[:split] + comparison() + body[split:]
     body = body.replace("<table>", '<div class="table"><table>').replace(
         "</table>", "</table></div>"
     )
     return title, body, "".join(contents)
+
+
+def comparison():
+    """Render the primary result up front, with drill-downs over the same published counts."""
+    source = ROOT / "benchmarks/models.json"
+    shutil.copyfile(source, OUT / "assets/models.json")
+    results = json.loads(source.read_text())
+    models = results["summary"]["models"]
+    conditions = {"original": models, "quiet": results["quiet_models"]}
+    rows = []
+    for name, stats in sorted(models.items(), key=lambda pair: -pair[1]["recall"]):
+        counts = {
+            gain: {
+                group: {ms: [v["hits"], v["labels"]] for ms, v in row["by_tolerance"].items()}
+                for group, row in {"all": data[name], **data[name]["by_group"]}.items()
+            }
+            for gain, data in conditions.items()
+        }
+        label = "jolt standard" if name == "jolt default" else name
+        pin = ' class="reference"' if name == "jolt rapid" else ""
+        rows.append(f"""<div{pin} data-counts="{escape(json.dumps(counts))}">
+           <span>{escape(label)}</span><meter aria-label="{escape(label)} recall" min="0" max="1" value="{stats["recall"]}"></meter>
+           <span>{stats["hits"]} / {stats["labels"]}</span><b>{stats["recall"]:.1%}</b></div>""")
+    return f"""<section class="compare" aria-label="event recall">
+        <div class="selects">
+          <strong>recall@3</strong>
+          <select aria-label="audio level" id="gain">
+            <option value="original">original</option><option value="quiet">−12 db</option>
+          </select>
+          <select aria-label="clip group" id="stratum">
+            <option value="all">all clips</option><option value="Clear">clear</option>
+            <option value="Clutter">clutter</option><option value="Close pair">close pair</option>
+            <option value="Split">split</option>
+          </select>
+          <select aria-label="timing tolerance" id="radius">
+            <option value="100">±100 ms</option><option value="250">±250 ms</option>
+            <option value="500" selected>±500 ms</option><option value="1000">±1,000 ms</option>
+          </select>
+        </div>
+        <div class="bars" aria-live="polite">{"".join(rows)}</div>
+        <a href="{BASE}assets/models.json" download>download all predictions (.json) ↓</a>
+        </section>"""
 
 
 def explorer():

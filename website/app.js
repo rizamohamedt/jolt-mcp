@@ -96,6 +96,7 @@ if (editor) {
   show(45);
   video.addEventListener('play', toggle);
   video.addEventListener('pause', toggle);
+  video.addEventListener('ended', () => show(0));
   video.addEventListener('seeked', () => {
     if (dialog.open || !video.paused) show(Math.round(video.currentTime * 30));
   });
@@ -120,4 +121,22 @@ if (editor) {
     video.play().catch(() => video.focus());
   });
   dialog.addEventListener('close', () => video.pause());
+}
+
+const comparison = document.querySelector('.compare');
+if (comparison) {
+  const gain = document.getElementById('gain');
+  const radius = document.getElementById('radius');
+  const group = document.getElementById('stratum');
+  const rows = [...comparison.querySelectorAll('[data-counts]')];
+  function updateChart() {
+    for (const row of rows) {
+      const [hits, labels] = JSON.parse(row.dataset.counts)[gain.value][group.value][radius.value];
+      row.querySelector('meter').value = hits / labels;
+      row.children[2].textContent = hits + ' / ' + labels;
+      row.querySelector('b').textContent = (100 * hits / labels).toFixed(1) + '%';
+    }
+  }
+  comparison.addEventListener('change', updateChart);
+  updateChart();
 }
