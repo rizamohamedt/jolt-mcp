@@ -5,6 +5,7 @@ import json
 import posixpath
 import re
 import shutil
+from hashlib import sha256
 from html import escape
 from pathlib import Path
 from string import Template
@@ -110,10 +111,17 @@ def article(source):
     return title, body, "".join(contents)
 
 
+def asset(path):
+    """Keep stable download paths while invalidating cached assets on content changes."""
+    shutil.copyfile(path, OUT / "assets" / path.name)
+    digest = sha256(path.read_bytes()).hexdigest()[:12]
+    return f"{BASE}assets/{path.name}?v={digest}"
+
+
 def comparison():
     """Render the primary result up front, with drill-downs over the same published counts."""
     source = ROOT / "benchmarks/models.json"
-    shutil.copyfile(source, OUT / "assets/models.json")
+    download = asset(source)
     results = json.loads(source.read_text())
     models = results["summary"]["models"]
     conditions = {"original": models, "quiet": results["quiet_models"]}
@@ -148,7 +156,7 @@ def comparison():
           </select>
         </div>
         <div class="bars" aria-live="polite">{"".join(rows)}</div>
-        <a href="{BASE}assets/models.json" download>download all predictions (.json) ↓</a>
+        <a href="{download}" download>download all predictions (.json) ↓</a>
         </section>"""
 
 
@@ -225,9 +233,9 @@ def home():
 
 def main():
     (OUT / "assets").mkdir(parents=True, exist_ok=True)
+    stylesheet = asset(HERE / "style.css")
+    script = asset(HERE / "app.js")
     for path in [
-        HERE / "style.css",
-        HERE / "app.js",
         ROOT / "docs/jolt.svg",
         ROOT / "docs/codex.mp4",
     ]:
@@ -257,6 +265,8 @@ def main():
         page = layout.substitute(
             url=url,
             title=escape(subtitle),
+            stylesheet=stylesheet,
+            script=script,
             content=body,
             source={"api": "website/calls.json", "home": "README.md"}.get(source, source),
         )
