@@ -1,4 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-label="jolt">
-  <rect x="1" y="1" width="78" height="78" rx="20" fill="#c4fa5f"/>
-  <path fill="#111411" d="M38 12h22L42 34h21L23 70l10-25H15z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" role="img" aria-label="jolt">
+  <rect x="1" y="1" width="54" height="54" rx="15" fill="#245bfa"/>
+  <g fill="#fff" transform="translate(4,0) skewX(-12)">
+    <path d="M32 10h12v9H32zm0 13h12v9c0 9-5 14-14 14H18v-9h10q4 0 4-4z"/>
+    <path d="M16 23h11v9H16z"/>
+  </g>
 </svg>

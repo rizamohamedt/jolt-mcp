@@ -3,14 +3,15 @@
 <h1 align="center">jolt mcp</h1>
 
 <p align="center">
-  a local video editing server for the model context protocol.<br>
-  find a line across takes, cut to the reaction, then replay it on the beat.
+  local video editing over stdio for codex and claude.<br>
+  search footage, review the cut as json and render with ffmpeg.
 </p>
 
 <p align="center">
-  <a href="https://rizamohamedt.github.io/jolt-mcp/">docs</a> ·
+  <a href="https://rizamohamedt.github.io/jolt-mcp/">website</a> ·
   <a href="https://rizamohamedt.github.io/jolt-mcp/api/">tool explorer</a> ·
-  <a href="docs/codex.mp4">watch the cut</a> ·
+  <a href="#connect">setup</a> ·
+  <a href="https://rizamohamedt.github.io/jolt-mcp/assets/codex.mp4">watch the cut</a> ·
   <a href="https://github.com/rizamohamedt/jolt-mcp/releases/latest/download/jolt.mcpb">desktop bundle</a>
 </p>
 
@@ -18,7 +19,7 @@
 
 ## first cut
 
-two silent clips, three sound cues and a zoomed replay. run this from a terminal with [uv](https://docs.astral.sh/uv/getting-started/installation/), git and [ffmpeg](https://ffmpeg.org/download.html) on your path. uv handles python 3.11+. the example generates its own footage and needs no api key.
+make a five-second edit with two generated clips and three sound cues. all you need is [uv](https://docs.astral.sh/uv/getting-started/installation/), git and [ffmpeg](https://ffmpeg.org/download.html) on your path. uv handles python 3.11+.
 
 ```sh
 git clone https://github.com/rizamohamedt/jolt-mcp.git
@@ -27,9 +28,9 @@ uv run --locked jolt-mcp --root . doctor
 uv run --locked python examples/first_cut.py demo
 ```
 
-`doctor` checks ffprobe, the libx264 and aac encoders, and the sound library. expect `{"ffmpeg":"ok","ffprobe":"ok","sounds":44}`. use a fresh directory instead of `demo` if it already exists.
+`doctor` checks ffprobe and the libx264 and aac encoders, then counts the built-in sounds. expect `{"ffmpeg":"ok","ffprobe":"ok","sounds":44}`. choose a new folder name if `demo/` exists.
 
-[the client](examples/first_cut.py) starts a real stdio server, scouts both shots, requests a [six-frame contact sheet](docs/frames.jpg), renders [this timeline](examples/codex.json) and probes the result. open **`demo/snooze.mp4`** with sound. you should get 150 frames at 30 fps, 1280 × 720, with stereo audio at 48 khz.
+open **`demo/snooze.mp4`** with sound. the [python client](examples/first_cut.py) calls four tools over the model context protocol. it scouts the shots, builds a [contact sheet](docs/frames.jpg), renders a [saved timeline](examples/codex.json) and checks the output. no account or api key required.
 
 | output time | source time | edit |
 | --- | --- | --- |
@@ -57,7 +58,7 @@ claude mcp add --transport stdio jolt -- uvx --from git+https://github.com/rizam
 
 **claude desktop** · [configure stdio](docs/install.md#claude-desktop) for the current tools, or [download the unsigned bundle](https://github.com/rizamohamedt/jolt-mcp/releases/latest/download/jolt.mcpb) for the release. both need uv and ffmpeg.
 
-> **check the tool list.** the published v0.3.0 bundle has 17 tools. `main` also has `find_context`, `read_dialogue` and `plan_story`. both package manifests say 0.3.0. the released server can also advertise its python sdk version during initialization. check for `plan_story` in `tools/list` if you need dialogue editing. replace `@main` with a commit sha to pin a revision.
+> **need dialogue editing?** the v0.3.0 bundle has 17 tools. `main` adds `find_context`, `read_dialogue` and `plan_story`. both package manifests say 0.3.0, so check for `plan_story` in `tools/list`. pin a revision by replacing `@main` with a commit sha.
 
 reopen the client. check `codex mcp list` or `/mcp` in claude code, then try this in chat.
 
@@ -126,7 +127,9 @@ on the wire, serialize each message on one line. the cli’s `reel` command take
 | mix and render | `repair_mix` → `render_edit` | pass the draft’s `edit` and `anchors` to repair. pass only the repaired `edit` to render. |
 | make a finished mp4 | `render_comedy` | exports immediately. inspect `timeline`, `mix` and `notes`. |
 
-**two clocks matter.** the replay above starts at 1.00 s in the source and 3.80 s in the cut. ranges use source time. cues and mix anchors use output time. regenerate anchors whenever you move or trim a shot.
+**source time vs. timeline time**
+
+the replay above starts at 1.00 s in the source and 3.80 s in the cut. ranges use source time. cues and mix anchors use output time. regenerate anchors whenever you move or trim a shot.
 
 [explore all 20 schemas](https://rizamohamedt.github.io/jolt-mcp/api/) · [tool and cli reference](docs/tools.md) · [review app](docs/tools.md#review-in-chat) · [offline studio and soundboard](docs/tools.md#offline-tools)
 
@@ -134,22 +137,22 @@ on the wire, serialize each message on one line. the cli’s `reel` command take
 
 - **[audio](src/jolt/scan.py)** · decode 8 khz mono. split each 100 ms observation into five 20 ms slices and drop the loudest to suppress clicks. score level contrast, onset clusters and changes across eight fft bands against ±8 s of context.
 - **[picture](src/jolt/scene.py)** · sample at 2 fps. difference adjacent 64 × 36 frames before pooling into 32 tiles. the score weights mean change at 70% and the four busiest tiles at 30%. a pan can outrank a reaction.
-- **[dialogue](src/jolt/semantic.py)** · a reel query ranks up to four adjacent subtitle cues with bm25, term coverage and phrase matching. [story matching](docs/context.md) groups interruptions, reversals and repeated lines. check both sides of a cross-file exchange.
+- **[dialogue](src/jolt/semantic.py)** · a reel query ranks passages of up to four adjacent subtitle cues with bm25, term coverage and phrase matching. [story matching](docs/context.md) groups interruptions, reversals and repeated lines. check both sides of a cross-file exchange.
 - **[timing](src/jolt/planner.py)** · round protected ranges out to 30 fps frames. merge overlapping ranges unless marked for replay. spend spare frames on setup and reaction handles. the duration is a ceiling.
 - **[mix](src/jolt/audit.py)** · compare cue and foreground rms in 20 ms windows before limiting. above the 0.008 foreground gate, target −12 db or lower for the cue-to-foreground ratio. [repair](src/jolt/repair.py) adds reversible dips to generated cues. check `inactive_indices` and `unresolved_indices`.
-- **[output](src/jolt/engine.py)** · encode h.264 and stereo aac, verify the frame count, audio and duration, then publish with a hard link. use a local filesystem that supports hard links.
+- **[output](src/jolt/engine.py)** · encode h.264 at 30 fps and stereo aac at 48 khz, verify the frame count, audio and duration, then publish with a hard link. use a local filesystem that supports hard links.
 
 ## limits and privacy
 
 | stage | boundary |
 | --- | --- |
-| scout | 4,096 direct videos, up to 8 per page. mp4, mov, m4v, mkv and webm. |
+| scout | 4,096 videos in one folder, up to 8 per page. mp4, mov, m4v, mkv and webm. |
 | draft | up to 64 videos, 12 hours per file, 24 hours total. choose `folder` or `files`. |
 | render | up to 600 seconds, 120 clips, 400 cues and 800 dips. [full limits](docs/tools.md#boundaries). |
 
 processing runs locally. the client receives filenames, timings and tool results and may forward them to its model. `preview_frames` sends sampled images. `excerpts: true` shares text. `finish.captions` controls lettering in the exported video independently.
 
-`build_reel` searches existing same-name subtitles such as `takes/a.srt`. with [whisper.cpp configured](docs/transcription.md), dialogue tools can temporarily transcribe uncaptioned takes up to 60 seconds long. set `listen: false` for subtitles only. `transcribe_clips` writes new srt files beside your videos.
+with a nonempty `query`, `build_reel` searches existing same-name subtitles such as `takes/a.srt`. with [whisper.cpp configured](docs/transcription.md), dialogue tools can temporarily transcribe uncaptioned takes up to 60 seconds long. set `listen: false` for subtitles only. `transcribe_clips` writes new srt files beside your videos.
 
 ## benchmarks
 

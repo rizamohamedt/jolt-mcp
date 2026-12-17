@@ -1,0 +1,123 @@
+// Keep every command readable and the video playable without JavaScript.
+for (const pre of document.querySelectorAll('pre')) {
+  const box = document.createElement('div');
+  box.className = 'codebox';
+  pre.before(box);
+  box.append(pre);
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'copy';
+  button.setAttribute('aria-live', 'polite');
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(pre.textContent.trimEnd());
+      button.textContent = 'copied';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(pre);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = 'selected';
+    }
+    setTimeout(() => { button.textContent = 'copy'; }, 1600);
+  });
+  box.append(button);
+}
+
+const filter = document.querySelector('.filter');
+if (filter) {
+  const input = filter.querySelector('input');
+  const status = filter.querySelector('[role="status"]');
+  const rows = [...document.querySelectorAll('.tool')];
+  function update() {
+    const term = input.value.toLowerCase().trim().replaceAll(' ', '_');
+    let count = 0;
+    for (const row of rows) {
+      const words = row.textContent.toLowerCase().replaceAll(' ', '_');
+      row.hidden = !words.includes(term);
+      if (!row.hidden) count++;
+    }
+    status.textContent = count ? count + ' / ' + rows.length : 'no matches';
+  }
+  function reveal() {
+    const row = document.getElementById(location.hash.slice(1));
+    if (!row?.matches('.tool')) return;
+    input.value = '';
+    update();
+    row.open = true;
+    row.scrollIntoView({block: 'start'});
+  }
+  filter.hidden = false;
+  input.addEventListener('input', update);
+  window.addEventListener('hashchange', reveal);
+  update();
+  reveal();
+}
+
+const editor = document.querySelector('.editor');
+if (editor) {
+  const choices = [...document.querySelectorAll('.options button')];
+  const commands = [...document.querySelectorAll('.command')];
+  function activate(index) {
+    commands.forEach((panel, i) => { panel.hidden = i !== index; });
+    choices.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+  }
+  choices.forEach((button, i) => button.addEventListener('click', () => activate(i)));
+  activate(0);
+
+  const video = document.querySelector('video');
+  const dialog = document.querySelector('dialog');
+  const seek = document.querySelector('.seek');
+  const play = document.querySelector('.play');
+  const time = editor.querySelector('time');
+  const pad = n => String(n).padStart(2, '0');
+  const show = frame => {
+    seek.value = Math.min(frame, 149);
+    time.textContent = '00:' + pad(Math.floor(frame / 30)) + ':' + pad(frame % 30);
+    seek.setAttribute('aria-valuetext', (frame / 30).toFixed(2) + ' seconds');
+    editor.style.setProperty('--position', (frame / 150 * 100) + '%');
+  };
+  function jump(frame) {
+    if (dialog.open || !video.paused) video.currentTime = frame / 30;
+    show(frame);
+  }
+  let animation;
+  function tick() {
+    show(video.ended ? 0 : Math.round(video.currentTime * 30));
+    if (!video.paused) animation = requestAnimationFrame(tick);
+  }
+  function toggle() {
+    play.setAttribute('aria-label', video.paused ? 'play timeline audio' : 'pause timeline audio');
+    play.querySelector('path').setAttribute('d', video.paused ? 'M6 4 20 12 6 20Z' : 'M5 4h5v16H5ZM14 4h5v16h-5Z');
+    cancelAnimationFrame(animation);
+    tick();
+  }
+  show(45);
+  video.addEventListener('play', toggle);
+  video.addEventListener('pause', toggle);
+  video.addEventListener('seeked', () => {
+    if (dialog.open || !video.paused) show(Math.round(video.currentTime * 30));
+  });
+  play.addEventListener('click', () => {
+    if (!video.paused) return video.pause();
+    video.currentTime = Number(seek.value) / 30;
+    video.play().catch(() => document.querySelector('#watch').click());
+  });
+  seek.addEventListener('input', () => jump(Number(seek.value)));
+  document.querySelector('#prev').addEventListener('click', () => {
+    const f = Number(seek.value);
+    jump(f > 114 ? 114 : f > 45 ? 45 : 0);
+  });
+  document.querySelector('#next').addEventListener('click', () => {
+    const f = Number(seek.value);
+    jump(f < 45 ? 45 : f < 114 ? 114 : 0);
+  });
+  document.querySelector('#watch').addEventListener('click', event => {
+    event.preventDefault();
+    dialog.showModal();
+    jump(0);
+    video.play().catch(() => video.focus());
+  });
+  dialog.addEventListener('close', () => video.pause());
+}

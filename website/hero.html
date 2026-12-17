@@ -1,0 +1,57 @@
+<section class="hero">
+  <div class="intro">
+    <h1>video editing<br><span>over stdio.</span></h1>
+    <p>jolt is a local mcp server for codex and claude. find a line, cut to the reaction and render the timeline with ffmpeg.</p>
+    <div class="actions">
+      <a class="primary" href="#install">get started <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+      <a href="/jolt-mcp/assets/codex.mp4" id="watch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M10 8v8l6-4Z" stroke-width="1.4" fill="currentColor"/></svg>watch demo</a>
+    </div>
+  </div>
+  <div class="stage">
+    <section class="editor" aria-label="interactive audio timeline">
+      <div class="filename">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 4l2 5m4-5 2 5"/></svg>
+        snooze.mp4 <span>1280 × 720 &nbsp; / &nbsp; 30 fps</span>
+      </div>
+      <div class="tracks">
+        <div class="scale" aria-hidden="true"><span>0s</span><span>1s</span><span>2s</span><span>3s</span><span>4s</span><span>5s</span></div>
+        <div class="clips"><span>shot 01</span><span>shot 02</span><span>1.35×</span></div>
+        <svg class="wave" viewBox="0 0 880 92" preserveAspectRatio="none" aria-hidden="true">$wave</svg>
+        <div class="fx"><span>clock</span><span>boing</span><span>rewind</span></div>
+        <div class="position"></div>
+        <input class="seek" type="range" min="0" max="149" value="45" aria-label="seek by frame">
+      </div>
+      <div class="controls">
+        <button class="play" aria-label="play timeline audio">
+          <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M6 4 20 12 6 20Z"/></svg>
+        </button>
+        <time>00:01:15</time><span>/ &nbsp; 00:05:00</span>
+        <button aria-label="previous cut" id="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M19 5 9 12l10 7z"/></svg></button>
+        <button aria-label="next cut" id="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14M5 5l10 7-10 7z"/></svg></button>
+      </div>
+    </section>
+  </div>
+</section>
+<dialog aria-label="five-second demo">
+  <form method="dialog"><strong>snooze.mp4</strong><button aria-label="close video">×</button></form>
+  <video playsinline controls preload="auto" src="/jolt-mcp/assets/codex.mp4" aria-label="an alarm clock hits snooze, followed by a zoomed replay"></video>
+</dialog>
+<section class="install" id="install">
+  <div>
+    <h2>quickstart</h2>
+    <p>install <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>, git and <a href="https://ffmpeg.org/download.html">ffmpeg</a>. run the command from the folder containing <code>takes/</code>.</p>
+    <a class="more" href="/jolt-mcp/install/">setup guide ↗</a>
+  </div>
+  <div class="setup">
+    <div class="options" aria-label="choose a client" role="group">
+      <button aria-pressed="true">codex</button><button aria-pressed="false">claude code</button>
+      <button aria-pressed="false">desktop</button><button aria-pressed="false">cli</button>
+    </div>
+    $commands
+  </div>
+</section>
+<section class="links" aria-label="reference">
+  <a href="/jolt-mcp/guide/#first-cut">rebuild the demo <span>↗</span></a>
+  <a href="/jolt-mcp/api/">explore 20 tools <span>↗</span></a>
+  <a href="/jolt-mcp/benchmarks/">reproduce benchmarks <span>↗</span></a>
+</section>
