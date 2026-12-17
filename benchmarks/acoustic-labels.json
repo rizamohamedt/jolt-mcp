@@ -1,0 +1,1117 @@
+{
+  "annotation_sha256": "88159ded2680948de96e699593d935e5aed1192671b534e1faf513a7ed2d9434",
+  "attribution": "David Jerison (18.01) and Gilbert Strang (18.06), MIT OpenCourseWare",
+  "license": "CC BY-NC-SA 4.0",
+  "source": "lectures-manifest.json",
+  "method": "one listening pass with waveform or spectrogram checks, independent of predictions. all speakers and fillers after at least 1000 ms without speech. exclude board sounds, breaths and coughs. times relative to each clip in milliseconds, approximate to 50 ms.",
+  "clips": [
+    {
+      "file": "18.06/01",
+      "start_ms": 697000,
+      "index": 19,
+      "onsets_ms": [
+        6500,
+        10000,
+        17200,
+        32250
+      ],
+      "notes": "Counted two voiced fillers. Gap before 17.2 s slightly over a second. Final consonant around 27 s leaves just under a second before 27.9 s, borderline and excluded."
+    },
+    {
+      "file": "18.06/02",
+      "start_ms": 1179000,
+      "index": 20,
+      "onsets_ms": [
+        10600,
+        16400,
+        26550,
+        31000
+      ],
+      "notes": "Repeated taps and audible breathing during pauses excluded."
+    },
+    {
+      "file": "18.06/02",
+      "start_ms": 1919000,
+      "index": 21,
+      "onsets_ms": [
+        2100,
+        11500,
+        15350,
+        22600,
+        24850,
+        27200,
+        34150
+      ],
+      "notes": "Scrapes around 14.5 s and 33.2 s excluded. Last return follows just over a second without speech."
+    },
+    {
+      "file": "18.06/02",
+      "start_ms": 2027000,
+      "index": 22,
+      "onsets_ms": [
+        1950,
+        5150,
+        10900,
+        16500,
+        20300,
+        29350
+      ],
+      "notes": "Included 5.15 s after a short pause with a tap, and a hesitation near 29.35 s."
+    },
+    {
+      "file": "18.06/03",
+      "start_ms": 1275000,
+      "index": 23,
+      "onsets_ms": [
+        2050,
+        7800,
+        12650,
+        19150,
+        29300,
+        34950
+      ],
+      "notes": "Distant microphone. Excluded 10.3 s as a borderline gap, the preceding word tails off near 9.4 s. Excluded classroom handling sounds."
+    },
+    {
+      "file": "18.06/03",
+      "start_ms": 1467000,
+      "index": 24,
+      "onsets_ms": [
+        2950,
+        9650,
+        12000,
+        25200,
+        30500,
+        35750
+      ],
+      "notes": "Excluded squeaks, included the clipped speech at the very end."
+    },
+    {
+      "file": "18.06/03",
+      "start_ms": 1520000,
+      "index": 25,
+      "onsets_ms": [
+        15200,
+        21000,
+        25400,
+        28450,
+        32650,
+        34800
+      ],
+      "notes": "Initial onset about 0.95 s, just below threshold. Excluded throat clearing near 19.5 s and audience laughter near 34.5 s. Counted the final voiced filler after a borderline pause."
+    },
+    {
+      "file": "18.06/05",
+      "start_ms": 1235000,
+      "index": 26,
+      "onsets_ms": [
+        12450,
+        16200,
+        19400,
+        23900,
+        29500,
+        34900
+      ],
+      "notes": "Quiet voice around 16.2 s included. The gap before 3.2 s seems just under a second."
+    },
+    {
+      "file": "18.06/05",
+      "start_ms": 2093000,
+      "index": 27,
+      "onsets_ms": [
+        4900,
+        7900,
+        21450,
+        26450,
+        34550
+      ],
+      "notes": "Excluded quick taps, and a subsecond hesitation around 10 s."
+    },
+    {
+      "file": "18.06/05",
+      "start_ms": 2565000,
+      "index": 28,
+      "onsets_ms": [
+        1900,
+        8600,
+        12900,
+        15100,
+        16850,
+        21000,
+        26500,
+        35350
+      ],
+      "notes": "Counted the soft restart near 26.5 s and the short final utterance. Board taps excluded."
+    },
+    {
+      "file": "18.06/07",
+      "start_ms": 478000,
+      "index": 29,
+      "onsets_ms": [
+        20800,
+        24150,
+        27600,
+        35200
+      ],
+      "notes": "The return around 32.2 s follows a final consonant near 31.3 s and is borderline, excluded."
+    },
+    {
+      "file": "18.06/07",
+      "start_ms": 1726000,
+      "index": 30,
+      "onsets_ms": [
+        2450,
+        16650,
+        23800,
+        30300,
+        32000,
+        35700
+      ],
+      "notes": "First hesitant vocalization included. The long buzz before 30 s lacks intelligible speech and was excluded."
+    },
+    {
+      "file": "18.06/08",
+      "start_ms": 1988000,
+      "index": 31,
+      "onsets_ms": [
+        3350,
+        14500,
+        21850,
+        26400,
+        32900
+      ],
+      "notes": "Included 21.85 s after a roughly 1.2 s pause. Breathing and a chair-like sound excluded."
+    },
+    {
+      "file": "18.06/08",
+      "start_ms": 2101000,
+      "index": 32,
+      "onsets_ms": [
+        10200,
+        13150,
+        16450,
+        22200,
+        26800,
+        28850,
+        32000,
+        34550
+      ],
+      "notes": "Included the sustained filler around 26.8 s and the next phrase after a roughly 1.2 s pause."
+    },
+    {
+      "file": "18.06/08",
+      "start_ms": 2571000,
+      "index": 33,
+      "onsets_ms": [
+        5800,
+        11300,
+        20900,
+        31000
+      ],
+      "notes": "Board taps and breathing during long breaks excluded."
+    },
+    {
+      "file": "18.06/09",
+      "start_ms": 996000,
+      "index": 34,
+      "onsets_ms": [
+        3650,
+        12800,
+        20550,
+        28350
+      ],
+      "notes": "Borderline gap between 31.75 and 32.7 s excluded. Chalk taps between phrases."
+    },
+    {
+      "file": "18.06/09",
+      "start_ms": 1229000,
+      "index": 35,
+      "onsets_ms": [
+        2600,
+        17500,
+        20400,
+        24600,
+        26200,
+        28550,
+        34250
+      ],
+      "notes": "Excluded throat clearing and incidental noise near 22.5 s. Returns at 17.5 s and 26.2 s each follow a gap close to one second."
+    },
+    {
+      "file": "18.06/09",
+      "start_ms": 2219000,
+      "index": 36,
+      "onsets_ms": [
+        4400,
+        7500,
+        9450,
+        14000,
+        22500,
+        26150
+      ],
+      "notes": "The return at 26.15 s follows slightly over one second of silence."
+    },
+    {
+      "file": "18.06/10",
+      "start_ms": 716000,
+      "index": 37,
+      "onsets_ms": [
+        11700,
+        28850,
+        32450
+      ],
+      "notes": "Gap near 19.3 s just under a second after the trailing consonant, excluded. Board taps excluded."
+    },
+    {
+      "file": "18.06/10",
+      "start_ms": 1491000,
+      "index": 38,
+      "onsets_ms": [
+        4000,
+        9050,
+        18700,
+        23450,
+        27000,
+        33700
+      ],
+      "notes": "Included the very short filler after the taps at 4 s. Gap before 27 s close to one second."
+    },
+    {
+      "file": "18.06/10",
+      "start_ms": 2894000,
+      "index": 39,
+      "onsets_ms": [
+        1550,
+        6350,
+        12000,
+        17450,
+        23700,
+        33350
+      ],
+      "notes": "17.45 and 23.7 s both follow pauses close to one second."
+    },
+    {
+      "file": "18.06/11",
+      "start_ms": 882000,
+      "index": 40,
+      "onsets_ms": [
+        2050,
+        6300,
+        12200,
+        24650,
+        28200,
+        30150,
+        34850
+      ],
+      "notes": "First gap near 1 s, included. Excluded a cough and movement noise."
+    },
+    {
+      "file": "18.06/11",
+      "start_ms": 1709000,
+      "index": 41,
+      "onsets_ms": [
+        3050,
+        5800,
+        9250,
+        14500,
+        21650,
+        27900,
+        34250
+      ],
+      "notes": "Cough followed by a voiced hesitation near 9.25 s. Gap before 21.65 s is close to 1 s if the echo is ignored."
+    },
+    {
+      "file": "18.06/11",
+      "start_ms": 2207000,
+      "index": 42,
+      "onsets_ms": [
+        5200,
+        8800,
+        16650,
+        25050,
+        30650,
+        34900
+      ],
+      "notes": "First pause at 1.75 s just below threshold. Excluded faint uncertain background sound near 33.2 s."
+    },
+    {
+      "file": "18.06/12",
+      "start_ms": 1299000,
+      "index": 43,
+      "onsets_ms": [
+        6750,
+        11950,
+        21750,
+        31450,
+        34450
+      ],
+      "notes": "Pause before 11.95 s is close to one second. A faint distant response may precede the clearer 31.6 s restart. Cough and laughter excluded."
+    },
+    {
+      "file": "18.06/13",
+      "start_ms": 988000,
+      "index": 44,
+      "onsets_ms": [
+        1200,
+        26450,
+        34200
+      ],
+      "notes": "Faint audience response around 6.1 s bridges a pause. Gaps ending near 8.85 s and 10.7 s appear just under one second."
+    },
+    {
+      "file": "18.06/13",
+      "start_ms": 1260000,
+      "index": 45,
+      "onsets_ms": [
+        6450,
+        12150,
+        13550,
+        17900,
+        24300
+      ],
+      "notes": "Two faint audience responses near 12.15 and 13.55 s counted, both uncertain. Lecturer resumes within 1 s of second response. Cough and taps excluded."
+    },
+    {
+      "file": "18.06/14",
+      "start_ms": 1179000,
+      "index": 46,
+      "onsets_ms": [
+        1950,
+        5450,
+        8350,
+        10600,
+        20900,
+        30350
+      ],
+      "notes": "Pause before 5.45 s borderline, included. Excluded two squeaks and a possible whisper within the first second."
+    },
+    {
+      "file": "18.06/14",
+      "start_ms": 1724000,
+      "index": 47,
+      "onsets_ms": [
+        4650,
+        6250,
+        11750,
+        22450,
+        26950,
+        30000
+      ],
+      "notes": "Faint audience sounds near 3.9, 5.8 and 28.5 s are hard to distinguish from room noise. Counted the clear voice and the hesitation at 11.75 s."
+    },
+    {
+      "file": "18.06/14",
+      "start_ms": 2806000,
+      "index": 48,
+      "onsets_ms": [
+        7950,
+        10000,
+        14650,
+        20950,
+        26150,
+        30650,
+        35050
+      ],
+      "notes": "Two short coughs excluded near 34 s. A quiet student seems to answer shortly before the last clear voice. The 10 s and 30.65 s returns are close to the pause cutoff."
+    },
+    {
+      "file": "18.06/15",
+      "start_ms": 1527000,
+      "index": 49,
+      "onsets_ms": [
+        2800,
+        8100,
+        10650,
+        18700,
+        28500
+      ],
+      "notes": "Ignored footsteps and board sounds. Last turn near 35.55 s appears just under 1 s from preceding speech, borderline."
+    },
+    {
+      "file": "18.06/15",
+      "start_ms": 2031000,
+      "index": 50,
+      "onsets_ms": [
+        5050,
+        12300,
+        22800,
+        28200,
+        34200
+      ],
+      "notes": "The sustained filler near 22.8 s follows a breath. Counted from its voiced onset."
+    },
+    {
+      "file": "18.06/16",
+      "start_ms": 1427000,
+      "index": 51,
+      "onsets_ms": [
+        1900,
+        7600,
+        15800,
+        17500,
+        22100,
+        29550
+      ],
+      "notes": "Faint mouth sounds around 6–7 s. Return at 17.5 s is on the cutoff. Final gap appears shorter because of the preceding sibilant."
+    },
+    {
+      "file": "18.06/16",
+      "start_ms": 2422000,
+      "index": 52,
+      "onsets_ms": [
+        11200,
+        21000,
+        25950,
+        28000,
+        30350
+      ],
+      "notes": "Initial consonant begins just before 1 s. Excluded several hard taps in the pause after 22 s."
+    },
+    {
+      "file": "18.06/16",
+      "start_ms": 2510000,
+      "index": 53,
+      "onsets_ms": [
+        1650,
+        16800,
+        33700
+      ],
+      "notes": "Excluded a breath around 16 s and faint air noise around 31 s."
+    },
+    {
+      "file": "18.06/17",
+      "start_ms": 1699000,
+      "index": 54,
+      "onsets_ms": [
+        7350,
+        16250,
+        26700,
+        32550
+      ],
+      "notes": "Quiet background voice near 21 s occurs during a shorter turn change."
+    },
+    {
+      "file": "18.06/17",
+      "start_ms": 2224000,
+      "index": 55,
+      "onsets_ms": [
+        4250,
+        8000,
+        12800,
+        21300
+      ],
+      "notes": "Several borderline pauses before 15, 17.2, 26.1 and 31.85 s sound just short. Excluded intermittent taps."
+    },
+    {
+      "file": "18.06/17",
+      "start_ms": 2488000,
+      "index": 56,
+      "onsets_ms": [
+        1550,
+        19250,
+        25600,
+        33300
+      ],
+      "notes": "Clear returns between repeated impact noises."
+    },
+    {
+      "file": "18.06/19",
+      "start_ms": 1046000,
+      "index": 57,
+      "onsets_ms": [
+        4600,
+        6700,
+        20950,
+        23050,
+        26050,
+        33650
+      ],
+      "notes": "The final return follows several separate taps. Shorter hesitation around 14 s excluded."
+    },
+    {
+      "file": "18.06/19",
+      "start_ms": 2204000,
+      "index": 58,
+      "onsets_ms": [
+        7700,
+        12450,
+        21800,
+        33750
+      ],
+      "notes": "First voice starts around 0.95 s. Its terminal consonant and next turn around 2.45 s appear separated by slightly less than a second."
+    },
+    {
+      "file": "18.06/19",
+      "start_ms": 2803000,
+      "index": 59,
+      "onsets_ms": [
+        3000,
+        19350,
+        24300,
+        28450,
+        32000,
+        35500
+      ],
+      "notes": "Quiet false start at 32 s follows roughly a second of silence. Last return is clipped by the end."
+    },
+    {
+      "file": "18.06/20",
+      "start_ms": 2265000,
+      "index": 60,
+      "onsets_ms": [
+        1300,
+        6650,
+        13700,
+        17450,
+        32500
+      ],
+      "notes": "A very short follow-up word near 16 s precedes the 17.45 s return."
+    },
+    {
+      "file": "18.06/20",
+      "start_ms": 2640000,
+      "index": 61,
+      "onsets_ms": [
+        2600,
+        17050,
+        22150,
+        28100
+      ],
+      "notes": "The sibilant before 14.2 s leaves a borderline short pause. Counted the drawn-out filler at 28.1 s."
+    },
+    {
+      "file": "18.06/20",
+      "start_ms": 2731000,
+      "index": 62,
+      "onsets_ms": [
+        11350,
+        13750,
+        17600,
+        26000
+      ],
+      "notes": "The sibilant ending near 27.2 s and a short false start around 35.05 s put two gaps just below the cutoff."
+    },
+    {
+      "file": "18.06/21",
+      "start_ms": 113000,
+      "index": 63,
+      "onsets_ms": [
+        6250,
+        9000,
+        14500,
+        25050,
+        30800
+      ],
+      "notes": "Opening fragment shortens first pause. Return at 9 s is right at cutoff and follows a faint scrape."
+    },
+    {
+      "file": "18.06/21",
+      "start_ms": 2433000,
+      "index": 64,
+      "onsets_ms": [
+        3350,
+        12100,
+        27200,
+        31600
+      ],
+      "notes": "Classified the opening chuckle and throat sound as non-speech. Retained the return after the breath near 12 s."
+    },
+    {
+      "file": "18.06/21",
+      "start_ms": 2948000,
+      "index": 65,
+      "onsets_ms": [
+        10300,
+        26750,
+        30650
+      ],
+      "notes": "Pause before 23 s is just short once the preceding sibilant is included. Excluded a cough before the next return."
+    },
+    {
+      "file": "18.06/22",
+      "start_ms": 1605000,
+      "index": 66,
+      "onsets_ms": [
+        1700,
+        7750,
+        12400,
+        17450,
+        21900,
+        26650,
+        30350,
+        34900
+      ],
+      "notes": "Reverberant room. Counted a short hesitant vocal return around 26.65 s. The pause before 9.2 s is short."
+    },
+    {
+      "file": "18.06/22",
+      "start_ms": 2357000,
+      "index": 67,
+      "onsets_ms": [
+        1200,
+        7000,
+        12750,
+        18050,
+        20050,
+        24750,
+        29200,
+        32100,
+        34250
+      ],
+      "notes": "A possible background murmur around 6.6 s is unclear. Counted the quiet interjections around 18 and 20 s."
+    },
+    {
+      "file": "18.06/22",
+      "start_ms": 2415000,
+      "index": 68,
+      "onsets_ms": [
+        8950,
+        15600,
+        22800,
+        25150,
+        27350
+      ],
+      "notes": "Quiet audience replies at approximately 15.6 and 22.8 s precede the lecturer. Both are partly masked. Counted the hesitant return around 27.35 s."
+    },
+    {
+      "file": "18.06/23",
+      "start_ms": 828000,
+      "index": 69,
+      "onsets_ms": [
+        3150,
+        8600,
+        11400,
+        14550,
+        31550,
+        32900
+      ],
+      "notes": "The return at 32.9 s follows the short preceding word by just over a second."
+    },
+    {
+      "file": "18.06/23",
+      "start_ms": 1349000,
+      "index": 70,
+      "onsets_ms": [
+        2300,
+        7750,
+        18550,
+        23400,
+        29950
+      ],
+      "notes": "The high squeak around 16.7 s sounds mechanical. Last gap near 33 s appears slightly short."
+    },
+    {
+      "file": "18.06/23",
+      "start_ms": 1833000,
+      "index": 71,
+      "onsets_ms": [
+        1850,
+        7450,
+        12200,
+        16800,
+        20550,
+        28800,
+        32950
+      ],
+      "notes": "Separated clean returns after the taps and long gaps."
+    },
+    {
+      "file": "18.06/24",
+      "start_ms": 1019000,
+      "index": 72,
+      "onsets_ms": [
+        2300,
+        5950,
+        9050,
+        19500,
+        33500
+      ],
+      "notes": "Counted the early brief interjection and a just-over-one-second break before 19.5 s."
+    },
+    {
+      "file": "18.06/24",
+      "start_ms": 1267000,
+      "index": 73,
+      "onsets_ms": [
+        5350,
+        10550,
+        21750,
+        29050,
+        32050
+      ],
+      "notes": "First qualifying gap is near the cutoff, with some rustling over the speech tail. Breaths at 8.5 and 10.3 s excluded."
+    },
+    {
+      "file": "18.06/24",
+      "start_ms": 2664000,
+      "index": 74,
+      "onsets_ms": [
+        9450,
+        16050,
+        21300
+      ],
+      "notes": "Two short trailing pauses are below a second. Counted only the clear prolonged gaps."
+    },
+    {
+      "file": "18.06/24b",
+      "start_ms": 682000,
+      "index": 75,
+      "onsets_ms": [
+        6400,
+        9250,
+        13450,
+        23700,
+        28350
+      ],
+      "notes": "Excluded a brief high squeak near 5.6 s. Counted the gap at 22.65–23.7 s, close to the cutoff."
+    },
+    {
+      "file": "18.06/24b",
+      "start_ms": 2383000,
+      "index": 76,
+      "onsets_ms": [
+        8550,
+        12100,
+        15100,
+        24850,
+        31300
+      ],
+      "notes": "Included the hesitant vowel at 8.55 s after a borderline one-second gap, and two brief false starts around 15 and 31 s."
+    },
+    {
+      "file": "18.06/24b",
+      "start_ms": 2731000,
+      "index": 77,
+      "onsets_ms": [
+        1150,
+        9350,
+        15850,
+        21300,
+        29700
+      ],
+      "notes": "Treated the two brief voiced catches near 18.2 s as interrupted speech. Excluded group laughter and chair noise around 8 s."
+    },
+    {
+      "file": "18.06/25",
+      "start_ms": 2188000,
+      "index": 78,
+      "onsets_ms": [
+        3200,
+        11900,
+        17000,
+        30400
+      ],
+      "notes": "The short interjection just before 12 s counts. Pauses around 18 and 24 s fall below one second."
+    },
+    {
+      "file": "18.06/25",
+      "start_ms": 2353000,
+      "index": 79,
+      "onsets_ms": [
+        4150,
+        19500,
+        31550
+      ],
+      "notes": "Clear returns. The taps around 7 s occupy a short gap."
+    },
+    {
+      "file": "18.06/26",
+      "start_ms": 834000,
+      "index": 80,
+      "onsets_ms": [
+        6300,
+        11450,
+        26900,
+        33150
+      ],
+      "notes": "The quiet gap around 10.3–11.45 s exceeds one second. Board taps are prominent throughout the longer gaps."
+    },
+    {
+      "file": "18.06/26",
+      "start_ms": 1016000,
+      "index": 81,
+      "onsets_ms": [
+        2450,
+        9700,
+        22000,
+        28400,
+        30350
+      ],
+      "notes": "Excluded the pause ending near 15.25 s. The preceding word trails off around 14.3 s, close to the cutoff."
+    },
+    {
+      "file": "18.06/27",
+      "start_ms": 1266000,
+      "index": 82,
+      "onsets_ms": [
+        5750,
+        16250,
+        18950,
+        30300,
+        35650
+      ],
+      "notes": "Included a very soft return after 16 s and the partial word just before the clip ends. Excluded bench and board movement."
+    },
+    {
+      "file": "18.06/27",
+      "start_ms": 2340000,
+      "index": 83,
+      "onsets_ms": [
+        1350,
+        8300,
+        16300,
+        22500,
+        32400
+      ],
+      "notes": "Two very soft sounds near the start may be background voices. Treated them as nonverbal. Excluded throat clearing near 20.3 s. Last pause is close to one second."
+    },
+    {
+      "file": "18.06/27",
+      "start_ms": 2475000,
+      "index": 84,
+      "onsets_ms": [
+        2250,
+        8400,
+        22150,
+        28000
+      ],
+      "notes": "Counted the sustained voiced hesitation near 28 s. Opening background movement is nonverbal."
+    },
+    {
+      "file": "18.06/28",
+      "start_ms": 315000,
+      "index": 85,
+      "onsets_ms": [
+        3150,
+        15450,
+        19850,
+        23700
+      ],
+      "notes": "Excluded near-threshold gaps before 12.4 and 27.85 s. The first has a lingering sibilant. The second sounded close to 0.95 s."
+    },
+    {
+      "file": "18.06/28",
+      "start_ms": 1604000,
+      "index": 86,
+      "onsets_ms": [
+        13450,
+        19150,
+        23350,
+        30400
+      ],
+      "notes": "The fricative tail near 5.55 s makes the pause before 6.5 s slightly too short. No speech evident during the longer knocks."
+    },
+    {
+      "file": "18.06/28",
+      "start_ms": 2322000,
+      "index": 87,
+      "onsets_ms": [
+        12100,
+        17800,
+        27050,
+        33400
+      ],
+      "notes": "The pause after the final fricative near 11 s appears just over one second. Excluded low microphone thumps near 16–17 s."
+    },
+    {
+      "file": "18.06/29",
+      "start_ms": 1268000,
+      "index": 88,
+      "onsets_ms": [
+        3450,
+        6950,
+        17750,
+        23300,
+        25650,
+        29100,
+        33050
+      ],
+      "notes": "Excluded the soft sound around 2.9 s as a breath and the irregular taps before 23.3 s and 33.05 s."
+    },
+    {
+      "file": "18.06/29",
+      "start_ms": 1573000,
+      "index": 89,
+      "onsets_ms": [
+        11050,
+        12800,
+        17600,
+        20300
+      ],
+      "notes": "Excluded microphone rustle around 14.6 s and breath around 16.3 s. The gap ending at 20.3 s is just over a second."
+    },
+    {
+      "file": "18.06/29",
+      "start_ms": 2275000,
+      "index": 90,
+      "onsets_ms": [
+        3250,
+        7000,
+        14500,
+        29600,
+        33850
+      ],
+      "notes": "The first clear speech follows several taps. Counted the quiet consonant at the start of the 29.6 s phrase."
+    },
+    {
+      "file": "18.06/30",
+      "start_ms": 81000,
+      "index": 91,
+      "onsets_ms": [
+        1250,
+        14900,
+        18350,
+        20600,
+        25850
+      ],
+      "notes": "The opening fragment ends near 0.25 s, so the gap before 1.25 s is borderline. Excluded an off-mic squeak and a short cough-like sound."
+    },
+    {
+      "file": "18.06/30",
+      "start_ms": 1092000,
+      "index": 92,
+      "onsets_ms": [
+        2250,
+        8950,
+        10800,
+        17600,
+        30250
+      ],
+      "notes": "Counted the short false start near 30.25 s, audible between taps."
+    },
+    {
+      "file": "18.06/30",
+      "start_ms": 2406000,
+      "index": 93,
+      "onsets_ms": [
+        8000,
+        13050,
+        18150,
+        22950,
+        31600
+      ],
+      "notes": "The soft fricative at the end of the phrase near 34.4 s makes the gap to the final phrase slightly under one second."
+    },
+    {
+      "file": "18.06/32",
+      "start_ms": 2333000,
+      "index": 94,
+      "onsets_ms": [
+        4500,
+        10300,
+        17500,
+        21200,
+        23950,
+        27850,
+        33950
+      ],
+      "notes": "The speech fragment at 4.5 s is brief. Included it ahead of the main phrase, excluded surrounding breaths and knocks."
+    },
+    {
+      "file": "18.06/32",
+      "start_ms": 2631000,
+      "index": 95,
+      "onsets_ms": [
+        8100,
+        13050,
+        17250,
+        33500
+      ],
+      "notes": "Faint off-mic syllables after the knock at 17 s sound like a second speaker on amplified replay. Counted this low-confidence return instead of the main voice at 18.2 s."
+    },
+    {
+      "file": "18.06/32",
+      "start_ms": 2689000,
+      "index": 96,
+      "onsets_ms": [
+        4850,
+        8250,
+        13100,
+        22400,
+        27300,
+        33100
+      ],
+      "notes": "Included the brief voiced filler near 4.85 s. The gap before 16.1 s is short. Board taps fill the quiet gaps."
+    },
+    {
+      "file": "18.06/33",
+      "start_ms": 345000,
+      "index": 97,
+      "onsets_ms": [
+        2300,
+        6450,
+        14050,
+        18350,
+        28900,
+        34800
+      ],
+      "notes": "Counted the gap from roughly 17.3 to 18.35 s, close to the cutoff. Ignored board taps."
+    },
+    {
+      "file": "18.06/33",
+      "start_ms": 779000,
+      "index": 98,
+      "onsets_ms": [
+        3450,
+        9900,
+        24050,
+        28100,
+        32050
+      ],
+      "notes": "First gap is close to one second. Excluded the cough near 5.8 s and breathing around 19–21 s."
+    },
+    {
+      "file": "18.06/33",
+      "start_ms": 1722000,
+      "index": 99,
+      "onsets_ms": [
+        3000,
+        13000,
+        15150,
+        21100,
+        28400,
+        32550,
+        35050
+      ],
+      "notes": "A faint second speaker around 25 s interrupts that gap. Counted the return just inside the final second, though the preceding gap is borderline."
+    },
+    {
+      "file": "18.06/34",
+      "start_ms": 633000,
+      "index": 100,
+      "onsets_ms": [
+        2600,
+        10200,
+        14850,
+        22550,
+        24650,
+        29800
+      ],
+      "notes": "The pause before 27.65 s appears just short of one second. Counted the longer gap before 29.8 s."
+    },
+    {
+      "file": "18.06/34",
+      "start_ms": 1043000,
+      "index": 101,
+      "onsets_ms": [
+        7800,
+        12550,
+        21450,
+        29900
+      ],
+      "notes": "Excluded board taps and inhalation in the long pauses. Included the soft fricatives before voicing."
+    },
+    {
+      "file": "18.06/34",
+      "start_ms": 2024000,
+      "index": 102,
+      "onsets_ms": [
+        9100,
+        15200,
+        26150,
+        32950
+      ],
+      "notes": "Counted the gap with taps around 8–9 s. The soft nasal tail near 19.15 s leaves just under one second before 20.1 s, an uncertain exclusion."
+    }
+  ]
+}

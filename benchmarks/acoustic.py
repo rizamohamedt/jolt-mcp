@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from model_stats import K, PRIMARY_MS, summarize
+from model_stats import PRIMARY_MS, K, summarize
 from review import matches
 
 ROOT = Path(__file__).parent
