@@ -72,3 +72,39 @@ def test_bundled_model_on_silent_stereo(tmp_path):
         audio.writeframes(bytes(2 * 2 * 44100))
     assert speech.scan(tmp_path, "silent.wav") == []
     assert speech._session().get_providers() == ["CPUExecutionProvider"]
+
+
+def test_window_context_keeps_one_copy_of_each_frame(monkeypatch):
+    calls = []
+
+    class Segmenter:
+        def run(self, names, inputs):
+            wave = inputs["input_values"]
+            calls.append(wave.shape[-1])
+            # 0.25 probability of an empty speaker set throughout the file.
+            return [np.full((1, 600, 7), np.log(0.25), dtype=np.float32)]
+
+    monkeypatch.setattr(speech, "_session", lambda model: Segmenter())
+    expected = np.arange(16000 * 17 + 3, dtype="<i2").tobytes()
+    segments = []
+    frames = list(speech._windows(io.BytesIO(expected), segments))
+    assert b"".join(frames) == expected
+    assert calls == [144000, 160000, 32003]
+    assert len(np.concatenate(segments)) == len(frames)
+    assert np.allclose(np.concatenate(segments), 0.75)
+
+
+def test_alignment_compensates_only_for_causal_lag(monkeypatch):
+    def windows(stream, segments):
+        segments.append(np.r_[np.zeros(10), np.ones(20)])
+        yield None
+
+    def causal(frames):
+        list(frames)
+        yield from np.r_[np.zeros(13), np.ones(17)]
+
+    monkeypatch.setattr(speech, "_windows", windows)
+    monkeypatch.setattr(speech, "_silero", causal)
+    trace = speech._activity(None)
+    assert np.allclose(trace, np.r_[np.zeros(10), np.ones(20)])
+    assert speech._starts(trace, 1, rapid=True)[0]["time"] == 0.32
