@@ -1,4 +1,4 @@
-"""Diagnose misses from the v2 movie run against the released AVA speech intervals."""
+"""Diagnose v2 film misses or inspect the ranks of missed v3 lecture starts."""
 
 import argparse
 import csv
@@ -68,10 +68,48 @@ def diagnose(rows, speech):
     return counts
 
 
+def lecture_misses(cache):
+    """Replay only misses, verifying the original three before inspecting lower ranks."""
+    import audible
+    import footage
+    import onsets
+
+    data = json.loads(Path(__file__).with_name("audible.json").read_text())
+    errors = []
+    for row in data["test"]:
+        truth = row["truth_ms"]
+        picks = row["picks_ms"]["jolt speech"]
+        chosen = assignment(truth, picks)
+        if None not in chosen:
+            continue
+        path = audible.fetch(row, cache.resolve())
+        selected, ranked = footage.speech_picks(path)
+        if selected != picks or ranked[: len(selected)] != picks:
+            raise ValueError(f"Could not reproduce the three picks for {path.name}")
+        review = assignment(truth, ranked)
+        for i, match in enumerate(chosen):
+            if match is None:
+                errors.append(
+                    {
+                        "file": row["file"],
+                        "start_ms": row["start_ms"],
+                        "clip_sha256": onsets._checksum(path),
+                        "missed_ms": truth[i],
+                        "rank": review[i] + 1 if review[i] is not None else None,
+                        "ranked_ms": ranked,
+                    }
+                )
+    return errors
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", type=Path, required=True)
+    parser.add_argument("--audible", action="store_true", help="audit v3 on the new lectures")
     args = parser.parse_args()
+    if args.audible:
+        print(json.dumps(lecture_misses(args.cache), indent=2))
+        raise SystemExit
     args.cache.mkdir(exist_ok=True, parents=True)
     data = ava.annotation(args.cache, ava.LABELS)
     archive = json.loads(Path(__file__).with_name("fresh.json").read_text())

@@ -1,0 +1,2691 @@
+{
+  "annotation_sha256": "b2a073c0ef4756b43021d642208c382eef3942e0a7d302651292924fd5aad78d",
+  "k": 3,
+  "tolerance_ms": 500,
+  "test": [
+    {
+      "file": "algo-01",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec01_300k.mp4",
+      "start_ms": 798000,
+      "truth_ms": [
+        12750,
+        33450
+      ],
+      "split": "test",
+      "clip_sha256": "bd9a6d94899020c61d24576e2ef5d4156c1c3f1fbebbe40ca398197c7687f32f",
+      "picks_ms": {
+        "jolt speech": [
+          12672,
+          33376,
+          6368
+        ],
+        "speech v2": [
+          12672,
+          33376,
+          6368
+        ]
+      }
+    },
+    {
+      "file": "algo-01",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec01_300k.mp4",
+      "start_ms": 834000,
+      "truth_ms": [
+        12500,
+        31500
+      ],
+      "split": "test",
+      "clip_sha256": "26b83f61b149a02a54ed599b14e23e4372cca8eb5f9eaf04501283701285b272",
+      "picks_ms": {
+        "jolt speech": [
+          31584,
+          12480,
+          4960
+        ],
+        "speech v2": [
+          31584,
+          12480,
+          5120
+        ]
+      }
+    },
+    {
+      "file": "algo-01",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec01_300k.mp4",
+      "start_ms": 870000,
+      "truth_ms": [
+        21550
+      ],
+      "split": "test",
+      "clip_sha256": "9d22d817388b8713db1378297ededceb24744500efe4bc067c01a99aefe5320f",
+      "picks_ms": {
+        "jolt speech": [
+          21472,
+          224,
+          30240
+        ],
+        "speech v2": [
+          21472,
+          224,
+          30240
+        ]
+      }
+    },
+    {
+      "file": "algo-02",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec02_300k.mp4",
+      "start_ms": 1015000,
+      "truth_ms": [
+        11050
+      ],
+      "split": "test",
+      "clip_sha256": "195c8c7a9b7672bc4d045c8d7d0cd99228cb640fac9eaecedc88f4a3fbb7a41f",
+      "picks_ms": {
+        "jolt speech": [
+          10976,
+          832,
+          22080
+        ],
+        "speech v2": [
+          10976,
+          832,
+          31520
+        ]
+      }
+    },
+    {
+      "file": "algo-02",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec02_300k.mp4",
+      "start_ms": 1051000,
+      "truth_ms": [
+        8900,
+        11750,
+        22500
+      ],
+      "split": "test",
+      "clip_sha256": "26664d6577f16af5cdec47f26d827cdbec9d1e077fc5d0dda28a223cff4a6366",
+      "picks_ms": {
+        "jolt speech": [
+          11680,
+          22368,
+          8928
+        ],
+        "speech v2": [
+          11680,
+          22400,
+          8928
+        ]
+      }
+    },
+    {
+      "file": "algo-02",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec02_300k.mp4",
+      "start_ms": 1087000,
+      "truth_ms": [
+        4400,
+        24100
+      ],
+      "split": "test",
+      "clip_sha256": "27d86202e22ace71d6c68e3965ea3c304795d7ac2f079aa44a6a03fe7947d19c",
+      "picks_ms": {
+        "jolt speech": [
+          4416,
+          24064,
+          34432
+        ],
+        "speech v2": [
+          4416,
+          24064,
+          34432
+        ]
+      }
+    },
+    {
+      "file": "algo-03",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec03_300k.mp4",
+      "start_ms": 1625000,
+      "truth_ms": [
+        2100,
+        4250,
+        8250,
+        11650,
+        16100,
+        19650,
+        26150,
+        33600
+      ],
+      "split": "test",
+      "clip_sha256": "0584b20208719bc7a52d3db6155b419ac1fccfc6383d75d02f0d63faf991868f",
+      "picks_ms": {
+        "jolt speech": [
+          16032,
+          26080,
+          33600
+        ],
+        "speech v2": [
+          16032,
+          33600,
+          11584
+        ]
+      }
+    },
+    {
+      "file": "algo-03",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec03_300k.mp4",
+      "start_ms": 1661000,
+      "truth_ms": [
+        1400,
+        7250,
+        8700,
+        11950,
+        20050,
+        27650,
+        30650,
+        33750
+      ],
+      "split": "test",
+      "clip_sha256": "683ef8d567571e78e4c0e7867a9e5a15c78877a85c0051f071bb9e72c6176ce3",
+      "picks_ms": {
+        "jolt speech": [
+          11904,
+          7200,
+          30656
+        ],
+        "speech v2": [
+          27552,
+          7200,
+          30656
+        ]
+      }
+    },
+    {
+      "file": "algo-03",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec03_300k.mp4",
+      "start_ms": 1697000,
+      "truth_ms": [
+        5800,
+        19450
+      ],
+      "split": "test",
+      "clip_sha256": "4e43c7fd3b2847dc820c885ad15ba752fe34c9da91515368bd0f6969c02c5085",
+      "picks_ms": {
+        "jolt speech": [
+          19392,
+          5728,
+          16288
+        ],
+        "speech v2": [
+          19392,
+          5728,
+          16288
+        ]
+      }
+    },
+    {
+      "file": "algo-04",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec04_300k.mp4",
+      "start_ms": 1593000,
+      "truth_ms": [
+        11550
+      ],
+      "split": "test",
+      "clip_sha256": "4added7986ede1c1de3de3d914cfb1a649b8c511edb558aefebf4362d86e8030",
+      "picks_ms": {
+        "jolt speech": [
+          21664,
+          20224,
+          14368
+        ],
+        "speech v2": [
+          21664,
+          20224,
+          2048
+        ]
+      }
+    },
+    {
+      "file": "algo-04",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec04_300k.mp4",
+      "start_ms": 1629000,
+      "truth_ms": [
+        29900
+      ],
+      "split": "test",
+      "clip_sha256": "78e44c0cd4d3928d4c8dc40d15d12d0aa7390ecb2e6e3bcb106621c9dabed73c",
+      "picks_ms": {
+        "jolt speech": [
+          15680,
+          22048,
+          29824
+        ],
+        "speech v2": [
+          15712,
+          22048,
+          29824
+        ]
+      }
+    },
+    {
+      "file": "algo-04",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec04_300k.mp4",
+      "start_ms": 1665000,
+      "truth_ms": [
+        6850
+      ],
+      "split": "test",
+      "clip_sha256": "c97e9cc973571eb35b687672341c06d7139dc79b12eaf56d04cc7a5b9a5817fd",
+      "picks_ms": {
+        "jolt speech": [
+          6848,
+          4544,
+          23424
+        ],
+        "speech v2": [
+          6848,
+          4544,
+          23424
+        ]
+      }
+    },
+    {
+      "file": "algo-05",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec05_300k.mp4",
+      "start_ms": 626000,
+      "truth_ms": [
+        2650,
+        4450,
+        26600
+      ],
+      "split": "test",
+      "clip_sha256": "17ad71cd2857b0cdfe0492e8919677bc5c4bbdbaf164732fd72d4ae9cd591fe9",
+      "picks_ms": {
+        "jolt speech": [
+          7552,
+          2592,
+          4352
+        ],
+        "speech v2": [
+          2624,
+          7552,
+          4352
+        ]
+      }
+    },
+    {
+      "file": "algo-05",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec05_300k.mp4",
+      "start_ms": 662000,
+      "truth_ms": [],
+      "split": "test",
+      "clip_sha256": "2e69f4bdd625b69e62844a3c8773fc1c2a98d40c57ca1a50c7036643722bd9eb",
+      "picks_ms": {
+        "jolt speech": [
+          18176,
+          33248,
+          11200
+        ],
+        "speech v2": [
+          18176,
+          33248,
+          11200
+        ]
+      }
+    },
+    {
+      "file": "algo-05",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec05_300k.mp4",
+      "start_ms": 698000,
+      "truth_ms": [
+        12400
+      ],
+      "split": "test",
+      "clip_sha256": "41fecee4aa00bcfaf6101d66b67690f1a1b6b600be6d18fead4e4cc1ce927ef6",
+      "picks_ms": {
+        "jolt speech": [
+          32096,
+          12352,
+          25536
+        ],
+        "speech v2": [
+          32096,
+          12352,
+          25504
+        ]
+      }
+    },
+    {
+      "file": "algo-06",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec06_300k.mp4",
+      "start_ms": 740000,
+      "truth_ms": [
+        16650,
+        33650
+      ],
+      "split": "test",
+      "clip_sha256": "8d26e977be3af134f8c192309aa8a84b6e9c516ee7341c13dadaa282e1e97096",
+      "picks_ms": {
+        "jolt speech": [
+          16576,
+          33600,
+          23520
+        ],
+        "speech v2": [
+          16576,
+          33600,
+          23520
+        ]
+      }
+    },
+    {
+      "file": "algo-06",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec06_300k.mp4",
+      "start_ms": 776000,
+      "truth_ms": [
+        9900,
+        17800,
+        24650
+      ],
+      "split": "test",
+      "clip_sha256": "c6919f41132ae326b2412c2cb4d117d2347b75654de9b354fe14a608c7dcc501",
+      "picks_ms": {
+        "jolt speech": [
+          9984,
+          24640,
+          17760
+        ],
+        "speech v2": [
+          9984,
+          24640,
+          17760
+        ]
+      }
+    },
+    {
+      "file": "algo-06",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec06_300k.mp4",
+      "start_ms": 812000,
+      "truth_ms": [
+        5700,
+        11750,
+        14100
+      ],
+      "split": "test",
+      "clip_sha256": "eeabef0821e452a327cb8cc56226d9fe721dd411f69e17b94af44bcadd625778",
+      "picks_ms": {
+        "jolt speech": [
+          11680,
+          14016,
+          5632
+        ],
+        "speech v2": [
+          11680,
+          14016,
+          5632
+        ]
+      }
+    },
+    {
+      "file": "algo-07",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec07_300k.mp4",
+      "start_ms": 1166000,
+      "truth_ms": [
+        4750,
+        14350,
+        29350,
+        33750
+      ],
+      "split": "test",
+      "clip_sha256": "e953f7cb1dff2533833cde945d7222e989bbd0be195c7fbf000e9ef0dbcab91d",
+      "picks_ms": {
+        "jolt speech": [
+          29280,
+          14240,
+          4736
+        ],
+        "speech v2": [
+          29280,
+          14240,
+          4736
+        ]
+      }
+    },
+    {
+      "file": "algo-07",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec07_300k.mp4",
+      "start_ms": 1202000,
+      "truth_ms": [
+        2500,
+        13650,
+        15800,
+        18250,
+        21100,
+        25300
+      ],
+      "split": "test",
+      "clip_sha256": "c594cd7c050caf718ee20c56fac22bc7bdc0ebc228e6b2943b47f27de330c946",
+      "picks_ms": {
+        "jolt speech": [
+          2400,
+          25312,
+          15744
+        ],
+        "speech v2": [
+          25312,
+          2400,
+          15744
+        ]
+      }
+    },
+    {
+      "file": "algo-07",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec07_300k.mp4",
+      "start_ms": 1238000,
+      "truth_ms": [
+        29600
+      ],
+      "split": "test",
+      "clip_sha256": "b2f4e651564c6ed5258d7fce8f171cf921ee5286b7d9b2342f6a408e6129451b",
+      "picks_ms": {
+        "jolt speech": [
+          29536,
+          21120,
+          33792
+        ],
+        "speech v2": [
+          29504,
+          21120,
+          33792
+        ]
+      }
+    },
+    {
+      "file": "algo-08",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec08_300k.mp4",
+      "start_ms": 324000,
+      "truth_ms": [
+        3150,
+        6700,
+        18550,
+        35200
+      ],
+      "split": "test",
+      "clip_sha256": "aa9a45b300dcbf2503239eea82a7ac6e111e96eac42caaf0177cabbd91eefc8d",
+      "picks_ms": {
+        "jolt speech": [
+          18560,
+          3072,
+          35232
+        ],
+        "speech v2": [
+          18560,
+          35232,
+          3072
+        ]
+      }
+    },
+    {
+      "file": "algo-08",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec08_300k.mp4",
+      "start_ms": 360000,
+      "truth_ms": [
+        5350,
+        15200,
+        20150,
+        23100,
+        25600,
+        27850,
+        31350
+      ],
+      "split": "test",
+      "clip_sha256": "4048c42af0a06c0bf41f2c70a42ecdb6700b3b4ef969c0ef214f62bbbb39fb84",
+      "picks_ms": {
+        "jolt speech": [
+          5312,
+          23008,
+          20128
+        ],
+        "speech v2": [
+          23008,
+          31264,
+          5312
+        ]
+      }
+    },
+    {
+      "file": "algo-08",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec08_300k.mp4",
+      "start_ms": 396000,
+      "truth_ms": [],
+      "split": "test",
+      "clip_sha256": "19442691c16bfb25d5abd07070c73dc6b03944d0b2b6f8cd6164867cd5d47409",
+      "picks_ms": {
+        "jolt speech": [
+          7776,
+          18528,
+          3712
+        ],
+        "speech v2": [
+          7776,
+          18528,
+          3712
+        ]
+      }
+    },
+    {
+      "file": "algo-09",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec09_300k.mp4",
+      "start_ms": 1700000,
+      "truth_ms": [
+        3750,
+        12600,
+        27050,
+        33050,
+        35350
+      ],
+      "split": "test",
+      "clip_sha256": "9aaeaa8bda0036c7f69a690efa95b2e2c562d9c6bc1dd3ea187dbc884cb02855",
+      "picks_ms": {
+        "jolt speech": [
+          26880,
+          33152,
+          3680
+        ],
+        "speech v2": [
+          26880,
+          3680,
+          33152
+        ]
+      }
+    },
+    {
+      "file": "algo-09",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec09_300k.mp4",
+      "start_ms": 1736000,
+      "truth_ms": [
+        17500
+      ],
+      "split": "test",
+      "clip_sha256": "c250463801738773d37551d9151e7b063de28f12f319c0fbea0774a170124bb8",
+      "picks_ms": {
+        "jolt speech": [
+          30784,
+          13312,
+          23360
+        ],
+        "speech v2": [
+          30784,
+          13280,
+          23360
+        ]
+      }
+    },
+    {
+      "file": "algo-09",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec09_300k.mp4",
+      "start_ms": 1772000,
+      "truth_ms": [
+        1550,
+        4600,
+        8100,
+        12300,
+        18650,
+        22450,
+        31250,
+        33850
+      ],
+      "split": "test",
+      "clip_sha256": "3de13b30d1a2f025827fc353700800e3afe15ccd405a6cbed5a97f9f526b65e8",
+      "picks_ms": {
+        "jolt speech": [
+          22368,
+          18656,
+          8064
+        ],
+        "speech v2": [
+          18656,
+          4608,
+          22368
+        ]
+      }
+    },
+    {
+      "file": "algo-10",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec10_300k.mp4",
+      "start_ms": 402000,
+      "truth_ms": [
+        2350,
+        6450,
+        16450,
+        20000,
+        22300,
+        24100,
+        31250
+      ],
+      "split": "test",
+      "clip_sha256": "cdf51d947b1a95709877a32577d7e27b3a6a5de17f13054cf29d12ac33cc0e20",
+      "picks_ms": {
+        "jolt speech": [
+          16480,
+          6688,
+          22272
+        ],
+        "speech v2": [
+          16480,
+          6688,
+          22272
+        ]
+      }
+    },
+    {
+      "file": "algo-10",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec10_300k.mp4",
+      "start_ms": 438000,
+      "truth_ms": [
+        4650,
+        10150,
+        26000,
+        27500,
+        31850
+      ],
+      "split": "test",
+      "clip_sha256": "d71e1581652af24bb0b96fd997b34f25ff7ba6d5fb498414a69a7e8499591e5c",
+      "picks_ms": {
+        "jolt speech": [
+          31776,
+          4576,
+          25952
+        ],
+        "speech v2": [
+          4576,
+          25952,
+          31776
+        ]
+      }
+    },
+    {
+      "file": "algo-10",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec10_300k.mp4",
+      "start_ms": 474000,
+      "truth_ms": [
+        10750,
+        13950,
+        18550,
+        32400
+      ],
+      "split": "test",
+      "clip_sha256": "dae133c7eef0c3be47c57bd23ff125b5c53fb4a7679890e2895385a3c925fe1e",
+      "picks_ms": {
+        "jolt speech": [
+          14016,
+          18496,
+          10656
+        ],
+        "speech v2": [
+          14016,
+          18496,
+          10656
+        ]
+      }
+    },
+    {
+      "file": "algo-11",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec11_300k.mp4",
+      "start_ms": 841000,
+      "truth_ms": [
+        1000,
+        10450,
+        12400,
+        19650
+      ],
+      "split": "test",
+      "clip_sha256": "b0d64060dfcb94fdfad54a19811ddc01e0719966e11ceeae1ad17aebe16e32b7",
+      "picks_ms": {
+        "jolt speech": [
+          6400,
+          16896,
+          19520
+        ],
+        "speech v2": [
+          6400,
+          16896,
+          896
+        ]
+      }
+    },
+    {
+      "file": "algo-11",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec11_300k.mp4",
+      "start_ms": 877000,
+      "truth_ms": [
+        22450,
+        31100
+      ],
+      "split": "test",
+      "clip_sha256": "9884f34bc596d9a8dec4d42fcff8581a39ae13e290470037518b7a2bab9a5b1e",
+      "picks_ms": {
+        "jolt speech": [
+          31008,
+          22336,
+          20288
+        ],
+        "speech v2": [
+          31008,
+          22336,
+          20256
+        ]
+      }
+    },
+    {
+      "file": "algo-11",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec11_300k.mp4",
+      "start_ms": 913000,
+      "truth_ms": [
+        10200,
+        26850,
+        30100
+      ],
+      "split": "test",
+      "clip_sha256": "5790f313d68188eda860e59db9588da2e5b9fd772f46eb51d63b79af09ca3af7",
+      "picks_ms": {
+        "jolt speech": [
+          26752,
+          10144,
+          5440
+        ],
+        "speech v2": [
+          26752,
+          10144,
+          5440
+        ]
+      }
+    },
+    {
+      "file": "algo-12",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec12_300k.mp4",
+      "start_ms": 1185000,
+      "truth_ms": [
+        16300,
+        21400,
+        24950
+      ],
+      "split": "test",
+      "clip_sha256": "282ad513fe307bb7fbc922da87f487048f5f437d431d48c0bee5080a52691707",
+      "picks_ms": {
+        "jolt speech": [
+          24960,
+          21344,
+          16224
+        ],
+        "speech v2": [
+          24960,
+          21344,
+          16224
+        ]
+      }
+    },
+    {
+      "file": "algo-12",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec12_300k.mp4",
+      "start_ms": 1221000,
+      "truth_ms": [
+        50,
+        1850,
+        9050,
+        11500,
+        16150,
+        18800,
+        20150
+      ],
+      "split": "test",
+      "clip_sha256": "83faa80d8a504c019e28102f1801802e1c5aee2f2adfcdebf6a7394f345f6caa",
+      "picks_ms": {
+        "jolt speech": [
+          16064,
+          9024,
+          11424
+        ],
+        "speech v2": [
+          9024,
+          16064,
+          11424
+        ]
+      }
+    },
+    {
+      "file": "algo-12",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec12_300k.mp4",
+      "start_ms": 1257000,
+      "truth_ms": [],
+      "split": "test",
+      "clip_sha256": "e8651f34ccb2c35e0fdf796ff8e06ac0090216fe66c7e7e007af65304493a007",
+      "picks_ms": {
+        "jolt speech": [
+          31232,
+          2592,
+          12512
+        ],
+        "speech v2": [
+          31200,
+          2592,
+          12512
+        ]
+      }
+    },
+    {
+      "file": "algo-13",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec13_300k.mp4",
+      "start_ms": 1443000,
+      "truth_ms": [
+        7500,
+        9650,
+        21200,
+        26750,
+        34950
+      ],
+      "split": "test",
+      "clip_sha256": "5db4fcd1caca8886698c631497fbb4b287e1345e4d9cd6d98fbff2fbfdc48c24",
+      "picks_ms": {
+        "jolt speech": [
+          9600,
+          20960,
+          34848
+        ],
+        "speech v2": [
+          9600,
+          20960,
+          7424
+        ]
+      }
+    },
+    {
+      "file": "algo-13",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec13_300k.mp4",
+      "start_ms": 1479000,
+      "truth_ms": [
+        15250,
+        24350,
+        31100
+      ],
+      "split": "test",
+      "clip_sha256": "1ba4cf3910364bd100984fa57034131aa648bb14e31d4d80b586691d9e73e51b",
+      "picks_ms": {
+        "jolt speech": [
+          24288,
+          15168,
+          31008
+        ],
+        "speech v2": [
+          24288,
+          15168,
+          31008
+        ]
+      }
+    },
+    {
+      "file": "algo-13",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec13_300k.mp4",
+      "start_ms": 1515000,
+      "truth_ms": [
+        18600
+      ],
+      "split": "test",
+      "clip_sha256": "0145c3b7cd2abf34bd859f3f553d3c0d0bb5b10e3157e7d6ffd5c85897984101",
+      "picks_ms": {
+        "jolt speech": [
+          18496,
+          5216,
+          28032
+        ],
+        "speech v2": [
+          18496,
+          5216,
+          3584
+        ]
+      }
+    },
+    {
+      "file": "algo-14",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec14_300k.mp4",
+      "start_ms": 1597000,
+      "truth_ms": [
+        7200,
+        17050,
+        22450
+      ],
+      "split": "test",
+      "clip_sha256": "2aa44ab1b2c10b82dc77ecfabc6b8c0428d3be40f2091f96a01b61307e490907",
+      "picks_ms": {
+        "jolt speech": [
+          16992,
+          7360,
+          22368
+        ],
+        "speech v2": [
+          22368,
+          17024,
+          7392
+        ]
+      }
+    },
+    {
+      "file": "algo-14",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec14_300k.mp4",
+      "start_ms": 1633000,
+      "truth_ms": [
+        17050,
+        20450
+      ],
+      "split": "test",
+      "clip_sha256": "f7fa09a9020747aa12c1c57ccc1fbfefade5d139295a518e1567b05207a152de",
+      "picks_ms": {
+        "jolt speech": [
+          16960,
+          20352,
+          32672
+        ],
+        "speech v2": [
+          16960,
+          20352,
+          32672
+        ]
+      }
+    },
+    {
+      "file": "algo-14",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec14_300k.mp4",
+      "start_ms": 1669000,
+      "truth_ms": [
+        6100,
+        13350,
+        17000,
+        21800,
+        25550,
+        32950
+      ],
+      "split": "test",
+      "clip_sha256": "25ea168ec5a592c75fdee5801a2d741f72773a6edf09d7369bbbc75d2a3d4991",
+      "picks_ms": {
+        "jolt speech": [
+          21728,
+          6144,
+          25472
+        ],
+        "speech v2": [
+          21728,
+          25472,
+          6176
+        ]
+      }
+    },
+    {
+      "file": "algo-15",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec15_300k.mp4",
+      "start_ms": 1111000,
+      "truth_ms": [
+        14000,
+        35100
+      ],
+      "split": "test",
+      "clip_sha256": "a633760f5464d249f889e5890b255ecca1fb50c2cb07a2f073551e04dfacd1cd",
+      "picks_ms": {
+        "jolt speech": [
+          35040,
+          13888,
+          2464
+        ],
+        "speech v2": [
+          35072,
+          13984,
+          2432
+        ]
+      }
+    },
+    {
+      "file": "algo-15",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec15_300k.mp4",
+      "start_ms": 1147000,
+      "truth_ms": [
+        3200,
+        6900
+      ],
+      "split": "test",
+      "clip_sha256": "2499e587e9769e42cf22b49e09ac931925bea589182a8999064e1d5a78b4690f",
+      "picks_ms": {
+        "jolt speech": [
+          3168,
+          10080,
+          6816
+        ],
+        "speech v2": [
+          3168,
+          10080,
+          6816
+        ]
+      }
+    },
+    {
+      "file": "algo-15",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec15_300k.mp4",
+      "start_ms": 1183000,
+      "truth_ms": [
+        2500,
+        12700,
+        18500,
+        28000,
+        31100,
+        33500
+      ],
+      "split": "test",
+      "clip_sha256": "3cb99baf58522cdd5b1ee075900fc4bce4ea8a1a85f955fe0d01bb5babd08595",
+      "picks_ms": {
+        "jolt speech": [
+          31040,
+          27936,
+          12608
+        ],
+        "speech v2": [
+          27936,
+          31040,
+          12608
+        ]
+      }
+    },
+    {
+      "file": "algo-16",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec16_300k.mp4",
+      "start_ms": 1173000,
+      "truth_ms": [
+        3750,
+        8800,
+        22100,
+        28000,
+        30300,
+        32450
+      ],
+      "split": "test",
+      "clip_sha256": "a0757f71cb65f186c753df03642992a985836c64a8bf6e2813966e6d4d2ca8a4",
+      "picks_ms": {
+        "jolt speech": [
+          8704,
+          3680,
+          30304
+        ],
+        "speech v2": [
+          8704,
+          27936,
+          30304
+        ]
+      }
+    },
+    {
+      "file": "algo-16",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec16_300k.mp4",
+      "start_ms": 1209000,
+      "truth_ms": [
+        7950,
+        10150,
+        23900
+      ],
+      "split": "test",
+      "clip_sha256": "6f0bc140de728cf80cd77f81c939e013c6f5ea1675dda8335dbb8704a02c0ddb",
+      "picks_ms": {
+        "jolt speech": [
+          23840,
+          7904,
+          10208
+        ],
+        "speech v2": [
+          23840,
+          7904,
+          10208
+        ]
+      }
+    },
+    {
+      "file": "algo-16",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec16_300k.mp4",
+      "start_ms": 1245000,
+      "truth_ms": [
+        4200,
+        6350,
+        12000,
+        19300,
+        32250,
+        33850
+      ],
+      "split": "test",
+      "clip_sha256": "21da45a489da297ec73cef26058e7660fc16e3596c60d00ecb4395a5d626890f",
+      "picks_ms": {
+        "jolt speech": [
+          19232,
+          6272,
+          4000
+        ],
+        "speech v2": [
+          19232,
+          6272,
+          4000
+        ]
+      }
+    },
+    {
+      "file": "algo-17",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec17_300k.mp4",
+      "start_ms": 1915000,
+      "truth_ms": [
+        5400,
+        12800,
+        22050,
+        29350
+      ],
+      "split": "test",
+      "clip_sha256": "d4a4502711e58e5649db3dc553ad0453e5e5a26fc5db8c2fed6b72dd22c5ee84",
+      "picks_ms": {
+        "jolt speech": [
+          12736,
+          21984,
+          5280
+        ],
+        "speech v2": [
+          21984,
+          5280,
+          12736
+        ]
+      }
+    },
+    {
+      "file": "algo-17",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec17_300k.mp4",
+      "start_ms": 1951000,
+      "truth_ms": [
+        1400,
+        9500,
+        12500,
+        15150
+      ],
+      "split": "test",
+      "clip_sha256": "c2970ea76d16f652b543c7e6acd4c45d1a7d86ef65e461769c263eb0fc3914df",
+      "picks_ms": {
+        "jolt speech": [
+          15072,
+          1440,
+          9440
+        ],
+        "speech v2": [
+          1440,
+          15104,
+          12448
+        ]
+      }
+    },
+    {
+      "file": "algo-17",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec17_300k.mp4",
+      "start_ms": 1987000,
+      "truth_ms": [
+        25500,
+        27200
+      ],
+      "split": "test",
+      "clip_sha256": "ea8edc8a4cba19f10f4f4b6c6fa581bbe22858558531e79128bc2c33762183a6",
+      "picks_ms": {
+        "jolt speech": [
+          27168,
+          25440,
+          15584
+        ],
+        "speech v2": [
+          27168,
+          25440,
+          15584
+        ]
+      }
+    },
+    {
+      "file": "algo-18",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec18_300k.mp4",
+      "start_ms": 232000,
+      "truth_ms": [
+        18650,
+        33100
+      ],
+      "split": "test",
+      "clip_sha256": "9932712fa7532949cb3f5b1bcbfedc58c0dc3c38ae49f57058d1b85a781c9bc9",
+      "picks_ms": {
+        "jolt speech": [
+          33024,
+          18656,
+          1696
+        ],
+        "speech v2": [
+          33024,
+          18656,
+          1696
+        ]
+      }
+    },
+    {
+      "file": "algo-18",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec18_300k.mp4",
+      "start_ms": 268000,
+      "truth_ms": [
+        50,
+        2700,
+        9600,
+        13950,
+        16800,
+        31100,
+        35650
+      ],
+      "split": "test",
+      "clip_sha256": "a61a728e96fd6406ca23647ba4323a2510e3ba95fd1ed88ec8930dd2a0166993",
+      "picks_ms": {
+        "jolt speech": [
+          13888,
+          2656,
+          9504
+        ],
+        "speech v2": [
+          13888,
+          9504,
+          2656
+        ]
+      }
+    },
+    {
+      "file": "algo-18",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec18_300k.mp4",
+      "start_ms": 304000,
+      "truth_ms": [
+        7500,
+        10000,
+        17950,
+        22500,
+        24500,
+        27150,
+        31450
+      ],
+      "split": "test",
+      "clip_sha256": "8f9efbdad93a107d388ea246f8f5b515ec3f7171e8e103bf5b5cf97543d897c1",
+      "picks_ms": {
+        "jolt speech": [
+          17856,
+          24416,
+          22432
+        ],
+        "speech v2": [
+          24416,
+          17856,
+          9888
+        ]
+      }
+    },
+    {
+      "file": "algo-19",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec19_300k.mp4",
+      "start_ms": 388000,
+      "truth_ms": [
+        11250,
+        21600
+      ],
+      "split": "test",
+      "clip_sha256": "bc37dde1a8b518906b94d50b28935a70b142aad9d415f9aa6213986fca567c65",
+      "picks_ms": {
+        "jolt speech": [
+          11200,
+          21536,
+          5440
+        ],
+        "speech v2": [
+          11200,
+          21536,
+          5472
+        ]
+      }
+    },
+    {
+      "file": "algo-19",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec19_300k.mp4",
+      "start_ms": 424000,
+      "truth_ms": [
+        5650,
+        7650,
+        20850,
+        23350,
+        31800,
+        33750
+      ],
+      "split": "test",
+      "clip_sha256": "f0155dc0f84d89f1f478bde6dcbf186a8ad9b15faf0e77e8d38dd96b5fb1da9a",
+      "picks_ms": {
+        "jolt speech": [
+          20768,
+          31776,
+          7744
+        ],
+        "speech v2": [
+          31776,
+          20768,
+          7744
+        ]
+      }
+    },
+    {
+      "file": "algo-19",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec19_300k.mp4",
+      "start_ms": 460000,
+      "truth_ms": [
+        15200,
+        33100
+      ],
+      "split": "test",
+      "clip_sha256": "01aba6fac854dac9452957684b2d24f5c38fa520c888b2a1a7ff797c82c1491a",
+      "picks_ms": {
+        "jolt speech": [
+          15168,
+          33024,
+          34976
+        ],
+        "speech v2": [
+          15168,
+          33024,
+          34976
+        ]
+      }
+    },
+    {
+      "file": "algo-20",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec20_300k.mp4",
+      "start_ms": 1867000,
+      "truth_ms": [
+        3550,
+        10100,
+        11300,
+        21100,
+        26450,
+        28050
+      ],
+      "split": "test",
+      "clip_sha256": "cb729a8a94d1b7e0b75a5cc8bf8aa8681d5dc3a1aa530bb906c857a0488394a3",
+      "picks_ms": {
+        "jolt speech": [
+          26368,
+          10048,
+          3488
+        ],
+        "speech v2": [
+          26368,
+          10080,
+          3488
+        ]
+      }
+    },
+    {
+      "file": "algo-20",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec20_300k.mp4",
+      "start_ms": 1903000,
+      "truth_ms": [
+        8800,
+        16050,
+        35600
+      ],
+      "split": "test",
+      "clip_sha256": "e974f02f36633161585715fc36bc80ce9d3512334414175453d6dae00e92049b",
+      "picks_ms": {
+        "jolt speech": [
+          8704,
+          16032,
+          35520
+        ],
+        "speech v2": [
+          16032,
+          8704,
+          35520
+        ]
+      }
+    },
+    {
+      "file": "algo-20",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec20_300k.mp4",
+      "start_ms": 1939000,
+      "truth_ms": [
+        7950,
+        10550,
+        15600,
+        18800
+      ],
+      "split": "test",
+      "clip_sha256": "2137f6f33473f416d2527a85a827a2cb16711d8ba76df63ad3c90072c5b0abe5",
+      "picks_ms": {
+        "jolt speech": [
+          8032,
+          18496,
+          10496
+        ],
+        "speech v2": [
+          8032,
+          18496,
+          10496
+        ]
+      }
+    },
+    {
+      "file": "algo-21",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec21_300k.mp4",
+      "start_ms": 1314000,
+      "truth_ms": [
+        2950,
+        5150,
+        7250,
+        10950,
+        17400,
+        24300,
+        35100
+      ],
+      "split": "test",
+      "clip_sha256": "add7c09eaff87aa9bce418fa1389fa38df54793647183abf3ef9b425caefaaa4",
+      "picks_ms": {
+        "jolt speech": [
+          17376,
+          3072,
+          5120
+        ],
+        "speech v2": [
+          3072,
+          17376,
+          5120
+        ]
+      }
+    },
+    {
+      "file": "algo-21",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec21_300k.mp4",
+      "start_ms": 1350000,
+      "truth_ms": [
+        15350,
+        23450,
+        26800,
+        32000
+      ],
+      "split": "test",
+      "clip_sha256": "958dee773d1671a1bb46dd21610dc17b0324512a4df723f4d07af9256865a3ec",
+      "picks_ms": {
+        "jolt speech": [
+          23392,
+          31904,
+          26848
+        ],
+        "speech v2": [
+          23392,
+          31904,
+          26848
+        ]
+      }
+    },
+    {
+      "file": "algo-21",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec21_300k.mp4",
+      "start_ms": 1386000,
+      "truth_ms": [
+        14900,
+        22150,
+        24750,
+        27450,
+        31500
+      ],
+      "split": "test",
+      "clip_sha256": "d6cc72e21bb60ce1859e71c34336085cbbf4a9cbf5b4fe759b14f1bb241b394c",
+      "picks_ms": {
+        "jolt speech": [
+          14816,
+          27424,
+          22112
+        ],
+        "speech v2": [
+          14848,
+          27424,
+          22112
+        ]
+      }
+    },
+    {
+      "file": "algo-22",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec22_300k.mp4",
+      "start_ms": 1641000,
+      "truth_ms": [
+        2750,
+        8550,
+        15850,
+        31450
+      ],
+      "split": "test",
+      "clip_sha256": "2673fb199196c73e15df767171f87e8812048693c0a701fb774e7bce87fd2090",
+      "picks_ms": {
+        "jolt speech": [
+          31072,
+          15744,
+          10144
+        ],
+        "speech v2": [
+          31104,
+          15744,
+          10144
+        ]
+      }
+    },
+    {
+      "file": "algo-22",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec22_300k.mp4",
+      "start_ms": 1677000,
+      "truth_ms": [
+        3150
+      ],
+      "split": "test",
+      "clip_sha256": "e3ce52a0986367901d98601c45650ab582c7952375854ef99fa7d91aac640689",
+      "picks_ms": {
+        "jolt speech": [
+          2944,
+          6048,
+          22304
+        ],
+        "speech v2": [
+          2944,
+          6048,
+          22304
+        ]
+      }
+    },
+    {
+      "file": "algo-22",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec22_300k.mp4",
+      "start_ms": 1713000,
+      "truth_ms": [
+        11300
+      ],
+      "split": "test",
+      "clip_sha256": "cb7bb5c21c8ca85760306e122620399ab49beb5344cd9db84f7a9399bd4acdff",
+      "picks_ms": {
+        "jolt speech": [
+          11200,
+          15584,
+          35808
+        ],
+        "speech v2": [
+          11200,
+          15584,
+          30528
+        ]
+      }
+    },
+    {
+      "file": "algo-23",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec23_300k.mp4",
+      "start_ms": 1525000,
+      "truth_ms": [
+        22200,
+        26250,
+        28800,
+        31800
+      ],
+      "split": "test",
+      "clip_sha256": "9bbf316a06ae51b0d5d071de3131ccf32f4a3eb243dee792d8cbe2a259fdf9db",
+      "picks_ms": {
+        "jolt speech": [
+          31744,
+          26144,
+          22176
+        ],
+        "speech v2": [
+          31744,
+          26144,
+          28736
+        ]
+      }
+    },
+    {
+      "file": "algo-23",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec23_300k.mp4",
+      "start_ms": 1561000,
+      "truth_ms": [
+        850,
+        9550
+      ],
+      "split": "test",
+      "clip_sha256": "eca6ba2bdbc48f1909bcccf9c53c7f3d91314f3b7744f0d5a5eda91fc3a99014",
+      "picks_ms": {
+        "jolt speech": [
+          9536,
+          800,
+          5344
+        ],
+        "speech v2": [
+          800,
+          9536,
+          5216
+        ]
+      }
+    },
+    {
+      "file": "algo-23",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec23_300k.mp4",
+      "start_ms": 1597000,
+      "truth_ms": [
+        16300
+      ],
+      "split": "test",
+      "clip_sha256": "5fe5cb1d86d5d44009a3aff27422c5407d5b3e96d968fa97d9a835df07efa8b3",
+      "picks_ms": {
+        "jolt speech": [
+          16352,
+          30432,
+          20416
+        ],
+        "speech v2": [
+          16352,
+          30432,
+          20416
+        ]
+      }
+    },
+    {
+      "file": "algo-24",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec24_300k.mp4",
+      "start_ms": 1226000,
+      "truth_ms": [
+        2150,
+        3950,
+        7850,
+        11750,
+        15100,
+        22050,
+        24250,
+        27950,
+        32850
+      ],
+      "split": "test",
+      "clip_sha256": "1ad9363d71c5003bf590b59fbb68e1aef3f1fc2fcc0f9611d07aa4eff4c8ffaa",
+      "picks_ms": {
+        "jolt speech": [
+          32800,
+          7808,
+          27872
+        ],
+        "speech v2": [
+          7808,
+          22016,
+          15040
+        ]
+      }
+    },
+    {
+      "file": "algo-24",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec24_300k.mp4",
+      "start_ms": 1262000,
+      "truth_ms": [
+        350,
+        5850,
+        14450,
+        16050,
+        32700
+      ],
+      "split": "test",
+      "clip_sha256": "ffc082134b1ea05e9125c2ba9e377d5c8d23781cb07034917e03885c5e39d55f",
+      "picks_ms": {
+        "jolt speech": [
+          32640,
+          5760,
+          14400
+        ],
+        "speech v2": [
+          14400,
+          32640,
+          5760
+        ]
+      }
+    },
+    {
+      "file": "algo-24",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec24_300k.mp4",
+      "start_ms": 1298000,
+      "truth_ms": [
+        3100,
+        10100,
+        15850,
+        18000,
+        23450,
+        26600,
+        29850,
+        32450
+      ],
+      "split": "test",
+      "clip_sha256": "215027bdbb2e7d654faeb6aa8bbe14c6f4f384b4e525cfcb8390f586ff623473",
+      "picks_ms": {
+        "jolt speech": [
+          10048,
+          32320,
+          23328
+        ],
+        "speech v2": [
+          10048,
+          26560,
+          23328
+        ]
+      }
+    },
+    {
+      "file": "cs-01",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_01_300k.mp4",
+      "start_ms": 991000,
+      "truth_ms": [
+        14850,
+        19450,
+        34000
+      ],
+      "split": "test",
+      "clip_sha256": "27a6e94603d09d2ca4e62d73bf483959efc9785c1e60a20f9fe59aec0f7e7317",
+      "picks_ms": {
+        "jolt speech": [
+          19392,
+          14784,
+          33888
+        ],
+        "speech v2": [
+          19392,
+          14784,
+          33888
+        ]
+      }
+    },
+    {
+      "file": "cs-01",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_01_300k.mp4",
+      "start_ms": 1027000,
+      "truth_ms": [
+        9200,
+        15400,
+        17200,
+        24500,
+        27650,
+        32950
+      ],
+      "split": "test",
+      "clip_sha256": "c6634941e87dd207c720ca9bf6dda8dc557d9d2770d6109aad8cd9e65b9a3a5e",
+      "picks_ms": {
+        "jolt speech": [
+          32864,
+          27584,
+          24416
+        ],
+        "speech v2": [
+          32864,
+          24416,
+          27584
+        ]
+      }
+    },
+    {
+      "file": "cs-01",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_01_300k.mp4",
+      "start_ms": 1063000,
+      "truth_ms": [
+        3300,
+        6650,
+        9550,
+        17500,
+        23950
+      ],
+      "split": "test",
+      "clip_sha256": "e8395c61c8050ef0aac4d0f7e9d60dfd519e2e87e689f7b7fd43410e8fc3a774",
+      "picks_ms": {
+        "jolt speech": [
+          17472,
+          9504,
+          6592
+        ],
+        "speech v2": [
+          17472,
+          6592,
+          9504
+        ]
+      }
+    },
+    {
+      "file": "cs-02",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_02_300k.mp4",
+      "start_ms": 326000,
+      "truth_ms": [
+        20950,
+        22150,
+        25250
+      ],
+      "split": "test",
+      "clip_sha256": "0be64e18b5b623e20dfb1ed3248a09a07723af3ad900959c3b79688d62c03167",
+      "picks_ms": {
+        "jolt speech": [
+          25152,
+          20864,
+          15872
+        ],
+        "speech v2": [
+          25152,
+          20864,
+          22080
+        ]
+      }
+    },
+    {
+      "file": "cs-02",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_02_300k.mp4",
+      "start_ms": 362000,
+      "truth_ms": [
+        650,
+        25650,
+        33800
+      ],
+      "split": "test",
+      "clip_sha256": "fd1a5b818e620f062f66d703e7328c45d725ecba25014c84c522f504419b6ec6",
+      "picks_ms": {
+        "jolt speech": [
+          25568,
+          33760,
+          544
+        ],
+        "speech v2": [
+          25568,
+          33824,
+          544
+        ]
+      }
+    },
+    {
+      "file": "cs-02",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_02_300k.mp4",
+      "start_ms": 398000,
+      "truth_ms": [
+        5550,
+        8500,
+        16750,
+        21000,
+        23050,
+        30800,
+        32550
+      ],
+      "split": "test",
+      "clip_sha256": "f4653d7559e4015aefb84fcca61cf2d022bcf7ae2754a11d1605f60cec708616",
+      "picks_ms": {
+        "jolt speech": [
+          22976,
+          8416,
+          32448
+        ],
+        "speech v2": [
+          22976,
+          8416,
+          30720
+        ]
+      }
+    },
+    {
+      "file": "cs-03",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_03_300k.mp4",
+      "start_ms": 1807000,
+      "truth_ms": [
+        10700,
+        13750,
+        18200,
+        31450
+      ],
+      "split": "test",
+      "clip_sha256": "7cb9ed95a89c1e9f7c4d06dcc1158684149e616a0be3da37837c5fafa347c2b5",
+      "picks_ms": {
+        "jolt speech": [
+          18112,
+          10624,
+          13728
+        ],
+        "speech v2": [
+          18112,
+          13728,
+          10624
+        ]
+      }
+    },
+    {
+      "file": "cs-03",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_03_300k.mp4",
+      "start_ms": 1843000,
+      "truth_ms": [
+        3000,
+        6000,
+        14050,
+        26950,
+        28700,
+        32500
+      ],
+      "split": "test",
+      "clip_sha256": "461482271d8301f36e439a0b7ecaf24a859d1275c41e1c7e91b06ee2a7a4cdc0",
+      "picks_ms": {
+        "jolt speech": [
+          5920,
+          28672,
+          13952
+        ],
+        "speech v2": [
+          26880,
+          5920,
+          28672
+        ]
+      }
+    },
+    {
+      "file": "cs-03",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_03_300k.mp4",
+      "start_ms": 1879000,
+      "truth_ms": [
+        9250,
+        13550,
+        24350,
+        28850
+      ],
+      "split": "test",
+      "clip_sha256": "3d59c130c2b6ca4016999e6e8871f6e74c32023c22609727bab46304b4c80336",
+      "picks_ms": {
+        "jolt speech": [
+          13472,
+          28800,
+          24256
+        ],
+        "speech v2": [
+          13472,
+          28800,
+          9184
+        ]
+      }
+    },
+    {
+      "file": "cs-04",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_04_300k.mp4",
+      "start_ms": 1932000,
+      "truth_ms": [
+        16950,
+        21400,
+        35700
+      ],
+      "split": "test",
+      "clip_sha256": "5f1a5e921554d32ea71c6e7be5fce29a63620914be8d39a2ab35db82ebeefffd",
+      "picks_ms": {
+        "jolt speech": [
+          21344,
+          35712,
+          16928
+        ],
+        "speech v2": [
+          21344,
+          35648,
+          16928
+        ]
+      }
+    },
+    {
+      "file": "cs-04",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_04_300k.mp4",
+      "start_ms": 1968000,
+      "truth_ms": [
+        5250,
+        7700,
+        15650,
+        21650,
+        27650
+      ],
+      "split": "test",
+      "clip_sha256": "7c4ce84ebaa672683c3cbc9860b3df34b2d62435b04b82dd2c17466baf9ff680",
+      "picks_ms": {
+        "jolt speech": [
+          7616,
+          27616,
+          5184
+        ],
+        "speech v2": [
+          7616,
+          27616,
+          5184
+        ]
+      }
+    },
+    {
+      "file": "cs-04",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_04_300k.mp4",
+      "start_ms": 2004000,
+      "truth_ms": [
+        5350
+      ],
+      "split": "test",
+      "clip_sha256": "2364317188bb4f86322d09f367bef046963cb6e75900d16a140848cc20b90a83",
+      "picks_ms": {
+        "jolt speech": [
+          5280,
+          21408,
+          9888
+        ],
+        "speech v2": [
+          5280,
+          21408,
+          9888
+        ]
+      }
+    },
+    {
+      "file": "cs-05",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_05_300k.mp4",
+      "start_ms": 1207000,
+      "truth_ms": [
+        7450,
+        19000
+      ],
+      "split": "test",
+      "clip_sha256": "0b43044f0ed9aa69702255056f24462c7c1933855742914d9b6637a612f86c6a",
+      "picks_ms": {
+        "jolt speech": [
+          7328,
+          18944,
+          12320
+        ],
+        "speech v2": [
+          7360,
+          18944,
+          12320
+        ]
+      }
+    },
+    {
+      "file": "cs-05",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_05_300k.mp4",
+      "start_ms": 1243000,
+      "truth_ms": [
+        3650,
+        11000,
+        19000,
+        20300,
+        27450
+      ],
+      "split": "test",
+      "clip_sha256": "4142a268c2f5f7374242f823c3d89a5653e852973d6cb18dba06ac18ad6b6a38",
+      "picks_ms": {
+        "jolt speech": [
+          20224,
+          10912,
+          3552
+        ],
+        "speech v2": [
+          20224,
+          10912,
+          3552
+        ]
+      }
+    },
+    {
+      "file": "cs-05",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_05_300k.mp4",
+      "start_ms": 1279000,
+      "truth_ms": [
+        5250,
+        21700,
+        23400
+      ],
+      "split": "test",
+      "clip_sha256": "f56b899327f7a058d3d2aff77f1cd8ca7f43de47ffbf292dd8675be9858abafd",
+      "picks_ms": {
+        "jolt speech": [
+          21600,
+          23328,
+          5184
+        ],
+        "speech v2": [
+          21632,
+          23328,
+          5184
+        ]
+      }
+    },
+    {
+      "file": "cs-06",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_06_300k.mp4",
+      "start_ms": 948000,
+      "truth_ms": [
+        6800,
+        8750,
+        11800,
+        15650,
+        19200,
+        31850,
+        35000
+      ],
+      "split": "test",
+      "clip_sha256": "49877f5163521e392a81c1599fa223882b4fbfd4de724904dfb53224c77ad1aa",
+      "picks_ms": {
+        "jolt speech": [
+          6688,
+          15552,
+          34944
+        ],
+        "speech v2": [
+          6688,
+          15552,
+          34944
+        ]
+      }
+    },
+    {
+      "file": "cs-06",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_06_300k.mp4",
+      "start_ms": 984000,
+      "truth_ms": [
+        1650,
+        5950,
+        23000,
+        27450,
+        30500
+      ],
+      "split": "test",
+      "clip_sha256": "fd8561e147eecf55278f4569f2272132ef14d62e990c2a46437970b0ab50220c",
+      "picks_ms": {
+        "jolt speech": [
+          22912,
+          30432,
+          27424
+        ],
+        "speech v2": [
+          22912,
+          30432,
+          27424
+        ]
+      }
+    },
+    {
+      "file": "cs-06",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_06_300k.mp4",
+      "start_ms": 1020000,
+      "truth_ms": [
+        1150,
+        10700,
+        17100
+      ],
+      "split": "test",
+      "clip_sha256": "5c8bcb2ee82a3eb90a281cd811ca67515c34b5f709c1be82d9969dfe89ec3851",
+      "picks_ms": {
+        "jolt speech": [
+          10624,
+          1056,
+          17024
+        ],
+        "speech v2": [
+          1056,
+          10624,
+          17024
+        ]
+      }
+    },
+    {
+      "file": "cs-07",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_07_300k.mp4",
+      "start_ms": 725000,
+      "truth_ms": [
+        7300,
+        13550,
+        16750
+      ],
+      "split": "test",
+      "clip_sha256": "6eeef103007c6afb8853888e786f20d252a5d11b0e0a3cf9cc58cc080ae4f90d",
+      "picks_ms": {
+        "jolt speech": [
+          13504,
+          7232,
+          17184
+        ],
+        "speech v2": [
+          7232,
+          13504,
+          17184
+        ]
+      }
+    },
+    {
+      "file": "cs-07",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_07_300k.mp4",
+      "start_ms": 761000,
+      "truth_ms": [
+        1300,
+        15950,
+        23300,
+        26050,
+        30750
+      ],
+      "split": "test",
+      "clip_sha256": "65ec962b14a17dc11f5f81e753bbcd0b19f245a45be7d42654a9ebfaeec4eb32",
+      "picks_ms": {
+        "jolt speech": [
+          25984,
+          1248,
+          15872
+        ],
+        "speech v2": [
+          1248,
+          25984,
+          15872
+        ]
+      }
+    },
+    {
+      "file": "cs-07",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_07_300k.mp4",
+      "start_ms": 797000,
+      "truth_ms": [
+        2150,
+        10400,
+        23700,
+        35400
+      ],
+      "split": "test",
+      "clip_sha256": "ca5231f45669b6f7e00127ba1f2f203f51d97b225e1082c6261e8e4de22282bf",
+      "picks_ms": {
+        "jolt speech": [
+          35328,
+          2080,
+          10304
+        ],
+        "speech v2": [
+          35328,
+          10304,
+          2112
+        ]
+      }
+    },
+    {
+      "file": "cs-08",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_08_300k.mp4",
+      "start_ms": 1045000,
+      "truth_ms": [
+        5400,
+        9250
+      ],
+      "split": "test",
+      "clip_sha256": "6f1618c12f062546e7833f07205bb8d386c192ad7c50a179e6bcc873c98f057c",
+      "picks_ms": {
+        "jolt speech": [
+          5344,
+          15744,
+          9184
+        ],
+        "speech v2": [
+          5344,
+          9184,
+          15744
+        ]
+      }
+    },
+    {
+      "file": "cs-08",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_08_300k.mp4",
+      "start_ms": 1081000,
+      "truth_ms": [
+        18650,
+        26000,
+        33000
+      ],
+      "split": "test",
+      "clip_sha256": "95f935e48949fc8a70e9ee24d6bd9b01fdfd393343b0bc8829746525ee6d72d2",
+      "picks_ms": {
+        "jolt speech": [
+          13408,
+          32928,
+          25888
+        ],
+        "speech v2": [
+          32928,
+          25888,
+          13408
+        ]
+      }
+    },
+    {
+      "file": "cs-08",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_08_300k.mp4",
+      "start_ms": 1117000,
+      "truth_ms": [
+        11950,
+        18200,
+        24850,
+        28000,
+        33200
+      ],
+      "split": "test",
+      "clip_sha256": "57c2c2e349160cc4271561890bf0f40ba474cd6ab78f363075120cf8a3b75f2a",
+      "picks_ms": {
+        "jolt speech": [
+          33120,
+          24800,
+          11840
+        ],
+        "speech v2": [
+          33120,
+          18112,
+          24832
+        ]
+      }
+    },
+    {
+      "file": "cs-09",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_09_300k.mp4",
+      "start_ms": 1662000,
+      "truth_ms": [
+        22000,
+        32600
+      ],
+      "split": "test",
+      "clip_sha256": "0c0bbd2ebe94b8fcd343c756f6efe01b3e9a952aa5be5f77b3bf8815bf92dcb9",
+      "picks_ms": {
+        "jolt speech": [
+          32544,
+          21888,
+          5824
+        ],
+        "speech v2": [
+          32544,
+          21888,
+          5792
+        ]
+      }
+    },
+    {
+      "file": "cs-09",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_09_300k.mp4",
+      "start_ms": 1698000,
+      "truth_ms": [
+        6650,
+        23550,
+        29950
+      ],
+      "split": "test",
+      "clip_sha256": "5a47305974d7c35b116abbb9af2af37f597a4542755502799017d5a6a4b2ad1e",
+      "picks_ms": {
+        "jolt speech": [
+          6560,
+          23488,
+          29824
+        ],
+        "speech v2": [
+          6560,
+          23488,
+          29824
+        ]
+      }
+    },
+    {
+      "file": "cs-09",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_09_300k.mp4",
+      "start_ms": 1734000,
+      "truth_ms": [
+        4450,
+        34600
+      ],
+      "split": "test",
+      "clip_sha256": "38ab9d2da90109476b646eba1ddf592c415d7fa298a3b79e2121ada2ceb5255b",
+      "picks_ms": {
+        "jolt speech": [
+          34528,
+          4352,
+          11712
+        ],
+        "speech v2": [
+          34528,
+          4352,
+          11648
+        ]
+      }
+    },
+    {
+      "file": "cs-10",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_10_300k.mp4",
+      "start_ms": 1138000,
+      "truth_ms": [
+        1050,
+        30150
+      ],
+      "split": "test",
+      "clip_sha256": "401250a955dc29960d3e2362a2eec7b362be8344291abb5f63ed3f631b874c4f",
+      "picks_ms": {
+        "jolt speech": [
+          30080,
+          1024,
+          9888
+        ],
+        "speech v2": [
+          1024,
+          30080,
+          9888
+        ]
+      }
+    },
+    {
+      "file": "cs-10",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_10_300k.mp4",
+      "start_ms": 1174000,
+      "truth_ms": [
+        0,
+        16500,
+        26600,
+        31650,
+        34550
+      ],
+      "split": "test",
+      "clip_sha256": "b67bda5665e9b0b5cef64785018cd6294f49427b76de1c51847ec7a745ebc5ab",
+      "picks_ms": {
+        "jolt speech": [
+          26528,
+          16448,
+          31584
+        ],
+        "speech v2": [
+          26528,
+          16448,
+          31584
+        ]
+      }
+    },
+    {
+      "file": "cs-10",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_10_300k.mp4",
+      "start_ms": 1210000,
+      "truth_ms": [
+        19600
+      ],
+      "split": "test",
+      "clip_sha256": "ab57f3d1bf9c5fe551d9132f985abf71554d2877d0b6751ce9e8259296cbca03",
+      "picks_ms": {
+        "jolt speech": [
+          10144,
+          19552,
+          33824
+        ],
+        "speech v2": [
+          10144,
+          19552,
+          33824
+        ]
+      }
+    },
+    {
+      "file": "cs-11",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_11_300k.mp4",
+      "start_ms": 621000,
+      "truth_ms": [
+        5600,
+        18100,
+        22000,
+        32700
+      ],
+      "split": "test",
+      "clip_sha256": "629c6aa7b53e5e7825c3e1e55576fde96c8bf4ca002989f25afe0eb73a25fdf5",
+      "picks_ms": {
+        "jolt speech": [
+          18016,
+          5536,
+          21952
+        ],
+        "speech v2": [
+          18016,
+          21952,
+          5536
+        ]
+      }
+    },
+    {
+      "file": "cs-11",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_11_300k.mp4",
+      "start_ms": 657000,
+      "truth_ms": [
+        16850,
+        21750,
+        28100,
+        30850
+      ],
+      "split": "test",
+      "clip_sha256": "ed368f86c7e160006ca6ecfcfd25d78f2b995cddcda6d7f7f9d307713f3a6e14",
+      "picks_ms": {
+        "jolt speech": [
+          21696,
+          30784,
+          16768
+        ],
+        "speech v2": [
+          21696,
+          30784,
+          16768
+        ]
+      }
+    },
+    {
+      "file": "cs-11",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_11_300k.mp4",
+      "start_ms": 693000,
+      "truth_ms": [
+        1250,
+        10750,
+        16900
+      ],
+      "split": "test",
+      "clip_sha256": "ff5935edce8699c042815d6afe6e7bbd155ea10442d951fea6dc8063d69c868d",
+      "picks_ms": {
+        "jolt speech": [
+          16832,
+          1184,
+          10720
+        ],
+        "speech v2": [
+          16832,
+          1184,
+          10720
+        ]
+      }
+    },
+    {
+      "file": "cs-12",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_12_300k.mp4",
+      "start_ms": 263000,
+      "truth_ms": [
+        18000,
+        19950,
+        22900
+      ],
+      "split": "test",
+      "clip_sha256": "50334ac7162c4b04b8fe99e8f40a7d86db8beb3714160c978dc79ed8aadb8a4c",
+      "picks_ms": {
+        "jolt speech": [
+          19872,
+          17952,
+          22816
+        ],
+        "speech v2": [
+          19872,
+          17952,
+          22816
+        ]
+      }
+    },
+    {
+      "file": "cs-12",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_12_300k.mp4",
+      "start_ms": 299000,
+      "truth_ms": [
+        7700,
+        30950
+      ],
+      "split": "test",
+      "clip_sha256": "e71620c35727cbd700d7e9ab1313b08dd8cd5cf273eb03db3e91c189ef0a350e",
+      "picks_ms": {
+        "jolt speech": [
+          30848,
+          7616,
+          14880
+        ],
+        "speech v2": [
+          30848,
+          7616,
+          14880
+        ]
+      }
+    },
+    {
+      "file": "cs-12",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_12_300k.mp4",
+      "start_ms": 335000,
+      "truth_ms": [
+        250
+      ],
+      "split": "test",
+      "clip_sha256": "f20d98d7ea84a55078907493e2aeb7b763540913fd4466d1d58087a6d1158eb9",
+      "picks_ms": {
+        "jolt speech": [
+          25792,
+          31296,
+          14464
+        ],
+        "speech v2": [
+          25792,
+          31296,
+          14432
+        ]
+      }
+    }
+  ],
+  "clips_by_count": {
+    "0": 3,
+    "1": 15,
+    "2": 20,
+    "3": 21,
+    "4": 15,
+    "5": 12,
+    "6": 9,
+    "7": 8,
+    "8": 4,
+    "9": 1
+  },
+  "models": {
+    "jolt speech": {
+      "hits": 255,
+      "labels": 389,
+      "ceiling_hits": 265,
+      "picks": 324,
+      "recall": 0.6555269922879178,
+      "precision": 0.7870370370370371
+    },
+    "speech v2": {
+      "hits": 256,
+      "labels": 389,
+      "ceiling_hits": 265,
+      "picks": 324,
+      "recall": 0.6580976863753213,
+      "precision": 0.7901234567901234
+    }
+  }
+}
