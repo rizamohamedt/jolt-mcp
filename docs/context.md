@@ -8,13 +8,13 @@ Use the [source checkout](../README.md#connect) for these tools. The published 0
 
 > Look through takes for a vote where someone disagrees quietly and a phrase that keeps coming back. Use Jolt to draft 30 seconds. Replay the lone vote and count each repeat. Keep the words private and show me the plan before exporting.
 
-For automatic selection, pass `{"selection":{"folder":"takes"}}` to `plan_story`. No source times or search phrases are required. To inspect the matches first, pass `{"folder":"takes"}` to `find_context` and send the groups you want to `plan_story`.
+For automatic selection, pass `{"story":{"selection":{"folder":"takes"}}}` to `plan_story`. No source times or search phrases are required. To inspect the matches first, pass `{"selection":{"folder":"takes"}}` to `find_context` and send the groups you want to `plan_story`.
 
 Jolt uses same-name UTF-8 subtitles such as `takes/walk.srt` for `takes/walk.mp4`. With [local Whisper configured](transcription.md), it also listens to uncaptioned clips up to 60 seconds long. Each scan discards its temporary transcript. Set `listen=false` in the selection for subtitles only. For longer recordings or captions you want to keep, ask for `transcribe_clips` first. For silent footage use [picture and sound scanning](finishing.md). The existing `render_comedy` command still uses that scan.
 
 ## Inspect the evidence
 
-1. Pass a selection such as `{"folder":"takes","phrases":["five more minutes"]}` to `find_context`. You can specify `files` instead of a folder. Inspect up to 64 recordings per batch. Use `scout_clips` to shortlist larger folders.
+1. Call `find_context` with `{"selection":{"folder":"takes","phrases":["five more minutes"]}}`. You can specify `files` instead of a folder. Inspect up to 64 recordings per batch. Use `scout_clips` to shortlist larger folders.
 2. Check `listened` for the number of temporary tracks and `missing` and `skipped` for gaps. Results include whole subtitle spans in seconds, a reason for each grouping and suggested delivery. A pairing across files can imply a conversation that never happened. Check both sides before keeping it.
 3. Call `read_dialogue` with a relative `file` and source time `at`. It can listen to the selected clip again if needed. It returns nearby `ranges`, a zero-based `focus_index` and adjacent page times. Set `before` and `after` from 0 to 8. If no cue is in focus, a separate `preview_range` lets you inspect the picture with permission.
 4. Pass your chosen `groups` to `plan_story`. For an automatic first pass, use `{"selection":{"folder":"takes"},"target_seconds":30}` as the story. Jolt selects complete groups in suggestion order, skipping overlaps and groups that exceed the frame budget.

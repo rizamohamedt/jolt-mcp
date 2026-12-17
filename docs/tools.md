@@ -13,12 +13,12 @@ Ask your MCP client for `build_reel` to explore a folder, `suggest_cut` for a qu
 | MCP tool | CLI after `jolt-mcp --root MEDIA` | Result |
 | --- | --- | --- |
 | `find_context(selection)` | `context SELECTION.json` | Dialogue groups, temporary speech track count and missing tracks |
-| `read_dialogue(file, at=0, before=2, after=4, excerpts=false)` | `dialogue FILE --at 3` | Nearby source ranges and optional excerpts |
+| `read_dialogue(file, at=0, before=2, after=4, excerpts=false, listen=true)` | `dialogue FILE --at 3` | Nearby source ranges and optional excerpts |
 | `plan_story(story)` | `story STORY.json` | Reusable story, timed graphics, mix anchors and editable draft |
 | `scout_clips(folder, offset=0, limit=8, excerpts=false)` | MCP only | One page of source metadata, timing ranges and optional speech samples |
 | `preview_frames(ranges)` | MCP only | One JPEG with three frames per range, shared with your client |
 | `transcribe_clips(file or folder, language="auto")` | MCP only | New local SRTs and counts. Requires [whisper.cpp](transcription.md) |
-| `render_comedy(brief)` | `comedy takes --seconds 30 --remix 4` | Finished square MP4 and report with source times |
+| `render_comedy(brief)` | `comedy takes --seconds 30 --remix 4` | Finished MP4 (square by default) and report with source times |
 | `build_reel(brief)` | `reel BRIEF.json` | Draft, candidate moments, alternatives and source coverage |
 | `suggest_cut(file, target_seconds=30, style="playful", output="highlights.mp4")` | MCP only | Single-video draft from audio peaks |
 | `inspect_media(file)` | `inspect FILE` | Duration, dimensions and audio presence |
