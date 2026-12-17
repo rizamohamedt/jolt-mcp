@@ -75,43 +75,91 @@ def _windows(stream, segments):
         previous, raw = raw[-overlap:], following
 
 
-def _activity(stream):
+def _traces(stream):
     segments = []
     voice = np.fromiter(_silero(_windows(stream, segments)), dtype=np.float32)
     if len(voice) < 4:
-        return voice
+        return voice, voice
     # Align causal evidence to the centered segmentation trace before blending.
-    aligned = np.pad(voice[3:], (0, 3), mode="edge")
-    return 0.55 * np.concatenate(segments) + 0.45 * aligned
+    return np.concatenate(segments), np.pad(voice[3:], (0, 3), mode="edge")
 
 
-def _starts(prob, count, *, rapid):
-    """Rank sharp rises after a pause, including quiet and gradual voice returns."""
-    if len(prob) < 12:
-        return []
-    sums = np.empty(len(prob) + 1)
+def _activity(stream):
+    segmented, causal = _traces(stream)
+    return 0.55 * segmented + 0.45 * causal
+
+
+def _means(trace):
+    """Window means adjacent to a boundary, using only real audio at either end."""
+    sums = np.empty(len(trace) + 1)
     sums[0] = 0
-    np.cumsum(prob, dtype=np.float64, out=sums[1:])
-    # Detect the strongest slope in a seven-frame neighborhood. Score only peaks.
-    slope = (sums[8:] - 2 * sums[4:-4] + sums[:-8]) / 4
-    edges = np.flatnonzero((slope == maximum_filter1d(slope, 7)) & (slope > 0.045)) + 4
-    edges = edges[(edges >= 6) & (edges + 6 <= len(prob))]
+    np.cumsum(trace, dtype=np.float64, out=sums[1:])
+
+    def mean(edges, offset):
+        end = np.clip(edges + offset, 0, len(trace))
+        return np.maximum(0, (sums[end] - sums[edges]) / (end - edges))
+
+    return mean
+
+
+def _edges(mean, size):
+    # Keep the narrow peaks for consonants. Wider windows can recover gradual
+    # entries whose four-frame jump is too weak to survive on its own.
+    at = np.arange(6, size - 5)
+    peaks = np.zeros(len(at), dtype=bool)
+    for width, neighborhood, minimum in ((4, 7, 0.045), (10, 13, 0.15), (18, 13, 0.15)):
+        change = mean(at, width) - mean(at, -width)
+        peaks |= (change > minimum) & (change == maximum_filter1d(change, neighborhood))
+    return at[peaks]
+
+
+def _pause_frames(prob, edges):
+    """Count back to stable speech. Ignore a click or a single voiced frame in a gap."""
+    votes = np.convolve((prob > 0.55).astype(np.int8), np.ones(12, dtype=np.int8), "same")
+    last = np.maximum.accumulate(np.where(votes >= 8, np.arange(len(prob)), 0))
+    # A centered vote examines five frames ahead. Exclude the new utterance.
+    return edges - last[edges - 6]
+
+
+def _rise(trace, edges):
+    mean = _means(trace)
+    return np.maximum(0, mean(edges, 15) - mean(edges, -15))
+
+
+def _starts(prob, count, *, rapid, traces=None):
+    """Rank candidates by the preceding break and independent evidence of a return."""
+    if len(prob) < 12 or count <= 0:
+        return []
+    mean = _means(prob)
+    edges = _edges(mean, len(prob))
     if not len(edges):
         return []
 
-    def mean(offset):
-        end = np.clip(edges + offset, 0, len(prob))
-        return np.maximum(0, (sums[end] - sums[edges]) / (end - edges))
-
-    before, after, background = mean(-6), mean(6), mean(-36)
-    # Saturate voice evidence so a loud sustained line cannot overpower the pause.
-    voice = np.minimum(0.75, 0.8 * after + 0.2 * mean(15))
-    score = (1 - background) ** 2 * voice * (0.9 + 0.1 * slope[edges - 4])
-    # Reject isolated impulses and brief dips within nearly continuous speech.
+    before, after, background = mean(edges, -6), mean(edges, 6), mean(edges, -36)
     sustained = sum(prob[edges + offset] >= 0.2 for offset in range(6)) >= 3
-    valid = np.flatnonzero(
-        (after > 0.23) & (after - before > 0.08) & (background < 0.9) & sustained
+    sharp = (after > 0.23) & (after - before > 0.08) & (background < 0.9)
+    extended = mean(edges, 18)
+    gradual = (
+        (extended > 0.3)
+        & (extended - mean(edges, -18) > 0.16)
+        & (background < 0.88)
+        & (after > before)
     )
+    valid = np.flatnonzero((sharp | gradual) & sustained)
+
+    # The old 36-frame mean saturates after 1.15 seconds of silence. Extend
+    # the reward to 2.4 seconds, then stop so dead air cannot dominate.
+    pause = _pause_frames(prob, edges)
+    duration = 1 + 0.35 * np.clip((pause - 30) / 45, 0, 1)
+    slope = mean(edges, 4) - mean(edges, -4)
+    voice = np.minimum(0.75, 0.8 * after + 0.2 * mean(edges, 15))
+    left, right = traces if traces is not None else (prob, prob)
+    agreement = np.sqrt(_rise(left, edges) * _rise(right, edges))
+    score = (1 - background) ** 2 * voice * (0.9 + 0.1 * slope)
+    # Use the next two seconds as a tie-breaker, retaining short replies.
+    carry = 1 + 0.25 * mean(edges, 64)
+    score *= duration * (1 + 0.25 * agreement) * carry / 2
+
     gap = round(1000 * RAPID_SECONDS) if rapid else 4000
     selected = []
     results = []
@@ -133,7 +181,9 @@ def _starts(prob, count, *, rapid):
 
 
 def _rank(stream, count, *, rapid):
-    return _starts(_activity(stream), count, rapid=rapid)
+    segmented, causal = _traces(stream)
+    prob = 0.55 * segmented + 0.45 * causal
+    return _starts(prob, count, rapid=rapid, traces=(segmented, causal))
 
 
 def scan(root: Path, file: str, count: int = 12, *, rapid: bool = False) -> list[dict]:
