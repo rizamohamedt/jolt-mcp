@@ -92,6 +92,21 @@ uv run --locked jolt-mcp --root demo render mix.json
 
 the cli reads json files relative to your **working directory**. media paths resolve under **`--root`**. give each export a new plain filename like `review-2.mp4`. jolt writes directly in the root and refuses to replace existing files.
 
+### cut on speech starts
+
+for interviews and dialogue, use `speech_starts` to find the first words after a pause. [silero vad](https://github.com/snakers4/silero-vad/tree/v6.3) runs locally on the cpu. the weights ship with jolt. no transcript or api key needed.
+
+from the checkout, point `--root` at a folder containing `interview.mov`. this drafts up to three picks in 12 seconds, with the same settings as the [movie benchmark](#benchmarks).
+
+```sh
+echo '{"files":["interview.mov"],"speech_starts":true,"rapid":true,"shots":3,"target_seconds":12}' > speech.json
+uv run --locked --extra speech jolt-mcp --root /path/to/media reel speech.json
+```
+
+for codex or claude, replace the git url after `--from` in the [setup command](#connect) with `"jolt-mcp[speech] @ git+https://github.com/rizamohamedt/jolt-mcp.git@main"`, including the quotes. pass the same json as the `build_reel` brief. the v0.3.0 release bundle predates speech mode.
+
+look for `"signal": "speech"` in `candidates`. `time` is the estimated onset. the cut starts earlier to keep the lead-in. speech mode skips picture and volume peaks and can return fewer picks. leave `query` empty. [cli and mcp options](docs/tools.md#find-speech-starts)
+
 ## mcp wire format
 
 the client launches `jolt-mcp --root /absolute/media/path` over stdio. after initialization, send a `tools/call` request. this one returns a draft without encoding a video.
@@ -137,6 +152,7 @@ the replay above starts at 1.00 s in the source and 3.80 s in the cut. ranges us
 ## how picks become frames
 
 - **[audio](src/jolt/scan.py)** · decode 8 khz mono. split each 100 ms observation into five 20 ms slices and drop the loudest to suppress clicks. score level contrast, onset clusters and changes across eight fft bands against ±8 s of context.
+- **[speech](src/jolt/speech.py)** · every 32 ms, score the transition from a pause to sustained voice activity. move the estimate back 96 ms to account for detector latency. [ranking equation](benchmarks/footage.md#how-jolt-finds-the-first-word).
 - **[picture](src/jolt/scene.py)** · sample at 2 fps. difference adjacent 64 × 36 frames before pooling into 32 tiles. the score weights mean change at 70% and the four busiest tiles at 30%. a pan can outrank a reaction.
 - **[dialogue](src/jolt/semantic.py)** · a reel query ranks passages of up to four adjacent subtitle cues with bm25, term coverage and phrase matching. [story matching](docs/context.md) groups interruptions, reversals and repeated lines. check both sides of a cross-file exchange.
 - **[timing](src/jolt/planner.py)** · round protected ranges out to 30 fps frames. merge overlapping ranges unless marked for replay. spend spare frames on setup and reaction handles. the duration is a ceiling.
@@ -179,7 +195,7 @@ this measures where speech begins. jolt ranks moments for editing, so a well-tim
 [switch training sets and audio levels](https://rizamohamedt.github.io/jolt-mcp/benchmarks/footage/) · [paired intervals, example and method](benchmarks/footage.md) · [predictions](benchmarks/footage.json)
 
 ```sh
-uv run --locked --with scikit-learn==1.7.2 python benchmarks/footage.py --cache build/ava --workers 4
+uv run --locked --extra speech --with scikit-learn==1.7.2 python benchmarks/footage.py --cache build/ava --workers 4
 ```
 
 the full run downloads movie excerpts. ffmpeg versions can shift individual picks. to verify both benchmarks from the saved timestamps without downloading video, run `uv run --locked pytest -q tests/test_footage.py tests/test_model_stats.py`.

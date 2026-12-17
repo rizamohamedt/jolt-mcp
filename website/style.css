@@ -104,7 +104,7 @@ dialog button { font-size:26px; width:40px }
 .install p { color:var(--grey); margin:14px 0 10px; line-height:1.55 }
 .install a { color:var(--blue) }
 .install a:hover { text-decoration:underline }
-.more { font-size:15px; font-weight:550 }
+.more { display:flex; flex-wrap:wrap; gap:6px 20px; font-size:15px; font-weight:550 }
 .setup { min-width:0; border:1px solid #dae0e9; border-radius:14px; overflow:hidden; align-self:start }
 .options { background:#f7f8fb; display:flex; border-bottom:1px solid var(--line); padding-inline:21px; gap:24px }
 .options button { padding:14px 1px; color:#5e6573; font-weight:520; font-size:14px; border-bottom:2px solid transparent }
