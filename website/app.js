@@ -128,10 +128,25 @@ if (comparison) {
   const gain = document.getElementById('gain');
   const radius = document.getElementById('radius');
   const group = document.getElementById('stratum');
+  const fit = document.getElementById('fit');
   const rows = [...comparison.querySelectorAll('[data-counts]')];
+  // Preserve shared settings when switching datasets. Clip groups belong to one dataset.
+  const datasets = comparison.querySelectorAll('.datasets a');
+  const params = new URLSearchParams(location.search);
+  for (const filter of [gain, radius]) {
+    const value = params.get(filter.id);
+    if ([...filter.options].some(option => option.value === value)) filter.value = value;
+  }
   function updateChart() {
+    const query = new URLSearchParams();
+    if (gain.value !== 'original') query.set('gain', gain.value);
+    if (radius.value !== '500') query.set('radius', radius.value);
+    for (const link of datasets) link.search = query.toString();
+    const variant = gain.value === 'quiet' ? 'transfer_quiet' : 'transfer';
     for (const row of rows) {
-      const [hits, labels] = JSON.parse(row.dataset.counts)[gain.value][group.value][radius.value];
+      const counts = JSON.parse(row.dataset.counts);
+      const key = fit?.value === 'transfer' && counts[variant] ? variant : gain.value;
+      const [hits, labels] = counts[key][group.value][radius.value];
       row.querySelector('meter').value = hits / labels;
       row.children[2].textContent = hits + ' / ' + labels;
       row.querySelector('b').textContent = (100 * hits / labels).toFixed(1) + '%';

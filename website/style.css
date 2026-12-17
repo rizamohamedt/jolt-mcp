@@ -254,9 +254,16 @@ article p { text-wrap:pretty }
 aside h2 { font-size:15px; letter-spacing:-.015em; margin-bottom:8px }
 summary small,.filter { color:#576274; font:13px/1.55 var(--mono) }
 .compare { padding:24px; border:1px solid var(--line); border-radius:14px; margin:26px 0; font-size:15px }
+.datasets { display:flex; align-items:center; gap:24px; border-bottom:1px solid var(--line); margin:-8px 0 20px }
+.datasets a { padding:9px 0 12px; margin-bottom:-1px; font-size:14px; font-weight:550; color:var(--grey); text-decoration:none; border-bottom:2px solid transparent }
+.datasets a:is(:hover,:focus-visible,[aria-current]) { color:var(--blue) }
+.datasets a[aria-current] { border-color:currentColor }
 .selects { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:22px }
 .selects strong { margin-right:auto; font-size:17px }
-.selects select { font:inherit; font-size:14px; border:1px solid #d5dae5; border-radius:7px; padding:6px; color:var(--ink); background:white }
+.training { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; padding:16px 0; border-top:1px solid var(--line) }
+.training label { font-weight:550; color:var(--ink) }
+.training small { width:100%; font-size:14px; color:var(--grey) }
+.training select,.selects select { font:inherit; font-size:14px; border:1px solid #d5dae5; border-radius:7px; padding:6px; color:var(--ink); background:white }
 .bars { margin-bottom:18px; font-variant-numeric:tabular-nums }
 .bars div { display:grid; grid-template-columns:112px minmax(0,1fr) 95px 62px; align-items:center; gap:12px; padding:7px 0; text-align:right }
 .bars span:first-child { text-align:left; color:var(--ink) }
@@ -271,9 +278,14 @@ summary small,.filter { color:#576274; font:13px/1.55 var(--mono) }
 .equation math { min-width:max-content }
 @media(max-width:620px) {
   .compare { padding:15px; font-size:13px }
+  .datasets { margin-bottom:14px; gap:18px }
   .selects { gap:6px }
   .selects select { min-width:0; flex:1 1 0; padding:6px 2px; font-size:13px }
   .selects #radius { flex-grow:1.2 }
+  .selects #stratum { flex-grow:1.35 }
+  .training { justify-content:space-between; gap:8px }
+  .training small,.training select { font-size:13px }
+  .training select { max-width:55% }
   .selects strong { width:100% }
   .bars div { grid-template-columns:85px minmax(0,1fr) 64px 53px; gap:6px }
   .equation { font-size:17px }

@@ -27,6 +27,10 @@ OUT = ROOT / "build/site"
 BASE = "/jolt-mcp/"
 HOST = "https://rizamohamedt.github.io"
 REPO = "https://github.com/rizamohamedt/jolt-mcp"
+COMPARISONS = {
+    "benchmarks/footage.md": ("benchmarks/footage/", "real footage"),
+    "benchmarks/models.md": ("benchmarks/models/", "synthetic clips"),
+}
 GUIDES = {
     "README.md": ("guide/", "quickstart"),
     "docs/install.md": ("install/", "install"),
@@ -37,7 +41,7 @@ GUIDES = {
     "docs/transcription.md": ("transcription/", "transcription"),
     "docs/session.md": ("session/", "codex session"),
     "benchmarks/README.md": ("benchmarks/", "benchmarks"),
-    "benchmarks/models.md": ("benchmarks/models/", "model comparison"),
+    **COMPARISONS,
     "CONTRIBUTING.md": ("contributing/", "contributing"),
 }
 PAGES = {file: route for file, (route, _) in GUIDES.items()}
@@ -102,9 +106,9 @@ def article(source):
     body = md.renderer.render(tokens, md.options, {})
     if source == "README.md":
         body = "<h1>quickstart</h1>" + body
-    if source == "benchmarks/models.md":
-        split = body.index("<h2")
-        body = body[:split] + comparison() + body[split:]
+    if source in COMPARISONS:
+        intro, heading, rest = body.partition("<h2")
+        body = intro + comparison(source) + heading + rest
     body = body.replace("<table>", '<div class="table"><table>').replace(
         "</table>", "</table></div>"
     )
@@ -118,37 +122,59 @@ def asset(path):
     return f"{BASE}assets/{path.name}?v={digest}"
 
 
-def comparison():
+def comparison(page):
     """Render the primary result up front, with drill-downs over the same published counts."""
-    source = ROOT / "benchmarks/models.json"
+    source = (ROOT / page).with_suffix(".json")
     download = asset(source)
     results = json.loads(source.read_text())
     models = results["summary"]["models"]
     conditions = {"original": models, "quiet": results["quiet_models"]}
+    training = ""
+    if "transfer_models" in results:
+        conditions.update(
+            transfer=results["transfer_models"],
+            transfer_quiet=results["transfer_quiet_models"],
+        )
+        training = """<div class="training">
+          <label for="fit">model training set</label>
+          <select id="fit" aria-describedby="fit-note">
+            <option value="real">80 movies</option>
+            <option value="transfer">160 synthetic clips</option>
+          </select>
+          <small id="fit-note">changes logistic regression, extra trees and the mlp only.</small>
+        </div>"""
+    tabs = []
+    for path, (route, label) in COMPARISONS.items():
+        active = ' aria-current="page"' if path == page else ""
+        tabs.append(f'<a href="{BASE}{route}#comparison"{active}>{label}</a>')
+    groups = next(iter(models.values()))["by_group"]
+    options = "".join(
+        f'<option value="{escape(group)}">{escape(group.lower())}</option>' for group in groups
+    )
     rows = []
     for name, stats in sorted(models.items(), key=lambda pair: -pair[1]["recall"]):
         counts = {
             gain: {
                 group: {ms: [v["hits"], v["labels"]] for ms, v in row["by_tolerance"].items()}
-                for group, row in {"all": data[name], **data[name]["by_group"]}.items()
+                for group, row in {"": data[name], **data[name]["by_group"]}.items()
             }
             for gain, data in conditions.items()
+            if name in data
         }
         label = "jolt standard" if name == "jolt default" else name
         pin = ' class="reference"' if name == "jolt rapid" else ""
         rows.append(f"""<div{pin} data-counts="{escape(json.dumps(counts))}">
            <span>{escape(label)}</span><meter aria-label="{escape(label)} recall" min="0" max="1" value="{stats["recall"]}"></meter>
            <span>{stats["hits"]} / {stats["labels"]}</span><b>{stats["recall"]:.1%}</b></div>""")
-    return f"""<section class="compare" aria-label="event recall">
+    return f"""<section id="comparison" class="compare" aria-label="event recall">
+        <nav class="datasets" aria-label="benchmark dataset">{"".join(tabs)}</nav>
         <div class="selects">
           <strong>recall@3</strong>
           <select aria-label="audio level" id="gain">
             <option value="original">original</option><option value="quiet">−12 db</option>
           </select>
-          <select aria-label="clip group" id="stratum">
-            <option value="all">all clips</option><option value="Clear">clear</option>
-            <option value="Clutter">clutter</option><option value="Close pair">close pair</option>
-            <option value="Split">split</option>
+          <select aria-label="clip group" id="stratum"{" hidden" if len(groups) < 2 else ""}>
+            <option value="">all clips</option>{options}
           </select>
           <select aria-label="timing tolerance" id="radius">
             <option value="100">±100 ms</option><option value="250">±250 ms</option>
@@ -156,6 +182,7 @@ def comparison():
           </select>
         </div>
         <div class="bars" aria-live="polite">{"".join(rows)}</div>
+        {training}
         <a href="{download}" download>download all predictions (.json) ↓</a>
         </section>"""
 
