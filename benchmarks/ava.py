@@ -27,8 +27,8 @@ def digest(text):
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-def select_windows(labels_text, files_text):
-    """Choose one window per source by hash order, before decoding any media."""
+def select_windows(labels_text, files_text, *, fresh=False):
+    """Keep training clips fixed and optionally draw new, disjoint test windows."""
     labels = defaultdict(list)
     for key, start, end, kind in csv.reader(labels_text.splitlines()):
         labels[key].append((round(float(start) * 1000), round(float(end) * 1000), kind))
@@ -51,16 +51,23 @@ def select_windows(labels_text, files_text):
                 continue
             picks = times[bisect_left(times, start) : bisect_left(times, start + 36000)]
             if len(picks) == 3 and picks[0] >= start + 1000 and picks[-1] <= start + 35000:
-                choices.append((digest(f"jolt:window:{name}:{start}"), start, picks))
+                choices.append((start, picks))
         if not choices:
             raise ValueError(f"No eligible window for {name}")
-        _, start, picks = min(choices)
+        split = "train" if index % 2 == 0 else "test"
+        start, picks = min(choices, key=lambda c: digest(f"jolt:window:{name}:{c[0]}"))
+        if fresh and split == "test":
+            # Half-open 36 s windows may touch but must never share footage.
+            disjoint = [c for c in choices if abs(c[0] - start) >= 36_000]
+            if not disjoint:
+                raise ValueError(f"No disjoint test window for {name}")
+            start, picks = min(disjoint, key=lambda c: digest(f"jolt:fresh:{name}:{c[0]}"))
         kinds = [onsets[t] for t in picks]
         clips.append(
             {
                 "file": name,
                 "index": index,
-                "split": "train" if index % 2 == 0 else "test",
+                "split": split,
                 "start_ms": start,
                 "truth_ms": [t - start for t in picks],
                 "classes": kinds,
@@ -180,11 +187,11 @@ def fetch(root, row):
             print(f"retrying {row['file']}", file=sys.stderr)
 
 
-def prepare(root, workers):
+def prepare(root, workers, *, fresh=False):
     root.mkdir(exist_ok=True, parents=True)
-    clips = select_windows(annotation(root, LABELS), annotation(root, FILES))
-    if len(clips) != 160:
-        raise ValueError("Expected 160 distinct AVA-Speech sources")
+    clips = select_windows(annotation(root, LABELS), annotation(root, FILES), fresh=fresh)
+    if len(clips) != 160 or sum(row["split"] == "test" for row in clips) != 80:
+        raise ValueError("Expected 80 training and 80 test sources from AVA-Speech")
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for count, _ in enumerate(pool.map(lambda row: fetch(root, row), clips), start=1):
             if count % 20 == 0:
