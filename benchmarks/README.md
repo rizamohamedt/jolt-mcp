@@ -1,6 +1,14 @@
-# Jolt benchmarks
+# jolt benchmarks
 
-These seven tests cover dialogue matching, finding moments, planning cuts, rendering, mixing and runtime. All inputs are synthetic. The results measure engineering behavior. Whether a joke lands still needs a viewer.
+## local model comparison
+
+[compare eight systems](models.md) on 480 synthetic events. jolt rapid found 468, standard spacing found 393 and three locally trained models found 480 each. replaying the same clips at −12 db separated the models. logistic regression kept all 480 hits, extra trees kept 385 and the mlp kept 387.
+
+[run the experiment](models.md#reproduce-the-run) · [download predictions](models.json) · [inspect the scorer](model_stats.py)
+
+## other experiments
+
+these seven tests use separate synthetic fixtures for dialogue, retrieval, timing, rendering, mixing and runtime.
 
 | Experiment | Jolt | Comparison |
 | --- | ---: | ---: |

@@ -11,6 +11,7 @@
   <a href="https://rizamohamedt.github.io/jolt-mcp/">website</a> ·
   <a href="https://rizamohamedt.github.io/jolt-mcp/api/">tool explorer</a> ·
   <a href="#connect">setup</a> ·
+  <a href="#benchmarks">model benchmark</a> ·
   <a href="https://rizamohamedt.github.io/jolt-mcp/assets/codex.mp4">watch the cut</a> ·
   <a href="https://github.com/rizamohamedt/jolt-mcp/releases/latest/download/jolt.mcpb">desktop bundle</a>
 </p>
@@ -156,10 +157,39 @@ with a nonempty `query`, `build_reel` searches existing same-name subtitles such
 
 ## benchmarks
 
+**how many of three marked moments can each system find?** three local models trained on the same 160 synthetic clips. all eight systems then saw the same 160 held-out clips with three picks each. a hit pairs one pick to one event within ±500 ms. we replayed the test clips at −12 db without refitting.
+
+| method | hits / 480 | recall | hits at −12 db | area, 0–1 s |
+| --- | ---: | ---: | ---: | ---: |
+| logistic regression | 480 | 100.00% | 480 | 0.9677 |
+| extra trees | 480 | 100.00% | 385 | 0.9173 |
+| mlp · 22 → 32 → 16 → 1 | 480 | 100.00% | 387 | 0.9079 |
+| **jolt rapid** | **468** | **97.50%** | **467** | **0.9229** |
+| jolt standard | 393 | 81.88% | 392 | 0.7745 |
+| rms peaks | 335 | 69.79% | 335 | 0.6654 |
+| picture changes | 287 | 59.79% | 287 | 0.5010 |
+| uniform | 84 | 17.50% | 84 | 0.1577 |
+
+**timing breaks the tie.** let `Hᵢ(τ)` be the maximum number of one-to-one matches on clip i at tolerance τ in seconds. integrating recall rewards precise picks. a 100 ms error earns 90% of the credit of an exact pick.
+
+```math
+R_3(\tau)=\frac{1}{3n}\sum_{i=1}^{n}H_i(\tau),\qquad A=\int_0^1 R_3(\tau)\,d\tau
+```
+
+rapid gained **15.63 percentage points** over standard spacing on the original clips. the paired 95% interval was +14.17 to +17.08 points across 10,000 stratified bootstrap draws. logistic regression beat rapid by 2.50 points and kept the same picks on all 160 quieter clips. the trained models share the generator's 100 ms grid. real footage and editorial quality are outside this test.
+
+[compare by clip group, gain and tolerance](https://rizamohamedt.github.io/jolt-mcp/benchmarks/models/) · [math, exact tests and failure cases](benchmarks/models.md) · [predictions](benchmarks/models.json)
+
+```sh
+uv run --locked --with scikit-learn==1.7.2 python benchmarks/models.py --workers 5
+```
+
+### other checks
+
 | synthetic test | result | comparison |
 | --- | ---: | ---: |
 | [dialogue groups across 22 scenes](benchmarks/context.md) | 17 / 19 found | 4 extra suggestions |
-| [events within 500 ms](benchmarks/retrieval.md) | 99 / 120 | 81 / 120 by loudness |
+| [events within 500 ms on a separate 40-clip set](benchmarks/retrieval.md) | 99 / 120 | 81 / 120 by loudness |
 | [protected spans kept whole](benchmarks/budgets.md) | 53,384 / 53,384 | 38,114 with fixed windows |
 | [active windows over −12 db](benchmarks/mix.md) | 0 / 11,330 after repair | 5,905 before repair |
 | [64 clips to draft](benchmarks/throughput.md) | 4.60 s · 3 workers | 10.13 s · 1 worker |
