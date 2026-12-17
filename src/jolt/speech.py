@@ -172,7 +172,7 @@ def _starts(prob, count, *, rapid, traces=None):
             {
                 "time": time_ms / 1000,
                 "score": round(float(score[i]), 6),
-                "reason": f"Speech start after a pause (voice activity {before[i]:.0%} → {after[i]:.0%})",
+                "reason": f"Speech start after a pause (voice activity {before[i]:z.0%} → {after[i]:z.0%})",
             }
         )
         if len(results) == count:
