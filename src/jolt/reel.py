@@ -265,7 +265,7 @@ def assemble(root: Path, brief: Brief) -> dict:
     )
     context = min(12, seconds / limit)
     scan_options = {"rapid": True} if brief.rapid else {}
-    count = min(100, max(8, limit * 2))
+    count = min(100, max(9 if brief.speech_starts else 8, limit * 2))
 
     def scan_recording(name):
         # Finish one decoder before starting the next for the same recording.

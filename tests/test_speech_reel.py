@@ -65,7 +65,7 @@ def test_speech_brief_is_strict_and_opt_in(model):
 def test_speech_only_with_visual_enabled(tmp_path, detector):
     brief = Brief(folder=".", speech_starts=True, visual=True, rapid=True, shots=1)
     result = assemble(tmp_path, brief)
-    detector.assert_called_once_with(tmp_path.resolve(), "take.mp4", 8, rapid=True)
+    detector.assert_called_once_with(tmp_path.resolve(), "take.mp4", 9, rapid=True)
     picks = result["candidates"] + result["alternatives"]
     assert [p["time"] for p in picks] == [4.25, 18.5]
     assert all(p["signal"] == "speech" and p["start"] <= p["time"] <= p["end"] for p in picks)

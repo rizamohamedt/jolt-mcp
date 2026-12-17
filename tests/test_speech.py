@@ -22,17 +22,17 @@ def test_no_fabricated_onset_for_silence_mid_line_or_clicks():
 
 
 def test_rank_pause_then_voice_and_preserve_timing():
-    prob = [0] * 32 + [0.75] * 32 + [0] * 32 + [1] * 32
+    prob = [0] * 40 + [0.75] * 40 + [0] * 40 + [1] * 40
     picks = starts(prob)
-    assert [p["time"] for p in picks] == [2.976, 0.928]
-    assert [p["score"] for p in picks] == [1, 0.75]
+    assert [p["time"] for p in picks] == [3.84, 1.28]
+    assert [p["score"] for p in picks] == [0.75, 0.73125]
     assert starts(prob, rapid=False) == starts(prob, count=1) == picks[:1]
 
 
 def test_rapid_nms_and_deterministic_ties():
     # Two equal edges 32 frames apart are too close even in rapid mode.
     prob = ([0] * 16 + [1] * 16) * 3
-    assert [p["time"] for p in starts(prob)] == [0.416, 2.464]
+    assert [p["time"] for p in starts(prob)] == [0.512, 2.56]
 
 
 def test_recurrent_state_and_audio_history_reset_on_each_file(monkeypatch):
