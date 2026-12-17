@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 from concurrent.futures import ThreadPoolExecutor
+from importlib.metadata import version
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -26,6 +27,23 @@ from models import (
 )
 from threadpoolctl import threadpool_limits
 
+from jolt import reel, speech
+
+REFERENCE = "jolt speech"
+
+
+def speech_picks(video):
+    brief = reel.Brief(
+        files=[video.name], target_seconds=12, shots=K, rapid=True, speech_starts=True
+    )
+    try:
+        draft = reel.assemble(video.parent, brief)
+    except reel.NoSpeechStarts:
+        return []
+    if draft["notes"] or draft["duration"] > 12:
+        raise RuntimeError(f"{video.name}: unexpected draft {draft['notes']}")
+    return [round(c["time"] * 1000) for c in draft["candidates"]]
+
 
 def run(root, workers, save_features=None):
     clips = prepare(root, workers)
@@ -36,7 +54,9 @@ def run(root, workers, save_features=None):
         with TemporaryDirectory() as tmp:
             source = movie(root, row)
             video = attenuate(source, Path(tmp) / "quiet.mov") if quiet else source
-            return features(video), {**row, "picks_ms": detectors(video)}
+            picks = detectors(video)
+            picks[REFERENCE] = speech_picks(video)
+            return features(video), {**row, "picks_ms": picks}
 
     def checksum(row):
         with movie(root, row).open("rb") as handle:
@@ -76,7 +96,12 @@ def run(root, workers, save_features=None):
         "annotation_sha256": SHA256,
         "attribution": "AVA-Speech labels © Google Inc., CC BY 4.0. Derived onset times.",
         "license": "https://creativecommons.org/licenses/by/4.0/",
-        "versions": versions(),
+        "versions": {
+            **versions(),
+            "onnxruntime": version("onnxruntime"),
+            "silero-vad": speech.MODEL_VERSION,
+        },
+        "vad_sha256": hashlib.sha256(speech.MODEL.read_bytes()).hexdigest(),
         "model_seed": MODEL_SEED,
         "transfer_seed": TRAIN_SEED,
         "train_clips": len(train),
@@ -88,7 +113,7 @@ def run(root, workers, save_features=None):
         "attenuated": attenuated,
         "transfer": transfer,
         "transfer_attenuated": transfer_quiet,
-        "summary": summarize(original),
+        "summary": summarize(original, reference=REFERENCE),
         "quiet_models": curves(attenuated),
         "transfer_models": curves(transfer),
         "transfer_quiet_models": curves(transfer_quiet),
