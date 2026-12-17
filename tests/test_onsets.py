@@ -59,10 +59,15 @@ def test_recording_signs_cancel_within_recording():
         summarize(rows, cluster_key="unknown")
 
 
-def test_lecture_manifest_membership_hashes_and_replay():
-    lectures = runpy.run_path(str(BENCH / "lectures.py"))
-    data = json.loads((BENCH / "onsets.json").read_text())
-    for key, value in lectures["metadata"]().items():
+@pytest.mark.parametrize("name", ["onsets", "audible"])
+def test_lecture_manifest_membership_hashes_and_replay(name, monkeypatch):
+    monkeypatch.syspath_prepend(str(BENCH))
+    import audible
+    import lectures
+
+    dataset = audible if name == "audible" else lectures
+    data = json.loads((BENCH / f"{name}.json").read_text())
+    for key, value in dataset.metadata().items():
         assert data[key] == value
     assert data["speech_version"] == data["k"] == 3
     assert data["vad_sha256"] == hashlib.sha256(speech.MODEL.read_bytes()).hexdigest()
@@ -74,7 +79,7 @@ def test_lecture_manifest_membership_hashes_and_replay():
     assert {r["file"] for r in train}.isdisjoint(r["file"] for r in test)
     clips = sorted(train + test, key=lambda row: row["index"])
     assert len({r["clip_sha256"] for r in clips}) == len(clips)
-    for i, (row, expected) in enumerate(zip(clips, lectures["rows"](), strict=True)):
+    for i, (row, expected) in enumerate(zip(clips, dataset.rows(), strict=True)):
         assert row["index"] == i
         assert {k: row[k] for k in expected} == expected
         assert len(bytes.fromhex(row["clip_sha256"])) == 32
@@ -103,6 +108,51 @@ def test_lecture_manifest_membership_hashes_and_replay():
             assert "review_ms" not in row
             assert row["picks_ms"].keys() == methods
             for picks in row["picks_ms"].values():
-                assert len(picks) <= 3 and all(0 <= t < lectures["LENGTH"] for t in picks)
+                assert len(picks) <= 3 and all(0 <= t < lectures.LENGTH for t in picks)
     assert data["summary"] == summarize(test, reference="jolt speech", cluster_key="file")
     assert data["quiet_models"] == stats["curves"](data["attenuated"])
+
+
+def test_independent_recordings_and_selection(monkeypatch):
+    monkeypatch.syspath_prepend(str(BENCH))
+    import audible
+    import lectures
+
+    prior = json.loads((BENCH / "onsets.json").read_text())
+    new = json.loads((BENCH / "audible.json").read_text())
+    assert prior["train"] == new["train"]
+    sources = audible.sources()
+    assert len({r["video_url"] for r in sources}) == len(sources) == 36
+    assert {r["video_url"] for r in sources}.isdisjoint(
+        r["video_url"] for r in prior["test"] + prior["train"]
+    )
+    for src in sources:
+        windows = [r for r in new["test"] if r["file"] == src["file"]]
+        times = src["onsets_ms"]
+        chosen = lectures.windows(src["file"], times, audible.LENGTH)
+        assert len(windows) == len(chosen)
+        end = 0
+        for row, expected in zip(windows, chosen, strict=True):
+            start = row["start_ms"] - src["offset_ms"]
+            assert end <= start == expected["start_ms"] <= audible.LENGTH - lectures.LENGTH
+            end = start + lectures.LENGTH
+            assert [t - start for t in times if start <= t < end] == row["truth_ms"]
+            a, b, c = row["truth_ms"]
+            assert 1000 <= a < b < c <= 35000
+
+
+def test_replayed_counts_in_the_guide():
+    readme = (BENCH.parent / "README.md").read_text().replace("**", "")
+    for name in ("onsets", "audible"):
+        data = json.loads((BENCH / f"{name}.json").read_text())
+        models = data["summary"]["models"]
+        fitted = max(("logistic", "mlp", "extra trees"), key=lambda key: models[key]["hits"])
+        line = next(s for s in readme.splitlines() if f"](benchmarks/{name}.md) |" in s)
+        for key in ("jolt speech", "speech v2", "speech v1", fitted):
+            metric = models[key]
+            assert f"{metric['hits']} / {metric['labels']} ({metric['recall']:.2%})" in line
+    replay = json.loads((BENCH / "regression.json").read_text())
+    for name, entry in replay["corpora"].items():
+        metric = entry["test"]["summary"]["models"]["v3"]
+        line = next(s for s in readme.splitlines() if f"](benchmarks/{name}.md) |" in s)
+        assert f"{metric['hits']} / {metric['labels']} ({metric['recall']:.2%})" in line

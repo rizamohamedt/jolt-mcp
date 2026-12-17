@@ -77,3 +77,52 @@ def test_film_error_attribution(monkeypatch):
     assert report["other_hits"] == report["inside_speech"] == 1
     assert report["false_picks"] == 2
     assert misses.assignment([510, 1100], [490, 520]) == (1, None)
+
+
+def test_all_seconds_and_every_start_count_once(monkeypatch):
+    monkeypatch.syspath_prepend(str(BENCH))
+    import audible
+    import continuous
+
+    data = load("continuous")
+    rows = data["test"]
+    assert data["k"] == 3 and data["tolerance_ms"] == 500
+    assert data["annotation_sha256"] == audible.metadata()["annotation_sha256"]
+    assert len(rows) == 108
+    for source in audible.sources():
+        batch = [row for row in rows if row["file"] == source["file"]]
+        offsets = [row["start_ms"] - source["offset_ms"] for row in batch]
+        assert offsets == [0, 36000, 72000]
+        assert [
+            offset + t for offset, row in zip(offsets, batch, strict=True) for t in row["truth_ms"]
+        ] == source["onsets_ms"]
+    for row, expected in zip(rows, continuous.windows(), strict=True):
+        assert all(row[k] == v for k, v in expected.items())
+        assert len(bytes.fromhex(row["clip_sha256"])) == 32
+        assert row["picks_ms"].keys() == {"jolt speech", "speech v2"}
+        for picks in row["picks_ms"].values():
+            assert len(picks) <= 3 and all(0 <= t < 36000 for t in picks)
+    for key, result in continuous.coverage(rows).items():
+        assert result == data[key]
+
+
+def test_missed_lecture_starts_were_outside_the_three_picks(monkeypatch):
+    monkeypatch.syspath_prepend(str(BENCH))
+    import misses
+
+    report = load("audible-misses")
+    remaining = {(r["file"], r["start_ms"], r["missed_ms"]): r for r in report}
+    assert len(remaining) == len(report) == 8
+    for clip in load("audible")["test"]:
+        truth = clip["truth_ms"]
+        picks = clip["picks_ms"]["jolt speech"]
+        for i, chosen in enumerate(misses.assignment(truth, picks)):
+            if chosen is not None:
+                continue
+            error = remaining.pop((clip["file"], clip["start_ms"], truth[i]))
+            ranked = error["ranked_ms"]
+            assert ranked[:3] == picks
+            assert error["clip_sha256"] == clip["clip_sha256"]
+            assert misses.assignment(truth, ranked)[i] + 1 == error["rank"]
+    assert not remaining
+    assert sorted(row["rank"] for row in report) == [4, 4, 4, 4, 5, 5, 6, 6]
