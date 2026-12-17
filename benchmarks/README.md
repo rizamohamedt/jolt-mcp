@@ -1,6 +1,12 @@
 # jolt benchmarks
 
-## local model comparison
+## real movie footage
+
+[find three speech starts](footage.md) in each of 80 held-out movies. extra trees matched 94 of 240 starts, the mlp matched 90, logistic regression matched 83 and jolt rapid matched 51. the three models trained on a separate 80 movies. compare them with the same architectures trained on synthetic clips.
+
+[reproduce the run](footage.md#reproduce-the-run) · [inspect individual predictions](footage.json) · [interactive comparison](https://rizamohamedt.github.io/jolt-mcp/benchmarks/footage/)
+
+## synthetic clips
 
 [compare eight systems](models.md) on 480 synthetic events. jolt rapid found 468, standard spacing found 393 and three locally trained models found 480 each. replaying the same clips at −12 db separated the models. logistic regression kept all 480 hits, extra trees kept 385 and the mlp kept 387.
 

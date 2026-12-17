@@ -157,6 +157,35 @@ with a nonempty `query`, `build_reel` searches existing same-name subtitles such
 
 ## benchmarks
 
+### speech starts in real movies
+
+**extra trees found 94 of 240 starts. jolt rapid found 51.** we trained three local models on 80 [ava-speech](https://sites.research.google/gr/ava/download/) videos, then tested on 80 different videos. each 36-second excerpt has three transitions from non-speech to speech. each system gets three picks. each match must land within ±500 ms. the quieter replay uses the same clips and weights.
+
+| system | hits / 240 | recall | hits at −12 db | area, 0–1 s |
+| --- | ---: | ---: | ---: | ---: |
+| extra trees | 94 | 39.17% | 95 | 0.3674 |
+| mlp | 90 | 37.50% | 83 | 0.3558 |
+| logistic regression | 83 | 34.58% | 83 | 0.3342 |
+| **jolt rapid** | 51 | 21.25% | 46 | 0.1671 |
+| jolt standard | 50 | 20.83% | 44 | 0.1713 |
+| rms peaks | 36 | 15.00% | 36 | 0.1442 |
+| uniform | 21 | 8.75% | 21 | 0.0880 |
+| picture changes | 19 | 7.92% | 19 | 0.0826 |
+
+jolt rapid landed late on 46 of its 51 hits. the median signed error was +260 ms. extra trees had a median signed error of 0 ms on hits. extra trees trained on synthetic clips found 34 starts on the same test footage. the mlp reached its fixed 150-epoch limit before convergence.
+
+this measures where speech begins. jolt ranks moments for editing, so a well-timed reaction can score as a miss. the area column integrates recall over tolerances from 0 to 1 second.
+
+[switch training sets and audio levels](https://rizamohamedt.github.io/jolt-mcp/benchmarks/footage/) · [paired intervals, example and method](benchmarks/footage.md) · [predictions](benchmarks/footage.json)
+
+```sh
+uv run --locked --with scikit-learn==1.7.2 python benchmarks/footage.py --cache build/ava --workers 4
+```
+
+the full run downloads movie excerpts. ffmpeg versions can shift individual picks. to verify both benchmarks from the saved timestamps without downloading video, run `uv run --locked pytest -q tests/test_footage.py tests/test_model_stats.py`.
+
+### synthetic flashes and tones
+
 **how many of three marked moments can each system find?** three local models trained on the same 160 synthetic clips. all eight systems then saw the same 160 held-out clips with three picks each. a hit pairs one pick to one event within ±500 ms. we replayed the test clips at −12 db without refitting.
 
 | method | hits / 480 | recall | hits at −12 db | area, 0–1 s |

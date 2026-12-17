@@ -6,6 +6,8 @@ eight systems get the same 160 synthetic clips. each clip has three marked event
 
 ## held-out results
 
+[see the same systems on real movie footage](footage.md) for speech onset timing and the effect of changing the training data.
+
 160 test recordings, 40 per group, all synthetic. every method used exactly three picks on every clean clip. that makes micro precision equal to recall in this run. “complete” counts clips with three distinct matches. the area column integrates recall over timing tolerances from 0 to 1 second.
 
 | method | hits / 480 | recall at ±500 ms | complete / 160 | median error on hits | area |
