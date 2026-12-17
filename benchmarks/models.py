@@ -89,49 +89,62 @@ def trial(job):
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
         truth = generate(root, seed, group, index)
-        name = "trial.mov"
+        video = root / "trial.mov"
         if quiet:
-            # Keep the video bitstream identical. Only attenuate the PCM track.
-            name = "quiet.mov"
-            subprocess.run(
-                [
-                    "ffmpeg",
-                    "-nostdin",
-                    "-v",
-                    "error",
-                    "-i",
-                    str(root / "trial.mov"),
-                    "-map",
-                    "0:v:0",
-                    "-map",
-                    "0:a:0",
-                    "-c:v",
-                    "copy",
-                    "-c:a",
-                    "pcm_s16le",
-                    "-af",
-                    "volume=-12dB",
-                    str(root / name),
-                ],
-                check=True,
-                timeout=30,
-            )
-        x = features(root / name)
+            video = attenuate(video, root / "quiet.mov")
+        x = features(video)
         if seed == TRAIN_SEED:
-            y = np.min(np.abs(TIMES[:, None] - truth), axis=1) <= 100
-            return x, y
-        picks = {
-            "uniform": [6000, 18000, 30000],
-            "rms": [round(c["time"] * 1000) for c in engine.moments(root, name, K)],
-            "picture": [round(c["time"] * 1000) for c in scene.changes(root, name, K)],
-        }
-        for rapid, label in [(False, "jolt default"), (True, "jolt rapid")]:
-            brief = reel.Brief(files=[name], target_seconds=12, shots=K, visual=True, rapid=rapid)
-            draft = reel.assemble(root, brief)
-            if draft["notes"] or draft["duration"] > 12:
-                raise RuntimeError(f"{group} {index}: unexpected draft {draft['notes']}")
-            picks[label] = [round(c["time"] * 1000) for c in draft["candidates"]]
+            return x, targets(truth)
+        picks = detectors(video)
     return x, {"group": group, "index": index, "truth_ms": truth, "picks_ms": picks}
+
+
+def targets(truth):
+    return np.min(np.abs(TIMES[:, None] - truth), axis=1) <= 100
+
+
+def attenuate(video, output):
+    """Keep the video bitstream identical. Only attenuate the PCM track."""
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-nostdin",
+            "-v",
+            "error",
+            "-i",
+            str(video),
+            "-map",
+            "0:v:0",
+            "-map",
+            "0:a:0",
+            "-c:v",
+            "copy",
+            "-c:a",
+            "pcm_s16le",
+            "-af",
+            "volume=-12dB",
+            str(output),
+        ],
+        check=True,
+        timeout=30,
+    )
+    return output
+
+
+def detectors(video):
+    root, name = video.parent, video.name
+    picks = {
+        "uniform": [6000, 18000, 30000],
+        "rms": [round(c["time"] * 1000) for c in engine.moments(root, name, K)],
+        "picture": [round(c["time"] * 1000) for c in scene.changes(root, name, K)],
+    }
+    for rapid, label in [(False, "jolt default"), (True, "jolt rapid")]:
+        brief = reel.Brief(files=[name], target_seconds=12, shots=K, visual=True, rapid=rapid)
+        draft = reel.assemble(root, brief)
+        if draft["notes"] or draft["duration"] > 12:
+            raise RuntimeError(f"{name}: unexpected draft {draft['notes']}")
+        picks[label] = [round(c["time"] * 1000) for c in draft["candidates"]]
+    return picks
 
 
 def fit_models(x, y):
@@ -159,6 +172,25 @@ def fit_models(x, y):
     return models
 
 
+def predict(models, inputs, rows):
+    """Apply fixed model weights and the shared peak suppression rule to each clip."""
+    features_test = np.concatenate(inputs)
+    for name, model in models.items():
+        scores = model.predict_proba(features_test)[:, 1].reshape(-1, TICKS)
+        for row, values in zip(rows, scores, strict=True):
+            row["picks_ms"][name] = select(values)
+
+
+def versions():
+    return {
+        "python": platform.python_version(),
+        "ffmpeg": subprocess.check_output(["ffmpeg", "-version"], text=True).split()[2],
+        "numpy": np.__version__,
+        "scipy": scipy.__version__,
+        "scikit-learn": sklearn.__version__,
+    }
+
+
 def run(n, workers):
     def jobs(seed, quiet=False):
         return [(seed, g, i, quiet) for g in GROUPS for i in range(n)]
@@ -170,23 +202,13 @@ def run(n, workers):
 
         def evaluate(quiet):
             inputs, rows = zip(*pool.map(trial, jobs(TEST_SEED, quiet)), strict=True)
-            features_test = np.concatenate(inputs)
-            for name, model in models.items():
-                scores = model.predict_proba(features_test)[:, 1].reshape(-1, TICKS)
-                for row, values in zip(rows, scores, strict=True):
-                    row["picks_ms"][name] = select(values)
+            predict(models, inputs, rows)
             return rows
 
         rows = evaluate(False)
         attenuated = evaluate(True)
     return {
-        "versions": {
-            "python": platform.python_version(),
-            "ffmpeg": subprocess.check_output(["ffmpeg", "-version"], text=True).split()[2],
-            "numpy": np.__version__,
-            "scipy": scipy.__version__,
-            "scikit-learn": sklearn.__version__,
-        },
+        "versions": versions(),
         "train_seed": TRAIN_SEED,
         "test_seed": TEST_SEED,
         "model_seed": MODEL_SEED,
