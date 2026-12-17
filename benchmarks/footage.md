@@ -1,4 +1,6 @@
-# when does speech start?
+# original movie benchmark
+
+this page records the first silero-only detector at [a088f9a](https://github.com/rizamohamedt/jolt-mcp/tree/a088f9a). the [new movie benchmark](fresh.md) compares both versions on different scenes.
 
 **jolt speech found 171 of 240 starts.** extra trees found 94 and jolt rapid found 51. speech mode matched all three starts in 33 of 80 movies. at −12 db it found 169 starts.
 
@@ -119,7 +121,7 @@ that gives 19.45 expected hits out of 240. the **uniform** row uses deterministi
 
 ## how jolt finds the first word
 
-use the [speech brief](../README.md#cut-on-speech-starts) for a dialogue edit. the [detector](../src/jolt/speech.py) streams 16 khz mono pcm into a frozen [silero vad 6.3](https://github.com/snakers4/silero-vad/tree/63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01) on the cpu. it carries 64 samples of context between 512-sample frames and resets the recurrent state for each recording. no transcript is involved.
+in the original run, the [v1 detector](https://github.com/rizamohamedt/jolt-mcp/blob/a088f9a/src/jolt/speech.py) streams 16 khz mono pcm into a frozen [silero vad 6.3](https://github.com/snakers4/silero-vad/tree/63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01) on the cpu. it carries 64 samples of context between 512-sample frames and resets the recurrent state for each recording. no transcript is involved.
 
 let `p` be the speech score every 32 ms. smooth with weights (¼, ½, ¼) and consider rising crossings of 0.5. at each crossing, let B and F be the mean raw scores over the preceding and following n frames, respectively. near a boundary the longer windows use the available frames.
 
@@ -142,7 +144,7 @@ the task favors speech detectors. jolt standard and rapid rank highlights, so a 
 
 ## reproduce the run
 
-from the repository root, put ffmpeg with libx264 and ffprobe on your path and install [uv](https://docs.astral.sh/uv/getting-started/installation/). the first command downloads public movie excerpts from the [cvdf mirror](https://github.com/cvdfoundation/ava-dataset#ava-speech-dataset), fits both sets of models and runs both audio levels. allow several gb for the cache and network transfers. rerunning reuses verified clips.
+from the repository root, put ffmpeg with libx264 and ffprobe on your path and install [uv](https://docs.astral.sh/uv/getting-started/installation/). omit `--fresh` to replay the [v1 ranking rule](speech_compare.py) on the original windows. the first command downloads public movie excerpts from the [cvdf mirror](https://github.com/cvdfoundation/ava-dataset#ava-speech-dataset), fits both sets of models and runs both audio levels. allow several gb for the cache and network transfers. rerunning reuses verified clips.
 
 ```sh
 uv run --locked --extra speech --with scikit-learn==1.7.2 python benchmarks/footage.py --cache build/ava --workers 4 --json > local-footage.json

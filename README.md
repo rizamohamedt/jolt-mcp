@@ -94,7 +94,7 @@ the cli reads json files relative to your **working directory**. media paths res
 
 ### cut on speech starts
 
-for interviews and dialogue, use `speech_starts` to find the first words after a pause. [silero vad](https://github.com/snakers4/silero-vad/tree/v6.3) runs locally on the cpu. the weights ship with jolt. no transcript or api key needed.
+for interviews and dialogue, use `speech_starts` to find the first words after a pause. jolt runs [silero vad](https://github.com/snakers4/silero-vad) and [pyannote segmentation](https://huggingface.co/onnx-community/pyannote-segmentation-3.0) on the cpu. both models ship with jolt. no transcript or api key needed.
 
 from the checkout, point `--root` at a folder containing `interview.mov`. this drafts up to three picks in 12 seconds, with the same settings as the [movie benchmark](#benchmarks).
 
@@ -105,7 +105,7 @@ uv run --locked --extra speech jolt-mcp --root /path/to/media reel speech.json
 
 for codex or claude, replace the git url after `--from` in the [setup command](#connect) with `"jolt-mcp[speech] @ git+https://github.com/rizamohamedt/jolt-mcp.git@main"`, including the quotes. pass the same json as the `build_reel` brief. the v0.3.0 release bundle predates speech mode.
 
-look for `"signal": "speech"` in `candidates`. `time` is the estimated onset. the cut starts earlier to keep the lead-in. speech mode skips picture and volume peaks and can return fewer picks. leave `query` empty. [cli and mcp options](docs/tools.md#find-speech-starts)
+look for `"signal": "speech"` in `candidates`. `time` is the estimated onset. check `alternatives` for up to six more timestamps before rendering. the cut starts earlier to keep the lead-in. speech mode skips picture and volume peaks and can return fewer picks. leave `query` empty. [cli and mcp options](docs/tools.md#find-speech-starts)
 
 ## mcp wire format
 
@@ -152,7 +152,7 @@ the replay above starts at 1.00 s in the source and 3.80 s in the cut. ranges us
 ## how picks become frames
 
 - **[audio](src/jolt/scan.py)** · decode 8 khz mono. split each 100 ms observation into five 20 ms slices and drop the loudest to suppress clicks. score level contrast, onset clusters and changes across eight fft bands against ±8 s of context.
-- **[speech](src/jolt/speech.py)** · every 32 ms, score the transition from a pause to sustained voice activity. move the estimate back 96 ms to account for detector latency. [ranking equation](benchmarks/footage.md#how-jolt-finds-the-first-word).
+- **[speech](src/jolt/speech.py)** · align a streaming detector with a second model that can hear both sides of a pause. rank rises on a 32 ms grid using the previous 1.152 seconds of voice activity. [ranking equation](benchmarks/fresh.md#how-the-detector-works).
 - **[picture](src/jolt/scene.py)** · sample at 2 fps. difference adjacent 64 × 36 frames before pooling into 32 tiles. the score weights mean change at 70% and the four busiest tiles at 30%. a pan can outrank a reaction.
 - **[dialogue](src/jolt/semantic.py)** · a reel query ranks passages of up to four adjacent subtitle cues with bm25, term coverage and phrase matching. [story matching](docs/context.md) groups interruptions, reversals and repeated lines. check both sides of a cross-file exchange.
 - **[timing](src/jolt/planner.py)** · round protected ranges out to 30 fps frames. merge overlapping ranges unless marked for replay. spend spare frames on setup and reaction handles. the duration is a ceiling.
@@ -173,35 +173,28 @@ with a nonempty `query`, `build_reel` searches existing same-name subtitles such
 
 ## benchmarks
 
-### speech starts in real movies
+### speech starts on real footage
 
-**jolt speech found 171 of 240 starts (71.25%).** extra trees found 94 and jolt rapid found 51. on the same clips at −12 db, speech mode found 169. [try it on your footage](#cut-on-speech-starts).
+**182 of 240 starts (75.83%)** on 80 new movie scenes, up 7.92 percentage points from v1 on the same clips. [try speech mode](#cut-on-speech-starts) · [compare all methods](https://rizamohamedt.github.io/jolt-mcp/benchmarks/fresh/)
 
-each of 80 [ava-speech](https://sites.research.google/gr/ava/download/) test movies contributes one 36-second excerpt. each system gets up to three picks. a hit requires a unique match within ±500 ms. area averages recall as the tolerance grows from zero to one second.
+each clip lasts 36 seconds. each method gets up to three picks. a hit pairs one pick with one labeled start within ±500 ms. missing picks still count against recall.
 
-| system | hits / 240 | recall | hits at −12 db | area, 0–1 s |
+| test | clips | jolt speech | speech v1 | best fitted baseline |
 | --- | ---: | ---: | ---: | ---: |
-| **jolt speech** | 171 | 71.25% | 169 | 0.6630 |
-| extra trees | 94 | 39.17% | 95 | 0.3674 |
-| mlp | 91 | 37.92% | 85 | 0.3609 |
-| logistic regression | 83 | 34.58% | 83 | 0.3342 |
-| jolt rapid | 51 | 21.25% | 46 | 0.1671 |
-| jolt standard | 50 | 20.83% | 44 | 0.1713 |
-| rms peaks | 36 | 15.00% | 36 | 0.1442 |
-| uniform | 21 | 8.75% | 21 | 0.0880 |
-| picture changes | 19 | 7.92% | 19 | 0.0826 |
+| [new movie scenes](benchmarks/fresh.md) | 80 | **182 / 240 (75.83%)** | 163 / 240 (67.92%) | extra trees · 97 / 240 (40.42%) |
+| [broadcast · all gaps](benchmarks/broadcast.md) | 106 | **203 / 318 (63.84%)** | 183 / 318 (57.55%) | mlp · 129 / 318 (40.57%) |
+| [broadcast · ≥1 s pauses](benchmarks/pauses.md) | 68 | **158 / 204 (77.45%)** | 139 / 204 (68.14%) | mlp · 59 / 204 (28.92%) |
 
-**why the gap?** rapid looks for highlights. 46 of its 51 hits came after the first word began. speech mode looks for sustained voice after a pause. it landed within 100 ms on 126 starts, up from two for rapid. it used 231 of 240 picks and missed all three starts in four clips.
+**what changed.** jolt combines silero's streaming score with pyannote's view of the audio on both sides of each pause. at −12 db it found 184 movie starts. reviewing up to six additional suggestions on the original soundtrack raises recall to 87.50% with 34.54% precision. the table counts only the first three. most of the improvement came from scenes with music or noise.
 
-**how fair is the comparison?** extra trees, logistic regression and the mlp trained on 80 other movies. jolt speech uses a pretrained local [silero vad](https://github.com/snakers4/silero-vad) with a different training budget. the test split is the same one used in the earlier comparison. this measures speech timing. it says nothing about which cut is funnier.
+**what's fresh.** the scenes share no frames with the [original 171 / 240 run](benchmarks/footage.md). 41 of the 80 film ids appear in the ava-avd training split listed by pyannote. [see the 39 remaining films separately](benchmarks/fresh.md#how-fresh-are-these-scenes). the two broadcast tests use audio from voxconverse and share 64 recordings. their scores stay separate. pretrained detectors and locally fitted baselines have different training budgets.
 
-[switch training sets and audio levels](https://rizamohamedt.github.io/jolt-mcp/benchmarks/footage/) · [paired intervals, example and method](benchmarks/footage.md) · [predictions](benchmarks/footage.json)
+[all movie predictions](benchmarks/fresh.json) · [broadcast predictions](benchmarks/broadcast.json) · [pause predictions](benchmarks/pauses.json) · [reproduce the run](benchmarks/fresh.md#reproduce)
 
 ```sh
-uv run --locked --extra speech --with scikit-learn==1.7.2 python benchmarks/footage.py --cache build/ava --workers 4
+python3 benchmarks/review.py benchmarks/fresh.json benchmarks/broadcast.json benchmarks/pauses.json
+uv run --locked pytest -q tests/test_new_scenes.py tests/test_footage.py tests/test_model_stats.py
 ```
-
-the full run downloads movie excerpts. ffmpeg versions can shift individual picks. to verify both benchmarks from the saved timestamps without downloading video, run `uv run --locked pytest -q tests/test_footage.py tests/test_model_stats.py`.
 
 ### synthetic flashes and tones
 

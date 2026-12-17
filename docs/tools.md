@@ -103,7 +103,7 @@ uv run --frozen jolt-mcp --root MEDIA reel brief.json > draft.json
 
 ### Find speech starts
 
-Use `speech_starts=true` to find where someone begins speaking or resumes after a pause. Jolt runs the bundled, frozen Silero VAD 6.3 weights on your CPU with the optional ONNX Runtime. Once the dependencies are installed, detection works offline without a separate model download or transcription.
+Use `speech_starts=true` to find where someone begins speaking or resumes after a pause. Jolt combines two bundled models on your CPU, [Silero VAD 6.3](https://github.com/snakers4/silero-vad) and [pyannote segmentation 3.0](https://huggingface.co/onnx-community/pyannote-segmentation-3.0). Both use the optional ONNX Runtime. Once the dependencies are installed, detection works offline without a separate model download or transcription.
 
 From a checkout, get up to three timestamps for one recording. Replace `MEDIA` with your media folder.
 
@@ -118,6 +118,7 @@ For MCP, start the server with `uv run --locked --extra speech jolt-mcp --root M
 ```
 
 - **Spacing.** The detector keeps starts from the same recording at least four seconds apart, or 1.2 seconds with `rapid=true`. `find_moments` always uses four seconds. Rapid mode defaults to off for `build_reel` and on for `render_comedy`.
+- **Review.** Inspect `candidates` for the selected timestamps and `alternatives` for up to six extra suggestions. With the three-shot brief above, this gives you at most nine starts to check. Only the selected picks go into the draft. [See how many more starts the alternatives recover](../benchmarks/fresh.md#reviewing-more-candidates).
 - **Selection.** Leave `query` empty. Speech mode overrides `visual` and can return fewer picks than requested. If it finds no starts, Jolt reports that and stops. You can still burn in existing subtitles with `finish.captions`.
 
 Speech mode is off by default. The CLI also accepts `--speech-starts` on `reel` and `comedy`.

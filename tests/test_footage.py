@@ -95,7 +95,7 @@ def test_published_footage_results_replay_from_predictions():
     assert stats["curves"](data["transfer_attenuated"]) == data["transfer_quiet_models"]
 
 
-def test_readme_counts_match_both_gains():
+def test_archived_report_counts_match_both_gains():
     data = json.loads((BENCHMARKS / "footage.json").read_text())
     names = {
         "logistic": "logistic regression",
@@ -110,5 +110,5 @@ def test_readme_counts_match_both_gains():
         hits = values["hits"]
         quiet = data["quiet_models"][key]["hits"]
         prefix = f"| {label} | {hits} | {values['recall']:.2%} | {quiet} |"
-        assert prefix in readme
         assert prefix in report
+    assert "171 / 240" in readme and "benchmarks/footage.md" in readme

@@ -1,12 +1,12 @@
 # jolt benchmarks
 
-## real movie footage
+## real footage
 
-[jolt speech found 171 of 240 starts](footage.md) across 80 movies at ±500 ms. the pretrained local detector scored 169 hits when the soundtrack dropped by 12 db. jolt rapid found 51 at the original gain. extra trees led the three models fitted on a separate 80 movies with 94 hits.
+[jolt speech](fresh.md) matched 182 of 240 starts on 80 new movie scenes at ±500 ms. [the previous detector](footage.md) matched 163 on those same scenes. the limit is three picks. [see every method and gain](https://rizamohamedt.github.io/jolt-mcp/benchmarks/fresh/).
 
-[try speech mode](../README.md#cut-on-speech-starts) · [see a hit and a miss](footage.md#one-clip-three-starts)
+two audio-only tests use voxconverse recordings. [all gaps](broadcast.md) counts any pause in labeled speech. [one-second pauses](pauses.md) focuses on longer breaks. 64 test recordings appear in both, so keep the results separate.
 
-[reproduce the run](footage.md#reproduce-the-run) · [inspect individual predictions](footage.json) · [interactive comparison](https://rizamohamedt.github.io/jolt-mcp/benchmarks/footage/)
+[reproduce the movie run](fresh.md#reproduce) · [predictions](fresh.json) · [speech setup](../README.md#cut-on-speech-starts)
 
 ## synthetic clips
 
