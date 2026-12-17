@@ -27,6 +27,8 @@
         "--isolated",
         "--frozen",
         "--no-dev",
+        "--extra",
+        "speech",
         "src/server.py",
         "--root",
         "${user_config.media_directory}"

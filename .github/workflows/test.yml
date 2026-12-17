@@ -26,5 +26,7 @@ jobs:
       - run: uv run --frozen ruff check .
       - run: uv run --frozen ruff format --check .
       - run: uv run --frozen pytest -q
+      - name: Load the packaged speech detector on CPU
+        run: uv run --locked --extra speech pytest -q tests/test_speech.py
       - name: Fit and score a small batch of synthetic clips
         run: uv run --locked --with scikit-learn==1.7.2 python benchmarks/models.py --smoke

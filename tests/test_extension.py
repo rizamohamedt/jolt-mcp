@@ -13,9 +13,9 @@ def test_bundle_reproducible_and_complete(tmp_path):
         shutil.copy(root / name, tmp_path)
     shutil.copytree(root / "extension", tmp_path / "extension")
     source = root / "src" / "jolt"
-    files = sorted(p for p in source.iterdir() if p.suffix in {".py", ".html", ".swift"}) + sorted(
-        (source / "fonts").iterdir()
-    )
+    files = sorted(p for p in source.iterdir() if p.suffix in {".py", ".html", ".swift"})
+    for folder in ("fonts", "data"):
+        files.extend(sorted((source / folder).iterdir()))
     (tmp_path / "src" / "jolt").mkdir(parents=True)
     for path in files:
         (tmp_path / path.relative_to(root)).parent.mkdir(parents=True, exist_ok=True)
@@ -30,4 +30,6 @@ def test_bundle_reproducible_and_complete(tmp_path):
             assert bundle.read(path.relative_to(root).as_posix()) == path.read_bytes()
         manifest = json.loads(bundle.read("manifest.json"))
         assert manifest["server"]["entry_point"] in bundle.namelist()
+        args = manifest["server"]["mcp_config"]["args"]
+        assert args[args.index("--extra") + 1] == "speech"
         assert manifest["version"] in bundle.read("src/jolt/review.html").decode()
