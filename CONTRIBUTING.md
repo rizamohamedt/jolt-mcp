@@ -42,3 +42,14 @@ uv build --wheel
 uv run --frozen python extension/build.py
 uv run --frozen python extension/verify.py
 ```
+
+## Documentation site
+
+The site builds the [guide](README.md) and [tool explorer](website/calls.json) from Markdown, the live FastMCP tool definitions and checked example arguments. When adding a tool, add an example keyed by its name. Use files from the [five-second example](examples/first_cut.py) where possible.
+
+```sh
+uv run --locked --with markdown-it-py==4.0.0 python website/build.py
+python3 website/check.py
+```
+
+The build reads the audio in `docs/codex.mp4` to draw the timeline. Serve `build/site` at `/jolt-mcp/` to preview it. The [Pages workflow](.github/workflows/pages.yml) validates links, the sitemap and input schemas before publishing from `main`.
