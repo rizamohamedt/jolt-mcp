@@ -102,7 +102,7 @@ def test_seek_retries_and_cache(monkeypatch, tmp_path):
 
     monkeypatch.setattr(lectures.subprocess, "run", download)
     monkeypatch.setattr(lectures.time, "sleep", lambda duration: None)
-    monkeypatch.setattr(lectures, "_validate", lambda path: path.read_bytes())
+    monkeypatch.setattr(lectures, "_validate", lambda path, seconds: path.read_bytes())
     path = lectures.fetch(row, tmp_path)
     assert lectures.fetch(row, tmp_path) == path
     assert path.read_bytes() == b"media"

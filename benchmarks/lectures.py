@@ -76,7 +76,11 @@ def select_windows(name, intervals):
             pauses[start] = start - last
         last = max(end, last)
 
-    times = list(pauses)
+    return windows(name, list(pauses), last, pauses)
+
+
+def windows(name, times, last, pauses=None):
+    """Choose disjoint 36 s windows given ordered recording-relative labels."""
     candidates = []
     for start in range(0, last - LENGTH + 1, 1000):
         end = start + LENGTH
@@ -92,7 +96,7 @@ def select_windows(name, intervals):
                 {
                     "start_ms": start,
                     "onsets_ms": picks,
-                    "pauses_ms": [pauses[t] for t in picks],
+                    **({"pauses_ms": [pauses[t] for t in picks]} if pauses is not None else {}),
                 }
             )
             if len(chosen) == LIMIT:
@@ -168,7 +172,7 @@ def rows():
     return result
 
 
-def _validate(path):
+def _validate(path, seconds=36):
     details = subprocess.check_output(
         [
             "ffprobe",
@@ -184,11 +188,13 @@ def _validate(path):
     )
     video, audio = json.loads(details)["streams"]
     if (
-        (video["width"], video["height"], int(video["nb_frames"])) != (320, 180, 360)
+        (video["width"], video["height"], int(video["nb_frames"])) != (320, 180, seconds * 10)
         or (audio["codec_name"], audio["channels"], int(audio["sample_rate"]))
         != ("pcm_s16le", 1, 16000)
-        or int(audio["nb_frames"]) != 576000
-        or any(float(s["duration"]) != 36 or float(s["start_time"]) != 0 for s in (video, audio))
+        or int(audio["nb_frames"]) != seconds * 16000
+        or any(
+            float(s["duration"]) != seconds or float(s["start_time"]) != 0 for s in (video, audio)
+        )
     ):
         raise ValueError(f"Incomplete lecture clip {path}")
 
@@ -207,9 +213,15 @@ def fetch(row, cache: Path) -> Path:
     ):
         raise ValueError("Unexpected lecture source")
     target = cache / f"mit_{row['file'].replace('/', '_')}_{start}.mov"
+    return extract(url, start, target)
+
+
+def extract(url, start, target, seconds=36):
+    """Decode fixed-length media without padding missing frames or short files."""
+    cache = target.parent
     cache.mkdir(parents=True, exist_ok=True)
     if target.is_file():
-        _validate(target)
+        _validate(target, seconds)
         return target
 
     for attempt in range(4):
@@ -223,14 +235,13 @@ def fetch(row, cache: Path) -> Path:
                         "-v",
                         "error",
                         "-xerror",
-                        "-rw_timeout",
-                        "30000000",
+                        *(["-rw_timeout", "30000000"] if isinstance(url, str) else []),
                         "-ss",
                         str(start // 1000),
                         "-i",
                         url,
                         "-t",
-                        "36",
+                        str(seconds),
                         "-map",
                         "0:v:0",
                         "-map",
@@ -256,9 +267,9 @@ def fetch(row, cache: Path) -> Path:
                         str(path),
                     ],
                     check=True,
-                    timeout=120,
+                    timeout=180,
                 )
-                _validate(path)
+                _validate(path, seconds)
                 path.replace(target)
                 return target
         except (subprocess.SubprocessError, ValueError):

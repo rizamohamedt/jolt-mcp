@@ -21,12 +21,12 @@ from jolt import speech
 REFERENCE = "jolt speech"
 
 
-def _clips():
+def _clips(dataset=lectures):
     """Index every frozen window before training and reject recording leakage."""
     clips = []
     splits = {}
     starts = {}
-    for index, row in enumerate(lectures.rows()):
+    for index, row in enumerate(dataset.rows()):
         file, start, split = row["file"], row["start_ms"], row["split"]
         if splits.setdefault(file, split) != split:
             raise ValueError(f"{file} occurs in both splits")
@@ -47,9 +47,9 @@ def _checksum(path):
         return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
-def run(root, workers):
+def run(root, workers, dataset=lectures):
     root.mkdir(exist_ok=True, parents=True)
-    clips = _clips()
+    clips = _clips(dataset)
     train = [row for row in clips if row["split"] == "train"]
     test = [row for row in clips if row["split"] == "test"]
 
@@ -68,7 +68,7 @@ def run(root, workers):
             return models.features(video), record
 
     with ThreadPoolExecutor(max_workers=workers) as pool, threadpool_limits(limits=1):
-        paths = list(pool.map(lambda row: lectures.fetch(row, root), clips))
+        paths = list(pool.map(lambda row: dataset.fetch(row, root), clips))
         for row, sha in zip(clips, pool.map(_checksum, paths), strict=True):
             row["clip_sha256"] = sha
         if len({row["clip_sha256"] for row in clips}) != len(clips):
@@ -87,7 +87,7 @@ def run(root, workers):
         attenuated = evaluate(True)
 
     return {
-        **lectures.metadata(),
+        **dataset.metadata(),
         "versions": {
             **models.versions(),
             "onnxruntime": version("onnxruntime"),
@@ -113,8 +113,18 @@ def main():
     parser.add_argument("--cache", type=Path, required=True, help="directory for lecture excerpts")
     parser.add_argument("--workers", type=int, choices=range(1, 11), default=4)
     parser.add_argument("--json", action="store_true", help="save all predictions to stdout")
+    parser.add_argument(
+        "--audible",
+        action="store_true",
+        help="use the independently timed computer science footage",
+    )
     args = parser.parse_args()
-    data = run(args.cache.resolve(), args.workers)
+    if args.audible:
+        import audible
+
+        data = run(args.cache.resolve(), args.workers, audible)
+    else:
+        data = run(args.cache.resolve(), args.workers)
     if args.json:
         print(json.dumps(data, indent=2, allow_nan=False))
         return
