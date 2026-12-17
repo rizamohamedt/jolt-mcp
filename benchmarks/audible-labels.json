@@ -1,0 +1,724 @@
+{
+  "dataset": "MIT OpenCourseWare 6.006 and 6.0001",
+  "attribution": "Erik Demaine and Srini Devadas (6.006), Ana Bell, Eric Grimson and John Guttag (6.0001), MIT OpenCourseWare. Training excerpts from David Jerison (18.01).",
+  "license": "CC BY-NC-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+  "annotations": "one listening pass with waveform or spectrogram checks, independent of predictions. count all speakers including fillers after at least 1000 ms without speech. exclude breaths, coughs and board noise. onset times are relative to the 108 s excerpt, approximate to 50 ms.",
+  "selection": "audible.py chooses a 108 s span in each lecture by hash. lectures.windows chooses disjoint 36 s windows on a one-second grid. exactly three starts, one-second margins. train on the calculus windows in lectures-manifest.json.",
+  "gap_ms": 1000,
+  "sources": [
+    {
+      "file": "algo-01",
+      "page": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-1-algorithmic-thinking-peak-finding/",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec01_300k.mp4",
+      "offset_ms": 798000,
+      "onsets_ms": [
+        12750,
+        33450,
+        48500,
+        67500,
+        93550
+      ],
+      "notes": "Quiet fillers near 40 and 67.5 s counted as speech."
+    },
+    {
+      "file": "algo-02",
+      "page": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-2-models-of-computation-document-distance/",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec02_300k.mp4",
+      "offset_ms": 1015000,
+      "onsets_ms": [
+        11050,
+        44900,
+        47750,
+        58500,
+        76400,
+        96100
+      ],
+      "notes": "Pauses before 22.15, 31.6 and 38.75 s judged just under a second."
+    },
+    {
+      "file": "algo-03",
+      "page": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-3-insertion-sort-merge-sort/",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec03_300k.mp4",
+      "offset_ms": 1625000,
+      "onsets_ms": [
+        2100,
+        4250,
+        8250,
+        11650,
+        16100,
+        19650,
+        26150,
+        33600,
+        37400,
+        43250,
+        44700,
+        47950,
+        56050,
+        63650,
+        66650,
+        69750,
+        77800,
+        91450
+      ],
+      "notes": "Pause before 52.2 s judged slightly under a second."
+    },
+    {
+      "file": "algo-04",
+      "page": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-4-heaps-and-heap-sort/",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec04_300k.mp4",
+      "offset_ms": 1593000,
+      "onsets_ms": [
+        11550,
+        65900,
+        78850
+      ],
+      "notes": "Distant audience speech. Pauses before 13.5, 21.5, 23.1 and 28.85 s judged just under 1 s. Laughter excluded."
+    },
+    {
+      "file": "algo-05",
+      "page": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-5-binary-search-trees-bst-sort/",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec05_300k.mp4",
+      "offset_ms": 626000,
+      "onsets_ms": [
+        2650,
+        4450,
+        26600,
+        84400
+      ],
+      "notes": "Faint voices around 6–7 s bridge the pause. Gaps before 69.35 and 103.8 s just under a second."
+    },
+    {
+      "file": "algo-06",
+      "page": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-6-avl-trees-avl-sort/",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec06_300k.mp4",
+      "offset_ms": 740000,
+      "onsets_ms": [
+        16650,
+        33650,
+        45900,
+        53800,
+        60650,
+        77700,
+        83750,
+        86100
+      ],
+      "notes": "Near-threshold gaps before 43.6, 55.5 and 57.25 s excluded."
+    },
+    {
+      "file": "algo-07",
+      "page": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-7-counting-sort-radix-sort-lower-bounds-for-sorting/",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec07_300k.mp4",
+      "offset_ms": 1166000,
+      "onsets_ms": [
+        4750,
+        14350,
+        29350,
+        33750,
+        38500,
+        49650,
+        51800,
+        54250,
+        57100,
+        61300,
+        101600
+      ],
+      "notes": "Board movement masks the gap before 44.5 s. That pause and those before 46.1, 93.1 and 105.9 s sounded slightly short."
+    },
+    {
+      "file": "algo-08",
+      "page": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-8-hashing-with-chaining/",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec08_300k.mp4",
+      "offset_ms": 324000,
+      "onsets_ms": [
+        3150,
+        6700,
+        18550,
+        35200,
+        41350,
+        51200,
+        56150,
+        59100,
+        61600,
+        63850,
+        67350
+      ],
+      "notes": "Gaps before 13.1, 28.4, 30.4 and 79.7 s judged just short. Cough excluded near 51 s."
+    },
+    {
+      "file": "algo-09",
+      "page": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-9-table-doubling-karp-rabin/",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec09_300k.mp4",
+      "offset_ms": 1700000,
+      "onsets_ms": [
+        3750,
+        12600,
+        27050,
+        33050,
+        35350,
+        53500,
+        73550,
+        76600,
+        80100,
+        84300,
+        90650,
+        94450,
+        103250,
+        105850
+      ],
+      "notes": "Distant sound near 93 s heard as cough. Excluded short gaps before 46.8, 49.4 and 67 s."
+    },
+    {
+      "file": "algo-10",
+      "page": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-10-open-addressing-cryptographic-hashing/",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec10_300k.mp4",
+      "offset_ms": 402000,
+      "onsets_ms": [
+        2350,
+        6450,
+        16450,
+        20000,
+        22300,
+        24100,
+        31250,
+        40650,
+        46150,
+        62000,
+        63500,
+        67850,
+        82750,
+        85950,
+        90550,
+        104400
+      ],
+      "notes": "Excluded a distant cough near 15 s. Pause before 63.5 s borderline, included."
+    },
+    {
+      "file": "algo-11",
+      "page": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-11-integer-arithmetic-karatsuba-multiplication/",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec11_300k.mp4",
+      "offset_ms": 841000,
+      "onsets_ms": [
+        1000,
+        10450,
+        12400,
+        19650,
+        58450,
+        67100,
+        82200,
+        98850,
+        102100
+      ],
+      "notes": "Initial start borderline. Counted a distant voice at 10.45 s and excluded laughter near 101 s."
+    },
+    {
+      "file": "algo-12",
+      "page": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-12-square-roots-newtons-method/",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec12_300k.mp4",
+      "offset_ms": 1185000,
+      "onsets_ms": [
+        16300,
+        21400,
+        24950,
+        36050,
+        37850,
+        45050,
+        47500,
+        52150,
+        54800,
+        56150
+      ],
+      "notes": "Included the near-second pause at 56.15 s. Excluded the shorter pause before 103.3 s."
+    },
+    {
+      "file": "algo-13",
+      "page": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-13-breadth-first-search-bfs/",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec13_300k.mp4",
+      "offset_ms": 1443000,
+      "onsets_ms": [
+        7500,
+        9650,
+        21200,
+        26750,
+        34950,
+        51250,
+        60350,
+        67100,
+        90600
+      ],
+      "notes": "Near cutoff at 67.1 s and 77.3 s. Counted the former only."
+    },
+    {
+      "file": "algo-14",
+      "page": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-14-depth-first-search-dfs-topological-sort/",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec14_300k.mp4",
+      "offset_ms": 1597000,
+      "onsets_ms": [
+        7200,
+        17050,
+        22450,
+        53050,
+        56450,
+        78100,
+        85350,
+        89000,
+        93800,
+        97550,
+        104950
+      ],
+      "notes": "Two short fillers counted after 84 s. Laughter around 91 s excluded."
+    },
+    {
+      "file": "algo-15",
+      "page": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-15-single-source-shortest-paths-problem/",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec15_300k.mp4",
+      "offset_ms": 1111000,
+      "onsets_ms": [
+        14000,
+        35100,
+        39200,
+        42900,
+        74500,
+        84700,
+        90500,
+        100000,
+        103100,
+        105500
+      ],
+      "notes": "Brief squeak around 84 s excluded. Borderline pauses at 49.15 and 105.5 s. Counted the latter."
+    },
+    {
+      "file": "algo-16",
+      "page": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-16-dijkstra/",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec16_300k.mp4",
+      "offset_ms": 1173000,
+      "onsets_ms": [
+        3750,
+        8800,
+        22100,
+        28000,
+        30300,
+        32450,
+        43950,
+        46150,
+        59900,
+        76200,
+        78350,
+        84000,
+        91300,
+        104250,
+        105850
+      ],
+      "notes": "Two close calls at 82.85 and 84 s. Only the second pause appears to reach 1 s."
+    },
+    {
+      "file": "algo-17",
+      "page": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-17-bellman-ford/",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec17_300k.mp4",
+      "offset_ms": 1915000,
+      "onsets_ms": [
+        5400,
+        12800,
+        22050,
+        29350,
+        37400,
+        45500,
+        48500,
+        51150,
+        97500,
+        99200
+      ],
+      "notes": "First voice at 0.95 s. Counted filler near 97.5 s amid rustling. Gaps near 61.55 and 87.7 s just short."
+    },
+    {
+      "file": "algo-18",
+      "page": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-18-speeding-up-dijkstra/",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec18_300k.mp4",
+      "offset_ms": 232000,
+      "onsets_ms": [
+        18650,
+        33100,
+        36050,
+        38700,
+        45600,
+        49950,
+        52800,
+        67100,
+        71650,
+        79500,
+        82000,
+        89950,
+        94500,
+        96500,
+        99150,
+        103450
+      ],
+      "notes": "Short high sound at 18.2 s excluded. Borderline gaps near 36, 71.65 and 103.45 s."
+    },
+    {
+      "file": "algo-19",
+      "page": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-19-dynamic-programming-i-fibonacci-shortest-paths/",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec19_300k.mp4",
+      "offset_ms": 388000,
+      "onsets_ms": [
+        11250,
+        21600,
+        41650,
+        43650,
+        56850,
+        59350,
+        67800,
+        69750,
+        87200,
+        105100
+      ],
+      "notes": "Excluded cough near 80 s. Faint audience sound before 107 s puts the last gap just under cutoff."
+    },
+    {
+      "file": "algo-20",
+      "page": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-20-dynamic-programming-ii-text-justification-blackjack/",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec20_300k.mp4",
+      "offset_ms": 1867000,
+      "onsets_ms": [
+        3550,
+        10100,
+        11300,
+        21100,
+        26450,
+        28050,
+        44800,
+        52050,
+        71600,
+        79950,
+        82550,
+        87600,
+        90800
+      ],
+      "notes": "Counted the close gaps before 3.55 s, 11.3 s and 28.05 s. The pause before 55.9 s sounds just under a second. Excluded writing noises."
+    },
+    {
+      "file": "algo-21",
+      "page": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-21-dp-iii-parenthesization-edit-distance-knapsack/",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec21_300k.mp4",
+      "offset_ms": 1314000,
+      "onsets_ms": [
+        2950,
+        5150,
+        7250,
+        10950,
+        17400,
+        24300,
+        35100,
+        51350,
+        59450,
+        62800,
+        68000,
+        86900,
+        94150,
+        96750,
+        99450,
+        103500
+      ],
+      "notes": "Counted the brief hum at 10.95 s, the borderline pause before 24.3 s and the hesitation at 35.1 s. Excluded board noises and shorter gaps before 65.05 s and 106.45 s."
+    },
+    {
+      "file": "algo-22",
+      "page": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-22-dp-iv-guitar-fingering-tetris-super-mario-bros/",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec22_300k.mp4",
+      "offset_ms": 1641000,
+      "onsets_ms": [
+        2750,
+        8550,
+        15850,
+        31450,
+        39150,
+        83300
+      ],
+      "notes": "Included the first voiced hesitation and a whispered count near 83.3 s. Guitar chords are non-speech. The breaks before 4.5 s and 10.15 s sound just short of one second."
+    },
+    {
+      "file": "algo-23",
+      "page": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-23-computational-complexity/",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec23_300k.mp4",
+      "offset_ms": 1525000,
+      "onsets_ms": [
+        22200,
+        26250,
+        28800,
+        31800,
+        36850,
+        45550,
+        88300
+      ],
+      "notes": "Counted a short filler at 26.25 s. The gap around 14 s is borderline short. Board tapping continues for most of the gap before 88.3 s."
+    },
+    {
+      "file": "algo-24",
+      "page": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-24-topics-in-algorithms-research/",
+      "video_url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec24_300k.mp4",
+      "offset_ms": 1226000,
+      "onsets_ms": [
+        2150,
+        3950,
+        7850,
+        11750,
+        15100,
+        22050,
+        24250,
+        27950,
+        32850,
+        36350,
+        41850,
+        50450,
+        52050,
+        68700,
+        75100,
+        82100,
+        87850,
+        90000,
+        95450,
+        98600,
+        101850,
+        104450
+      ],
+      "notes": "Many short fragments between taps. Gaps before 24.25 s and 87.85 s are near one second. Excluded slightly shorter pauses before 44.5 s and 85.95 s."
+    },
+    {
+      "file": "cs-01",
+      "page": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-1-what-is-computation/",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_01_300k.mp4",
+      "offset_ms": 991000,
+      "onsets_ms": [
+        14850,
+        19450,
+        34000,
+        45200,
+        51400,
+        53200,
+        60500,
+        63650,
+        68950,
+        75300,
+        78650,
+        81550,
+        89500,
+        95950
+      ],
+      "notes": "Counted the narrow gaps before 78.65 and 95.95 s. Excluded a cough near 43 s and audible breaths."
+    },
+    {
+      "file": "cs-02",
+      "page": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-2-branching-and-iteration/",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_02_300k.mp4",
+      "offset_ms": 326000,
+      "onsets_ms": [
+        20950,
+        22150,
+        25250,
+        36650,
+        61650,
+        69800,
+        77550,
+        80500,
+        88750,
+        93000,
+        95050,
+        102800,
+        104550
+      ],
+      "notes": "Counted the quiet acknowledgement near 93 s. Pauses before 11.2, 16 and 53 s sound just under a second."
+    },
+    {
+      "file": "cs-03",
+      "page": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-3-string-manipulation-guess-and-check-approximations-bisection/",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_03_300k.mp4",
+      "offset_ms": 1807000,
+      "onsets_ms": [
+        10700,
+        13750,
+        18200,
+        31450,
+        39000,
+        42000,
+        50050,
+        62950,
+        64700,
+        68500,
+        81250,
+        85550,
+        96350,
+        100850
+      ],
+      "notes": "Pauses before 56.25 and 71.05 s appeared just short. Counted the soft interjection at 81.25 s."
+    },
+    {
+      "file": "cs-04",
+      "page": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-4-decomposition-abstraction-and-functions/",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_04_300k.mp4",
+      "offset_ms": 1932000,
+      "onsets_ms": [
+        16950,
+        21400,
+        35700,
+        41250,
+        43700,
+        51650,
+        57650,
+        63650,
+        77350
+      ],
+      "notes": "Gaps before 51.65 and 57.65 s narrowly qualify. The weak interjection at 92.6 s splits a gap."
+    },
+    {
+      "file": "cs-05",
+      "page": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-5-tuples-lists-aliasing-mutability-and-cloning/",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_05_300k.mp4",
+      "offset_ms": 1207000,
+      "onsets_ms": [
+        7450,
+        19000,
+        39650,
+        47000,
+        55000,
+        56300,
+        63450,
+        77250,
+        93700,
+        95400
+      ],
+      "notes": "Counted a very quiet spoken aside at 55 s, clearer on amplified replay. Gaps around 63 and 77 s are close to the cutoff."
+    },
+    {
+      "file": "cs-06",
+      "page": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-6-recursion-and-dictionaries/",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_06_300k.mp4",
+      "offset_ms": 948000,
+      "onsets_ms": [
+        6800,
+        8750,
+        11800,
+        15650,
+        19200,
+        31850,
+        35000,
+        37650,
+        41950,
+        59000,
+        63450,
+        66500,
+        73150,
+        82700,
+        89100
+      ],
+      "notes": "Counted the gap before 31.85 s as just over one second. Excluded a cough near 63 s and audience laughter around 80–83 s."
+    },
+    {
+      "file": "cs-07",
+      "page": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-7-testing-debugging-exceptions-and-assertions/",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_07_300k.mp4",
+      "offset_ms": 725000,
+      "onsets_ms": [
+        7300,
+        13550,
+        16750,
+        37300,
+        51950,
+        59300,
+        62050,
+        66750,
+        74150,
+        82400,
+        95700,
+        107400
+      ],
+      "notes": "Counted faint false starts at 16.75 s. Gaps before 4.65, 21.8 and 86.2 s appear just short."
+    },
+    {
+      "file": "cs-08",
+      "page": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-8-object-oriented-programming/",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_08_300k.mp4",
+      "offset_ms": 1045000,
+      "onsets_ms": [
+        5400,
+        9250,
+        54650,
+        62000,
+        69000,
+        83950,
+        90200,
+        96850,
+        100000,
+        105200
+      ],
+      "notes": "Gap before 54.65 s close to 1 s. Counted the distant questioners as speech."
+    },
+    {
+      "file": "cs-09",
+      "page": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-9-python-classes-and-inheritance/",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_09_300k.mp4",
+      "offset_ms": 1662000,
+      "onsets_ms": [
+        22000,
+        32600,
+        42650,
+        59550,
+        65950,
+        76450,
+        106600
+      ],
+      "notes": "Excluded borderline gaps before 5.9 and 52.3 s. Cough excluded near 21 s."
+    },
+    {
+      "file": "cs-10",
+      "page": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-10-understanding-program-efficiency-part-1/",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_10_300k.mp4",
+      "offset_ms": 1138000,
+      "onsets_ms": [
+        1050,
+        30150,
+        36000,
+        52500,
+        62600,
+        67650,
+        70550,
+        91600
+      ],
+      "notes": "Initial gap just over a second. The break near 9 s sounded slightly shorter. Included a pause with a breath near 70 s. Speech resumes at the 36 s boundary."
+    },
+    {
+      "file": "cs-11",
+      "page": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-11-understanding-program-efficiency-part-2/",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_11_300k.mp4",
+      "offset_ms": 621000,
+      "onsets_ms": [
+        5600,
+        18100,
+        22000,
+        32700,
+        52850,
+        57750,
+        64100,
+        66850,
+        73250,
+        82750,
+        88900
+      ],
+      "notes": "Gaps around 21, 32 and 52 s are close to the cutoff. Counted them on the waveform. Breath sounds near 64 and 67 s excluded."
+    },
+    {
+      "file": "cs-12",
+      "page": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-12-searching-and-sorting/",
+      "video_url": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_12_300k.mp4",
+      "offset_ms": 263000,
+      "onsets_ms": [
+        18000,
+        19950,
+        22900,
+        43700,
+        66950,
+        72250
+      ],
+      "notes": "Excluded the cough during the gap before 18 s. Pauses near 50 and 52 s sound just short of one second."
+    }
+  ]
+}
