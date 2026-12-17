@@ -29,8 +29,15 @@ BASE = "/jolt-mcp/"
 HOST = "https://rizamohamedt.github.io"
 REPO = "https://github.com/rizamohamedt/jolt-mcp"
 COMPARISONS = {
-    "benchmarks/footage.md": ("benchmarks/footage/", "real footage"),
-    "benchmarks/models.md": ("benchmarks/models/", "synthetic clips"),
+    f"benchmarks/{name}.md": (f"benchmarks/{name}/", label)
+    for name, label in (
+        ("fresh", "fresh movie scenes"),
+        ("pauses", "broadcast pauses"),
+        ("broadcast", "all broadcast gaps"),
+        ("footage", "original movies"),
+        ("models", "synthetic clips"),
+    )
+    if (ROOT / f"benchmarks/{name}.md").is_file() and (ROOT / f"benchmarks/{name}.json").is_file()
 }
 GUIDES = {
     "README.md": ("guide/", "quickstart"),
@@ -107,12 +114,12 @@ def article(source):
     body = md.renderer.render(tokens, md.options, {})
     if source == "README.md":
         body = "<h1>quickstart</h1>" + body
-    if source in COMPARISONS:
-        intro, heading, rest = body.partition("<h2")
-        body = intro + comparison(source) + heading + rest
     body = body.replace("<table>", '<div class="table"><table>').replace(
         "</table>", "</table></div>"
     )
+    if source in COMPARISONS:
+        intro, heading, rest = body.partition("<h2")
+        body = intro + comparison(source) + heading + rest
     return title, body, "".join(contents)
 
 
@@ -148,6 +155,59 @@ def paired_hits(results):
                         # At most three hits per clip, so a single digit is enough.
                         series[radius] = series.get(radius, "") + str(len(matched))
     return hits
+
+
+def review_table(results):
+    """Score progressively longer review lists separately from the paired comparison."""
+    if "review_ms" not in results["test"][0]:
+        return ""
+    matches = run_path(str(ROOT / "benchmarks/review.py"))["matches"]
+    limits = (3, 6, 9)
+    values = {}
+    for gain, key in (("original", "test"), ("quiet", "attenuated")):
+        clips = results[key]
+        models = results["summary"]["models"] if gain == "original" else results["quiet_models"]
+        primary = models["jolt speech"]
+        for clip in clips:
+            review = clip["review_ms"]
+            if review[:3] != clip["picks_ms"]["jolt speech"] or len(review) > 9:
+                raise ValueError(f"invalid review list for {key} clip {clip['index']}")
+        values[gain] = {}
+        for group, stats in {"": primary, **primary["by_group"]}.items():
+            subset = [c for c in clips if not group or c["group"] == group]
+            values[gain][group] = {}
+            for ms, baseline in stats["by_tolerance"].items():
+                rows = []
+                for limit in limits:
+                    hits = sum(
+                        matches(c["truth_ms"], c["review_ms"][:limit], int(ms)) for c in subset
+                    )
+                    picks = sum(min(limit, len(c["review_ms"])) for c in subset)
+                    labels = baseline["labels"]
+                    if limit == 3 and (hits, picks) != (baseline["hits"], baseline["picks"]):
+                        raise ValueError(f"review scores disagree with {key} at ±{ms} ms")
+                    precision = f"{hits / picks:.2%}" if picks else "–"
+                    rows.append(
+                        [f"{hits} / {labels}", str(picks), f"{hits / labels:.2%}", precision]
+                    )
+                values[gain][group][ms] = rows
+
+    body = []
+    for limit, cells in zip(limits, values["original"][""]["500"], strict=True):
+        row = "".join(f"<td>{cell}</td>" for cell in cells)
+        body.append(f'<tr><th scope="row">{limit}</th>{row}</tr>')
+    return f"""<section class="review" aria-labelledby="review-title"
+               data-review="{escape(json.dumps(values))}">
+        <h2 id="review-title">jolt review only</h2>
+        <p>the chart above stops at three picks per clip. review up to six alternatives
+        to find more starts. precision is the share of reviewed picks that match a start.</p>
+        <table aria-labelledby="review-title review-settings">
+          <caption id="review-settings" aria-live="polite">original · all clips · ±500 ms</caption>
+          <thead><tr><th scope="col">limit</th><th scope="col">hits</th>
+            <th scope="col">picks</th><th scope="col">recall</th><th scope="col">precision</th>
+          </tr></thead><tbody>{"".join(body)}</tbody>
+        </table>
+        </section>"""
 
 
 def comparison(page):
@@ -201,7 +261,8 @@ def comparison(page):
         label = "jolt standard" if name == "jolt default" else name
         pin = ' class="reference"' if name == summary["reference"] else ""
         if not pin:
-            alternatives.append(f'<option value="{len(rows)}">{escape(label)}</option>')
+            selected = " selected" if name == "speech v1" else ""
+            alternatives.append(f'<option value="{len(rows)}"{selected}>{escape(label)}</option>')
         clips = escape(json.dumps(pairs[name]))
         rows.append(f"""<div{pin} data-counts="{escape(json.dumps(counts))}" data-clips="{clips}">
            <span>{escape(label)}</span><meter aria-label="{escape(label)} recall" min="0" max="1" value="{stats["recall"]}"></meter>
@@ -231,7 +292,7 @@ def comparison(page):
         </div>
         {training}
         <a href="{download}" download>download all predictions (.json) ↓</a>
-        </section>"""
+        </section>{review_table(results)}"""
 
 
 def explorer():
@@ -300,8 +361,11 @@ def home():
     bars = "".join(
         f"M{4 * i + 2} {46 - round(43 * v)}v{2 * round(43 * v)}" for i, v in enumerate(levels)
     )
+    movies = (
+        "benchmarks/fresh.md" if "benchmarks/fresh.md" in COMPARISONS else "benchmarks/footage.md"
+    )
     return Template((HERE / "hero.html").read_text()).substitute(
-        wave=f'<path d="{bars}"/>', commands="".join(commands)
+        wave=f'<path d="{bars}"/>', commands="".join(commands), comparison=BASE + PAGES[movies]
     )
 
 

@@ -139,6 +139,18 @@ if (comparison) {
   }
   const paired = document.getElementById('paired');
   const opponent = document.getElementById('opponent');
+  const review = document.querySelector('[data-review]');
+  const scores = review && JSON.parse(review.dataset.review);
+  function updateReview() {
+    const values = scores[gain.value][group.value][radius.value];
+    review.querySelectorAll('tbody tr').forEach((row, i) => {
+      row.querySelectorAll('td').forEach((cell, j) => {
+        cell.textContent = values[i][j];
+      });
+    });
+    review.querySelector('caption').textContent =
+      [gain, group, radius].map(field => field.selectedOptions[0].text).join(' · ');
+  }
   const reference = comparison.querySelector('.reference');
   const clips = new Map(rows.map(row => [row, JSON.parse(row.dataset.clips)]));
   function condition(data) {
@@ -172,6 +184,7 @@ if (comparison) {
   function updateChart(event) {
     pairedResult();
     if (event?.target === opponent) return;
+    if (review && event?.target !== fit) updateReview();
     const query = new URLSearchParams();
     if (gain.value !== 'original') query.set('gain', gain.value);
     if (radius.value !== '500') query.set('radius', radius.value);

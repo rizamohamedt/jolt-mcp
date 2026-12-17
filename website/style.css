@@ -253,11 +253,23 @@ article h1+h2 { margin-top:32px; font-size:26px }
 article p { text-wrap:pretty }
 aside h2 { font-size:15px; letter-spacing:-.015em; margin-bottom:8px }
 summary small,.filter { color:#576274; font:13px/1.55 var(--mono) }
-.compare { padding:24px; border:1px solid var(--line); border-radius:14px; margin:26px 0; font-size:15px }
-.datasets { display:flex; align-items:center; gap:24px; border-bottom:1px solid var(--line); margin:-8px 0 20px }
-.datasets a { padding:9px 0 12px; margin-bottom:-1px; font-size:14px; font-weight:550; color:var(--grey); text-decoration:none; border-bottom:2px solid transparent }
-.datasets a:is(:hover,:focus-visible,[aria-current]) { color:var(--blue) }
-.datasets a[aria-current] { border-color:currentColor }
+.compare { container-type:inline-size; padding:24px; border:1px solid var(--line); border-radius:14px; margin:26px 0; font-size:15px }
+.datasets {
+  display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:4px;
+  background:#f1f4fa; padding:4px; border-radius:11px; margin-bottom:20px;
+}
+.datasets a {
+  display:grid; place-items:center; padding:7px 5px; min-height:44px;
+  font-size:14px; line-height:1.25; font-weight:550; text-align:center; text-wrap:balance;
+  border-radius:8px; color:var(--grey); text-decoration:none;
+}
+.datasets a:is(:hover,:focus-visible) { background:white; color:var(--blue) }
+.datasets a[aria-current] { color:white; background:var(--blue); font-weight:620 }
+@container (max-width:530px) {
+  .datasets { grid-auto-flow:row; grid-template-columns:repeat(2,minmax(0,1fr)); margin-bottom:14px }
+  .datasets a { font-size:13px }
+  .datasets a:last-child:nth-child(odd) { grid-column:1/-1 }
+}
 .selects { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:22px }
 .selects strong { margin-right:auto; font-size:17px }
 .training, #paired:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; padding:16px 0; border-top:1px solid var(--line) }
@@ -279,11 +291,20 @@ summary small,.filter { color:#576274; font:13px/1.55 var(--mono) }
 .bars meter::-moz-meter-bar { background:var(--bar); border-radius:6px }
 .bars .reference meter { --bar:var(--blue) }
 .bars .reference span:first-child,.bars .reference b { color:var(--blue); font-weight:630 }
+.review { padding:18px 22px; border-radius:12px; background:#f6f8fc; font-size:15px }
+.review h2 { font-size:19px; letter-spacing:-.02em }
+.review p { margin:8px 0 14px }
+.review caption { text-align:left; color:var(--grey); font-size:14px; margin-bottom:4px }
+.review table { min-width:0; font-variant-numeric:tabular-nums; white-space:nowrap }
+.review :is(td,th) { padding:7px 3px; text-align:right }
+.review th:first-child { text-align:left }
+.review tbody tr:last-child > * { border-bottom:none }
 .equation { color:var(--ink); font-size:20px; margin:22px 0; padding:20px 8px; overflow:auto; background:#f7f9fc; border-radius:10px }
 .equation math { min-width:max-content }
 @media(max-width:620px) {
   .compare { padding:15px; font-size:13px }
-  .datasets { margin-bottom:14px; gap:18px }
+  .review { padding:14px 12px; font-size:14px }
+  .review table,.review caption { font-size:13px }
   .selects { gap:6px }
   .selects select { min-width:0; flex:1 1 0; padding:6px 2px; font-size:13px }
   .selects #radius { flex-grow:1.2 }
@@ -303,9 +324,12 @@ summary small,.filter { color:#576274; font:13px/1.55 var(--mono) }
   .training select { max-width:100% }
   .selects { display:grid; grid-template-columns:1fr 1fr }
   .selects strong { font-size:16px }
+  .selects:has(#stratum[hidden]) strong { grid-column:1/-1 }
   .selects select { width:100% }
 }
 @media(max-width:360px) {
   .compare { padding:12px 10px; font-size:12px }
+  .review table { font-size:12px }
+  .review :is(td,th) { padding-inline:1px }
   .selects select { font-size:12px }
 }
