@@ -155,6 +155,11 @@ def _rank(stream, count, *, rapid=False):
 
 def scan(root: Path, file: str, count: int = 12, *, rapid: bool = False) -> list[dict]:
     """Space acoustic contrasts by four seconds, or 1.2 seconds for rapid exchanges."""
+    return _decode(root, file, count, rapid, _rank, rate=_RATE, filters=",highpass=f=80")
+
+
+def _decode(root, file, count, rapid, rank, *, rate, filters="", speed=32):
+    """Stream mono PCM to a ranker, bounding both media duration and wall time."""
     if type(count) is not int or not 1 <= count <= 100:
         raise ValueError("count must be between 1 and 100")
     if type(rapid) is not bool:
@@ -176,7 +181,7 @@ def scan(root: Path, file: str, count: int = 12, *, rapid: bool = False) -> list
         "-t",
         str(info["duration"]),
         "-af",
-        f"aresample={_RATE}:async=1:first_pts=0,highpass=f=80",
+        f"aresample={rate}:async=1:first_pts=0{filters}",
         "-ac",
         "1",
         "-f",
@@ -197,11 +202,11 @@ def scan(root: Path, file: str, count: int = 12, *, rapid: bool = False) -> list
         expired.set()
         process.kill()
 
-    timer = Timer(60 + info["duration"] / 32, stop)
+    timer = Timer(60 + info["duration"] / speed, stop)
     with process:
         timer.start()
         try:
-            results = _rank(process.stdout, count, rapid=rapid)
+            results = rank(process.stdout, count, rapid=rapid)
             status = process.wait()
         finally:
             timer.cancel()

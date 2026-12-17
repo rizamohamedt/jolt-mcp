@@ -8,7 +8,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from . import engine, planner, scan, scene, semantic
+from . import engine, planner, scan, scene, semantic, speech
 from .audit import Span
 from .finish import available
 from .model import FPS, Edit, Strict, source
@@ -19,6 +19,10 @@ from .suggest import _mark
 OutputName = Edit.model_fields["output"].rebuild_annotation()
 _VIDEO = {".mp4", ".m4v", ".webm", ".mkv", ".mov"}
 _WORKERS = 3
+
+
+class NoSpeechStarts(ValueError):
+    """Speech-only selection found no voiced candidates in the source media."""
 
 
 class Brief(Strict):
@@ -47,6 +51,14 @@ class Brief(Strict):
         False,
         description="Also look for picture changes. Automatic for files without usable audio.",
     )
+    speech_starts: bool = Field(
+        False,
+        strict=True,
+        description=(
+            "Pick only speech starts. Overrides visual and disables fallback to other sounds "
+            "or picture changes. Leave query empty."
+        ),
+    )
     rapid: bool = Field(
         False,
         strict=True,
@@ -64,6 +76,8 @@ class Brief(Strict):
     def exclusive(self):
         if (self.files is None) == (self.folder is None):
             raise ValueError("Choose either a folder or a list of files")
+        if self.speech_starts and self.query.strip():
+            raise ValueError("Choose either speech_starts or a caption query")
         return self
 
 
@@ -251,17 +265,19 @@ def assemble(root: Path, brief: Brief) -> dict:
     )
     context = min(12, seconds / limit)
     scan_options = {"rapid": True} if brief.rapid else {}
+    count = min(100, max(8, limit * 2))
 
     def scan_recording(name):
         # Finish one decoder before starting the next for the same recording.
         info = media[name]
+        if brief.speech_starts:
+            if not info["has_audio"]:
+                return name, [], [f"No audio track in {name}."]
+            starts = speech.scan(root, name, count, rapid=brief.rapid)
+            return name, [dict(a, file=name, signal="speech") for a in starts], []
         warnings = []
         try:
-            audio = (
-                scan.scan(root, name, min(100, max(8, limit * 2)), **scan_options)
-                if info["has_audio"]
-                else []
-            )
+            audio = scan.scan(root, name, count, **scan_options) if info["has_audio"] else []
         except (ValueError, RuntimeError):
             audio = []
             warnings.append(f"Audio scan unavailable for {name}.")
@@ -303,6 +319,10 @@ def assemble(root: Path, brief: Brief) -> dict:
         else:
             notes.append("No matching SRT files. The words in the brief could not be searched.")
     if not pool:
+        if brief.speech_starts:
+            raise NoSpeechStarts(
+                "No speech starts found. Choose a video with audible speech or disable speech_starts."
+            )
         raise ValueError(
             "No distinct moments found. Mark ranges manually or supply matching SRT files and a search query."
         )
@@ -335,5 +355,9 @@ def assemble(root: Path, brief: Brief) -> dict:
         },
         "notes": notes,
         "requires_review": True,
-        "note": "Review the source times. Audio contrast, picture changes and text matches are suggestions. Scores do not measure humour or quality.",
+        "note": (
+            "Review the source times. Speech starts are estimates. Scores do not measure humour or quality."
+            if brief.speech_starts
+            else "Review the source times. Audio contrast, picture changes and text matches are suggestions. Scores do not measure humour or quality."
+        ),
     }

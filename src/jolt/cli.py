@@ -14,7 +14,7 @@ from mcp.server.fastmcp import FastMCP, Image
 from mcp.types import ToolAnnotations
 from pydantic import StrictBool
 
-from . import context, engine, lines
+from . import context, engine, lines, speech
 from . import story as stories
 from .audit import Span, audit
 from .audition import audition
@@ -23,7 +23,7 @@ from .context import ContextQuery
 from .model import DURATIONS, Edit, Sound
 from .planner import Range, Request, plan
 from .reactions import HINTS
-from .reel import Brief, ComedyBrief, assemble, render_folder
+from .reel import Brief, ComedyBrief, NoSpeechStarts, assemble, render_folder
 from .repair import repair
 from .scout import scout
 from .story import Story
@@ -31,6 +31,15 @@ from .storyboard import storyboard
 from .style import Finish
 from .suggest import suggest
 from .transcribe import transcribe, transcribe_folder
+
+
+def _moments(root: Path, file: str, count: int, speech_starts: bool) -> list[dict]:
+    if not speech_starts:
+        return engine.moments(root, file, count)
+    starts = speech.scan(root, file, count, rapid=False)
+    if not starts:
+        raise NoSpeechStarts("No speech starts found. Choose a file with audible speech.")
+    return starts
 
 
 def _page(root: Path, output: str, board: bool):
@@ -134,9 +143,10 @@ def server(root: Path) -> FastMCP:
         return Image(data=storyboard(root, ranges), format="jpeg")
 
     @app.tool(annotations=READ)
-    def find_moments(file: str, count: int = 6) -> list[dict]:
-        """Suggest separated peaks of audio energy to review. Peaks may include noise or music."""
-        return engine.moments(root, file, count)
+    def find_moments(file: str, count: int = 6, speech_starts: StrictBool = False) -> list[dict]:
+        """Suggest separated peaks of audio energy to review. Peaks may include noise or music.
+        Set speech_starts=true to return only estimated speech starts."""
+        return _moments(root, file, count, speech_starts)
 
     @app.tool(annotations=READ)
     def list_sounds(details: bool = False) -> dict[str, Any]:
@@ -178,14 +188,19 @@ def server(root: Path) -> FastMCP:
 
     @app.tool(annotations=READ, meta=REVIEW)
     def build_reel(brief: Brief) -> dict[str, Any]:
-        """Draft a reviewable edit from a chosen folder or list of videos. Rank changes in audio or picture, and optionally search matching local SRT subtitles. For close setup and reaction pairs, use rapid=true. Set finish for captions, music and optional remix. Request excerpts only with permission. No export."""
+        """Draft a reviewable edit from a chosen folder or list of videos. Rank changes in
+        audio or picture, and optionally search matching local SRT subtitles. To pick only
+        speech starts, set speech_starts=true and omit query. This overrides visual.
+        For close setup and reaction pairs, use rapid=true. Set finish for captions, music
+        and optional remix. Request excerpts only with permission. No export."""
         return assemble(root, brief)
 
     @app.tool(annotations=WRITE)
     def render_comedy(brief: ComedyBrief) -> dict[str, Any]:
         """Only on request to export immediately. Scan up to 64 recordings, choose timing
         highlights, mix, repair and write one new square MP4. Uses audio and picture changes,
-        plus local SRT search with query. Existing SRTs burn in by default. Set finish.title,
+        plus local SRT search with query. To pick only speech starts, set speech_starts=true
+        and omit query. This overrides visual. Existing SRTs burn in by default. Set finish.title,
         finish.watermark or finish.remix (0, 4, 8, 12 seconds) as desired. No transcript text or
         previews returned. For a review before export, use build_reel with finish instead."""
         return render_folder(root, brief)
@@ -327,9 +342,8 @@ def main():
     sub.add_parser(
         "story", help="Plan a contextual story from JSON or a previous draft"
     ).add_argument("script", type=Path)
-    sub.add_parser("reel", help="Draft a reel from a JSON brief for review").add_argument(
-        "brief", type=Path
-    )
+    reel = sub.add_parser("reel", help="Draft a reel from a JSON brief for review")
+    reel.add_argument("brief", type=Path)
     sub.add_parser("plan", help="Plan cuts around protected source ranges").add_argument(
         "request", type=Path
     )
@@ -346,6 +360,15 @@ def main():
     comedy.add_argument("--no-captions", action="store_true")
     comedy.add_argument("--no-music", action="store_true")
     comedy.add_argument("--output", default="comedy.mp4")
+    for command in (mom, reel, comedy):
+        command.add_argument(
+            "--speech-starts",
+            action="store_true",
+            help=(
+                "Pick only speech starts (requires jolt-mcp[speech])."
+                + ("" if command is mom else " Overrides visual. Leave any caption query empty.")
+            ),
+        )
     for name in ("audit", "repair"):
         sub.add_parser(name, help="Read a JSON object with edit and anchors").add_argument(
             "bundle", type=Path
@@ -392,6 +415,7 @@ def main():
                     target_seconds=args.seconds,
                     shots=args.shots,
                     query=args.query,
+                    speech_starts=args.speech_starts,
                     aspect=args.aspect,
                     finish=finish,
                     output=args.output,
@@ -411,7 +435,10 @@ def main():
                 payload = payload["story"]
             result = stories.plan_story(root, Story.model_validate(payload))
         elif args.command == "reel":
-            result = assemble(root, Brief.model_validate_json(args.brief.read_bytes()))
+            brief = json.loads(args.brief.read_bytes())
+            if args.speech_starts and isinstance(brief, dict):
+                brief["speech_starts"] = True
+            result = assemble(root, Brief.model_validate(brief))
         elif args.command == "plan":
             result = plan(root, Request.model_validate_json(args.request.read_bytes()))
         elif args.command in ("audit", "repair"):
@@ -434,7 +461,7 @@ def main():
         elif args.command == "inspect":
             result = engine.probe(root, args.file)
         elif args.command == "moments":
-            result = engine.moments(root, args.file, args.count)
+            result = _moments(root, args.file, args.count, args.speech_starts)
         else:
             payload = json.loads(args.edit.read_bytes())
             if isinstance(payload, dict) and "edit" in payload and "clips" not in payload:

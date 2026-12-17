@@ -22,7 +22,7 @@ Ask your MCP client for `build_reel` to explore a folder, `suggest_cut` for a qu
 | `build_reel(brief)` | `reel BRIEF.json` | Draft, candidate moments, alternatives and source coverage |
 | `suggest_cut(file, target_seconds=30, style="playful", output="highlights.mp4")` | MCP only | Single-video draft from audio peaks |
 | `inspect_media(file)` | `inspect FILE` | Duration, dimensions and audio presence |
-| `find_moments(file, count=6)` | `moments FILE --count 6` | 200 ms RMS peaks spaced three seconds apart |
+| `find_moments(file, count=6, speech_starts=false)` | `moments FILE --count 6` | 200 ms RMS peaks spaced three seconds apart by default. Use `--speech-starts` for [speech timing](#find-speech-starts). |
 | `list_sounds(details=false)` | `sounds` | Names and lengths. Set `details` to true for hints over MCP. |
 | `audition_cue(sound)` | Review app only | Up to three seconds of the built-in sound |
 | `create_studio()` | `studio` | New offline marker page in the media folder |
@@ -101,6 +101,27 @@ uv run --frozen jolt-mcp --root MEDIA reel brief.json > draft.json
 - **Choose a style.** `clean` preserves the original audio without adding cues. `playful` adds light accents, `troll` uses comic effects and `cinema` adds dramatic cues.
 - **Check coverage.** Look at `sources.scanned`, `sources.seconds`, `sources.with_subtitles`, `sources.skipped` and `notes`. A file can be scanned without appearing in the final picks. The planner favours different recordings and spaces picks from the same source. It can return up to six alternatives.
 
+### Find speech starts
+
+Use `speech_starts=true` to find where someone begins speaking or resumes after a pause. Jolt runs the bundled, frozen Silero VAD 6.3 weights on your CPU with the optional ONNX Runtime. Once the dependencies are installed, detection works offline without a separate model download or transcription.
+
+From a checkout, get up to three timestamps for one recording. Replace `MEDIA` with your media folder.
+
+```sh
+uv run --locked --extra speech jolt-mcp --root MEDIA moments takes/a.mp4 --speech-starts --count 3
+```
+
+For MCP, start the server with `uv run --locked --extra speech jolt-mcp --root MEDIA`. Pass `speech_starts` directly to `find_moments` or inside the `brief` for `build_reel` and `render_comedy`. For example, use this brief to draft a quick exchange.
+
+```json
+{"files": ["takes/a.mp4"], "speech_starts": true, "rapid": true, "shots": 3, "target_seconds": 12}
+```
+
+- **Spacing.** The detector keeps starts from the same recording at least four seconds apart, or 1.2 seconds with `rapid=true`. `find_moments` always uses four seconds. Rapid mode defaults to off for `build_reel` and on for `render_comedy`.
+- **Selection.** Leave `query` empty. Speech mode overrides `visual` and can return fewer picks than requested. If it finds no starts, Jolt reports that and stops. You can still burn in existing subtitles with `finish.captions`.
+
+Speech mode is off by default. The CLI also accepts `--speech-starts` on `reel` and `comedy`.
+
 ### How to read a pick
 
 Each candidate identifies the file, source time, signal, score and reason. Scores help rank suggestions within a batch. A loud noise, a camera pan or a passing mention can rank highly. Check the footage before you export.
@@ -108,6 +129,7 @@ Each candidate identifies the file, source time, signal, score and reason. Score
 | Signal | What Jolt looks for |
 | --- | --- |
 | Audio | Changes relative to nearby sound, including changes in frequency balance and clusters of bursts. This differs from the simple loudness peaks returned by `find_moments`. |
+| Speech | Estimated transitions into speech when [speech mode](#find-speech-starts) is enabled. The timestamp marks the estimated start of the voice. The cut can begin earlier to include context. |
 | Picture | Changes between frames sampled twice per second. Set `visual` to true to include these for every source. Jolt also tries this when the audio scan returns no picks. |
 | Captions | Add a `query` of up to 256 characters to search matching files such as `takes/a.srt` for `takes/a.mp4`. Jolt weighs word frequency, exact phrases across up to four adjacent cues and a small English vocabulary for introductions, laughter and reactions. |
 

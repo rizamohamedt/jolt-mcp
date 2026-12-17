@@ -15,6 +15,11 @@ Repository = "https://github.com/rizamohamedt/jolt-mcp"
 
 [project.scripts]
 jolt-mcp = "jolt.cli:main"
+
+[project.optional-dependencies]
+speech = [
+    "onnxruntime>=1.20,<2",
+]
 [tool.hatch.build.targets.wheel]
 packages = ["src/jolt"]
 [dependency-groups]
