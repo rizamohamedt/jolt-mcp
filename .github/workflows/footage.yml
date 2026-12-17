@@ -3,6 +3,10 @@ name: AVA speech benchmark
 on:
   workflow_dispatch:
     inputs:
+      replay:
+        type: boolean
+        description: Compare speech v2 and v3 on archived AVA and VoxConverse windows
+        default: false
       fresh:
         type: boolean
         description: Use disjoint scenes and compare both speech detectors
@@ -26,7 +30,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
+      - name: Replay the archived three-pick tests
+        if: inputs.replay
+        run: |
+          uv run --locked --extra speech --with scikit-learn==1.7.2 python benchmarks/regression.py \
+            --workers 6 --cache "$RUNNER_TEMP/clips" --json > regression.json
       - name: Verify clips, fit models and score both audio levels
+        if: ${{ !inputs.replay }}
         run: |
           uv run --locked --extra speech --with scikit-learn==1.7.2 python benchmarks/footage.py ${{ inputs.fresh && '--fresh' || '' }} \
             --workers 6 --cache "$RUNNER_TEMP/ava" --save-features features.npz --json > footage.json
@@ -36,5 +46,6 @@ jobs:
           path: |
             footage.json
             features.npz
+            regression.json
           if-no-files-found: error
           retention-days: 7
