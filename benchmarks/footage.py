@@ -25,7 +25,7 @@ from models import (
     trial,
     versions,
 )
-from speech_compare import model_info, previous
+from speech_compare import audio_picks, model_info, previous
 from threadpoolctl import threadpool_limits
 
 from jolt import reel, speech
@@ -60,8 +60,8 @@ def run(root, workers, save_features=None, *, fresh=False):
             picks = detectors(video)
             record = {**row, "picks_ms": picks}
             if fresh:
-                picks["speech v1"] = previous(video)
-                picks[REFERENCE], record["review_ms"] = speech_picks(video)
+                starts, record["review_ms"] = audio_picks(video)
+                picks.update(starts)
             else:
                 picks[REFERENCE] = previous(video)
             return features(video), record
