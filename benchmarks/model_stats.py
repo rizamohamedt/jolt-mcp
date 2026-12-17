@@ -65,7 +65,7 @@ def _metrics(clips):
 
 
 def _sign_flip(differences):
-    """Two-sided exact p under independent exchange of paired model labels within clips.
+    """Two-sided exact p under independent exchange within each clip or recording.
 
     Under this null, conditional on magnitudes, each nonzero difference has a fair
     sign. Count the full distribution of signed sums with Python integer weights.
@@ -84,6 +84,9 @@ def _sign_flip(differences):
 
 
 def _interval(samples, labels):
+    if np.ndim(labels):
+        # Resampling recordings of different lengths changes the label count.
+        return np.percentile(samples / labels, [2.5, 97.5]).tolist()
     return (np.percentile(samples, [2.5, 97.5]) / labels).tolist()
 
 
@@ -118,7 +121,7 @@ def _measure(rows):
             group: _metrics([clips[i] for i in indices]) for group, indices in groups.items()
         }
 
-    return models, hits, groups
+    return models, hits, groups, rows
 
 
 def curves(rows):
@@ -126,20 +129,50 @@ def curves(rows):
     return _measure(rows)[0]
 
 
-def summarize(rows, reference="jolt rapid", seed=917, draws=10000):
+def _cluster(rows, hits, key):
+    """Sum paired hits within a recording and retain each recording's label count."""
+    members = defaultdict(list)
+    for i, row in enumerate(rows):
+        if row.get(key) is None:
+            raise ValueError(f"Missing cluster key: {key}")
+        members[row[key]].append(i)
+
+    groups = defaultdict(list)
+    totals = np.empty((len(members), hits.shape[1]), dtype=np.int64)
+    labels = np.empty(len(members), dtype=np.int64)
+    for j, indices in enumerate(members.values()):
+        group = rows[indices[0]]["group"]
+        if any(rows[i]["group"] != group for i in indices):
+            raise ValueError("A cluster cannot span groups")
+        groups[group].append(j)
+        totals[j] = hits[indices].sum(axis=0)
+        labels[j] = K * len(indices)
+    return totals, groups, labels
+
+
+def summarize(rows, reference="jolt rapid", seed=917, draws=10000, *, cluster_key=None):
     """Report recall and precision at four radii. All inference uses 500 ms.
 
-    Bootstrap independent clips within each group, holding observed group sizes
-    fixed. Share each draw across models and all three labels. Percentile intervals
-    are marginal, and degenerate for one clip per group. Differences and wins favor
-    the reference. Holm adjusts all reference comparisons as a single family.
+    Bootstrap clips within each group, sharing draws across models. When cluster_key
+    is set, resample whole recordings within groups and count wins and flip signs
+    by recording. Recall always weights labels equally. Percentile intervals are
+    marginal. Differences and wins favor the reference. Holm adjusts all reference
+    comparisons as a single family.
     """
     if draws < 1:
         raise ValueError("Provide at least one bootstrap draw")
-    models, hits, groups = _measure(rows)
+    models, hits, groups, rows = _measure(rows)
     names = list(models)
     if reference not in names:
         raise ValueError(f"Missing reference model: {reference}")
+
+    labels = K * len(rows)
+    denominators = labels
+    metadata = {}
+    if cluster_key is not None:
+        hits, groups, sizes = _cluster(rows, hits, cluster_key)
+        denominators = np.zeros(draws, dtype=np.int64)
+        metadata = {"cluster_key": cluster_key, "clusters": len(hits)}
 
     # Multinomial multiplicities resample each stratum with replacement without
     # materializing a draws x clips x models array of repeated observations.
@@ -149,18 +182,19 @@ def summarize(rows, reference="jolt rapid", seed=917, draws=10000):
         n = len(indices)
         weights = rng.multinomial(n, np.full(n, 1 / n), size=draws)
         bootstrap += weights @ hits[indices]
+        if cluster_key is not None:
+            denominators += weights @ sizes[indices]
 
-    labels = K * len(rows)
     ref = names.index(reference)
     comparisons = {}
     for j, name in enumerate(names):
-        models[name]["recall_ci95"] = _interval(bootstrap[:, j], labels)
+        models[name]["recall_ci95"] = _interval(bootstrap[:, j], denominators)
         if j == ref:
             continue
         diff = hits[:, ref] - hits[:, j]
         comparisons[name] = {
             "delta": int(diff.sum()) / labels,
-            "delta_ci95": _interval(bootstrap[:, ref] - bootstrap[:, j], labels),
+            "delta_ci95": _interval(bootstrap[:, ref] - bootstrap[:, j], denominators),
             "wins": int((diff > 0).sum()),
             "ties": int((diff == 0).sum()),
             "losses": int((diff < 0).sum()),
@@ -177,6 +211,7 @@ def summarize(rows, reference="jolt rapid", seed=917, draws=10000):
         "draws": draws,
         "clips": len(rows),
         "labels": labels,
+        **metadata,
         "models": models,
         "comparisons": comparisons,
     }
