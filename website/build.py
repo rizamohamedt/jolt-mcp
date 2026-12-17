@@ -8,6 +8,7 @@ import shutil
 from hashlib import sha256
 from html import escape
 from pathlib import Path
+from runpy import run_path
 from string import Template
 from urllib.parse import urlsplit
 
@@ -122,12 +123,40 @@ def asset(path):
     return f"{BASE}assets/{path.name}?v={digest}"
 
 
+def paired_hits(results):
+    """Keep clips in the same order for every competitor, gain and training set."""
+    score = run_path(str(ROOT / "benchmarks/model_stats.py"))["_score"]
+    hits = {}
+    for condition, key in (
+        ("original", "test"),
+        ("quiet", "attenuated"),
+        ("transfer", "transfer"),
+        ("transfer_quiet", "transfer_attenuated"),
+    ):
+        if key not in results:
+            continue
+        for source, trial in zip(results["test"], results[key], strict=True):
+            for field in ("index", "group", "truth_ms"):
+                if source[field] != trial[field]:
+                    raise ValueError(f"unpaired {key} clip at {trial['index']}")
+            for name, picks in trial["picks_ms"].items():
+                row = hits.setdefault(name, {}).setdefault(condition, {})
+                errors = score(trial["truth_ms"], picks).errors
+                for group in ("", trial["group"]):
+                    series = row.setdefault(group, {})
+                    for radius, matched in errors.items():
+                        # At most three hits per clip, so a single digit is enough.
+                        series[radius] = series.get(radius, "") + str(len(matched))
+    return hits
+
+
 def comparison(page):
     """Render the primary result up front, with drill-downs over the same published counts."""
     source = (ROOT / page).with_suffix(".json")
     download = asset(source)
     results = json.loads(source.read_text())
-    models = results["summary"]["models"]
+    summary = results["summary"]
+    models = summary["models"]
     conditions = {"original": models, "quiet": results["quiet_models"]}
     training = ""
     if "transfer_models" in results:
@@ -136,12 +165,13 @@ def comparison(page):
             transfer_quiet=results["transfer_quiet_models"],
         )
         training = """<div class="training">
-          <label for="fit">model training set</label>
+          <label for="fit">train local models on</label>
           <select id="fit" aria-describedby="fit-note">
             <option value="real">80 movies</option>
             <option value="transfer">160 synthetic clips</option>
           </select>
-          <small id="fit-note">changes logistic regression, extra trees and the mlp only.</small>
+          <small id="fit-note">only logistic regression, extra trees and mlp change.
+            jolt and the test clips stay fixed.</small>
         </div>"""
     tabs = []
     for path, (route, label) in COMPARISONS.items():
@@ -152,6 +182,8 @@ def comparison(page):
         f'<option value="{escape(group)}">{escape(group.lower())}</option>' for group in groups
     )
     rows = []
+    pairs = paired_hits(results)
+    alternatives = []
     for name, stats in sorted(models.items(), key=lambda pair: -pair[1]["recall"]):
         counts = {
             gain: {
@@ -161,9 +193,17 @@ def comparison(page):
             for gain, data in conditions.items()
             if name in data
         }
+        for gain, grouped in pairs[name].items():
+            for group, series in grouped.items():
+                for radius, digits in series.items():
+                    if counts[gain][group][str(radius)] != [sum(map(int, digits)), 3 * len(digits)]:
+                        raise ValueError(f"unexpected {name} scores at ±{radius} ms for {gain}")
         label = "jolt standard" if name == "jolt default" else name
-        pin = ' class="reference"' if name == "jolt rapid" else ""
-        rows.append(f"""<div{pin} data-counts="{escape(json.dumps(counts))}">
+        pin = ' class="reference"' if name == summary["reference"] else ""
+        if not pin:
+            alternatives.append(f'<option value="{len(rows)}">{escape(label)}</option>')
+        clips = escape(json.dumps(pairs[name]))
+        rows.append(f"""<div{pin} data-counts="{escape(json.dumps(counts))}" data-clips="{clips}">
            <span>{escape(label)}</span><meter aria-label="{escape(label)} recall" min="0" max="1" value="{stats["recall"]}"></meter>
            <span>{stats["hits"]} / {stats["labels"]}</span><b>{stats["recall"]:.1%}</b></div>""")
     return f"""<section id="comparison" class="compare" aria-label="event recall">
@@ -182,6 +222,13 @@ def comparison(page):
           </select>
         </div>
         <div class="bars" aria-live="polite">{"".join(rows)}</div>
+        <div id="paired" hidden>
+          <label for="opponent">{escape(summary["reference"])} vs.</label>
+          <select id="opponent">{"".join(alternatives)}</select>
+          <output for="opponent gain stratum radius" id="margin"></output>
+          <div class="breakdown" aria-hidden="true"><i></i><i></i><i></i></div>
+          <small aria-live="polite" id="record"></small>
+        </div>
         {training}
         <a href="{download}" download>download all predictions (.json) ↓</a>
         </section>"""

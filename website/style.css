@@ -260,14 +260,19 @@ summary small,.filter { color:#576274; font:13px/1.55 var(--mono) }
 .datasets a[aria-current] { border-color:currentColor }
 .selects { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:22px }
 .selects strong { margin-right:auto; font-size:17px }
-.training { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; padding:16px 0; border-top:1px solid var(--line) }
-.training label { font-weight:550; color:var(--ink) }
-.training small { width:100%; font-size:14px; color:var(--grey) }
-.training select,.selects select { font:inherit; font-size:14px; border:1px solid #d5dae5; border-radius:7px; padding:6px; color:var(--ink); background:white }
+.training, #paired:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; padding:16px 0; border-top:1px solid var(--line) }
+.training label, #paired label { font-weight:550; color:var(--ink) }
+.training small, #paired small { width:100%; font-size:14px; color:var(--grey); text-wrap:pretty }
+#paired select,.training select,.selects select { font:inherit; font-size:14px; border:1px solid #d5dae5; border-radius:7px; padding:6px; color:var(--ink); background:white }
+#margin { margin-left:auto; color:var(--ink); font-variant-numeric:tabular-nums; font-weight:600 }
+.breakdown { width:100%; height:7px; display:flex; overflow:hidden; border-radius:4px; margin-top:7px }
+.breakdown i { background:var(--blue); flex-basis:0 }
+.breakdown i:nth-child(2) { background:#e6eaf3 }
+.breakdown i:last-child { background:#7a89a7 }
 .bars { margin-bottom:18px; font-variant-numeric:tabular-nums }
-.bars div { display:grid; grid-template-columns:112px minmax(0,1fr) 95px 62px; align-items:center; gap:12px; padding:7px 0; text-align:right }
+.bars div { display:grid; grid-template-columns:112px minmax(0,1fr) 95px 62px; align-items:center; gap:12px; padding:7px 0; text-align:right; white-space:nowrap }
 .bars span:first-child { text-align:left; color:var(--ink) }
-.bars b { font-weight:570; white-space:nowrap }
+.bars b { font-weight:570 }
 .bars meter { --bar:#8c9cbe; width:100%; height:10px; background:#edf0f6; border-radius:6px; border:0; appearance:none }
 .bars meter::-webkit-meter-bar { background:#edf0f6; border:0; border-radius:6px; height:10px }
 .bars meter::-webkit-meter-optimum-value { background:var(--bar); border-radius:6px }
@@ -284,14 +289,23 @@ summary small,.filter { color:#576274; font:13px/1.55 var(--mono) }
   .selects #radius { flex-grow:1.2 }
   .selects #stratum { flex-grow:1.35 }
   .training { justify-content:space-between; gap:8px }
-  .training small,.training select { font-size:13px }
+  #margin { margin-left:0 }
+  #paired small,#paired select,.training small,.training select { font-size:13px }
   .training select { max-width:55% }
   .selects strong { width:100% }
-  .bars div { grid-template-columns:85px minmax(0,1fr) 64px 53px; gap:6px }
+  .bars div { grid-template-columns:90px minmax(0,1fr) 70px 55px; gap:6px }
   .equation { font-size:17px }
+}
+@media(max-width:440px) {
+  .bars div { grid-template-columns:1fr auto 57px; gap:4px 12px; font-size:14px }
+  .bars meter { grid-column:1/-1; grid-row:2; height:7px }
+  .bars meter::-webkit-meter-bar { height:7px }
+  .training select { max-width:100% }
+  .selects { display:grid; grid-template-columns:1fr 1fr }
+  .selects strong { font-size:16px }
+  .selects select { width:100% }
 }
 @media(max-width:360px) {
   .compare { padding:12px 10px; font-size:12px }
   .selects select { font-size:12px }
-  .bars div { grid-template-columns:74px minmax(0,1fr) 56px 48px; gap:4px }
 }

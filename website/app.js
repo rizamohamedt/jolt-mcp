@@ -137,7 +137,41 @@ if (comparison) {
     const value = params.get(filter.id);
     if ([...filter.options].some(option => option.value === value)) filter.value = value;
   }
-  function updateChart() {
+  const paired = document.getElementById('paired');
+  const opponent = document.getElementById('opponent');
+  const reference = comparison.querySelector('.reference');
+  const clips = new Map(rows.map(row => [row, JSON.parse(row.dataset.clips)]));
+  function condition(data) {
+    const variant = gain.value === 'quiet' ? 'transfer_quiet' : 'transfer';
+    return fit?.value === 'transfer' && data[variant] ? variant : gain.value;
+  }
+  function pairedResult() {
+    const series = row => {
+      const data = clips.get(row);
+      return data[condition(data)][group.value][radius.value];
+    };
+    const ours = series(reference);
+    const theirs = series(rows[opponent.value]);
+    const record = [0, 0, 0];
+    let diff = 0;
+    for (let i = 0; i < ours.length; i++) {
+      const delta = Number(ours[i]) - Number(theirs[i]);
+      record[1 - Math.sign(delta)]++;
+      diff += delta;
+    }
+    const points = 100 * diff / (3 * ours.length);
+    paired.querySelector('#margin').textContent =
+      (points > 0 ? '+' : '') + points.toFixed(1) + ' percentage points';
+    paired.querySelectorAll('i').forEach((part, i) => {
+      part.style.flexGrow = record[i];
+    });
+    paired.querySelector('#record').textContent =
+      'more hits on ' + record[0] + ' clips · tied on ' + record[1] + ' · fewer on ' + record[2];
+    paired.hidden = false;
+  }
+  function updateChart(event) {
+    pairedResult();
+    if (event?.target === opponent) return;
     const query = new URLSearchParams();
     if (gain.value !== 'original') query.set('gain', gain.value);
     if (radius.value !== '500') query.set('radius', radius.value);
@@ -145,11 +179,17 @@ if (comparison) {
     const variant = gain.value === 'quiet' ? 'transfer_quiet' : 'transfer';
     for (const row of rows) {
       const counts = JSON.parse(row.dataset.counts);
-      const key = fit?.value === 'transfer' && counts[variant] ? variant : gain.value;
+      // A training-set change only updates the fitted baselines in the live region.
+      if (event?.target === fit && !counts[variant]) continue;
+      const key = condition(counts);
       const [hits, labels] = counts[key][group.value][radius.value];
-      row.querySelector('meter').value = hits / labels;
+      const recall = (100 * hits / labels).toFixed(1) + '%';
+      const meter = row.querySelector('meter');
+      const training = counts[variant] ? ', trained on ' + fit.selectedOptions[0].text : '';
+      meter.value = hits / labels;
+      meter.setAttribute('aria-valuetext', recall + ', ' + hits + ' of ' + labels + training);
       row.children[2].textContent = hits + ' / ' + labels;
-      row.querySelector('b').textContent = (100 * hits / labels).toFixed(1) + '%';
+      row.querySelector('b').textContent = recall;
     }
   }
   comparison.addEventListener('change', updateChart);
