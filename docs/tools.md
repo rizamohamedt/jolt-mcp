@@ -118,7 +118,8 @@ For MCP, start the server with `uv run --locked --extra speech jolt-mcp --root M
 ```
 
 - **Spacing.** The detector keeps starts from the same recording at least four seconds apart, or 1.2 seconds with `rapid=true`. `find_moments` always uses four seconds. Rapid mode defaults to off for `build_reel` and on for `render_comedy`.
-- **Review.** Inspect `candidates` for the selected timestamps and `alternatives` for up to six extra suggestions. With the three-shot brief above, this gives you at most nine starts to check. Only the selected picks go into the draft. [See how many more starts the alternatives recover](../benchmarks/fresh.md#reviewing-more-candidates).
+- **Ranking.** The [speech ranker](../benchmarks/audible.md#the-ranking-rule) combines short and gradual voice changes with the duration of the preceding pause. Agreement between both models raises the score.
+- **Selection budget.** The three-shot brief above uses at most three starts from `candidates`. Extra suggestions in `alternatives` stay out of the draft and the [three-pick benchmark](../benchmarks/audible.md).
 - **Selection.** Leave `query` empty. Speech mode overrides `visual` and can return fewer picks than requested. If it finds no starts, Jolt reports that and stops. You can still burn in existing subtitles with `finish.captions`.
 
 Speech mode is off by default. The CLI also accepts `--speech-starts` on `reel` and `comedy`.

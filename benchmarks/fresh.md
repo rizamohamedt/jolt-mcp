@@ -1,5 +1,7 @@
 # speech starts in new movie scenes
 
+archived v2 comparison · [v3 replay on these clips](audible.md#same-clips-different-detector) · [new footage](audible.md)
+
 **jolt found 182 of 240 starts (75.83%).** the previous detector found 163 on the same scenes. extra trees led the three models trained on movies with 97 hits. the three-pick result fell 35 starts short of breaking 90%.
 
 these are 80 new excerpts from the same films as the [original run](footage.md). the two tests share no footage. each detector gets three picks per 36 s clip. each hit needs a distinct match within ±500 ms. [try speech mode](../README.md#cut-on-speech-starts)

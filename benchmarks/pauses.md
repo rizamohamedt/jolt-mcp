@@ -1,5 +1,7 @@
 # speech after a one-second pause
 
+archived v2 comparison · [v3 replay on these clips](audible.md#same-clips-different-detector) · [new footage](audible.md)
+
 **158 of 204 starts (77.45%)** in 68 broadcast recordings. v1 found 139. the same detector matched 158 at −12 db. all three picks landed on target in 33 clips.
 
 this test asks where someone starts speaking after at least a second without an annotated voice. [the all-gaps test](broadcast.md) also counts shorter breaks. the two sets share 64 recordings and their scores should stay separate.

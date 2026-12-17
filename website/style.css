@@ -333,3 +333,23 @@ summary small,.filter { color:#576274; font:13px/1.55 var(--mono) }
   .review :is(td,th) { padding-inline:1px }
   .selects select { font-size:12px }
 }
+
+/* Per-excerpt timelines use the same gain, tolerance and opponent as the table. */
+#inspect { border-top:1px solid var(--line); padding:14px 0; margin-bottom:6px }
+#inspect summary { color:var(--ink); cursor:pointer; font-weight:570 }
+#inspect .source { display:flex; align-items:center; gap:8px 14px; flex-wrap:wrap; margin:16px 0 }
+#inspect select { max-width:100%; padding:6px; border-radius:7px; border:1px solid var(--line); background:white; color:var(--ink); font:inherit }
+#inspect small { display:block; color:var(--grey); font-size:13px; line-height:1.5; margin-top:14px }
+#inspect .tracks { margin:0; font:inherit; font-variant-numeric:tabular-nums; user-select:text }
+#inspect .tracks > div { display:flex; align-items:baseline; flex-wrap:wrap; gap:5px; margin:14px 0 }
+#inspect .tracks strong { font-weight:580; color:var(--ink) }
+#inspect .tracks span { font:12px/1.6 var(--mono); margin-left:auto; white-space:pre-wrap; color:var(--grey) }
+.axis { position:relative; width:100%; height:19px; background:linear-gradient(90deg,#dbe1ec 1px,transparent 1px) left center/16.66666% 100%,#f3f6fb; border-radius:4px }
+.axis i { display:block; position:absolute; top:50%; transform:translate(-50%,-50%); width:9px; height:9px; background:white; border:2px solid #596675; border-radius:50% }
+.axis .hit { background:var(--blue); border-color:var(--blue) }
+.axis.heard i { width:2px; height:12px; background:var(--ink); border:0; border-radius:1px }
+.axis.truth i { height:100%; border:0; background:#b7d4ff; border-radius:2px }
+.axis.truth i::after { display:block; content:""; margin:auto; width:2px; height:100%; background:var(--blue) }
+@container (min-width:531px) and (max-width:755px) {
+  .datasets { grid-auto-flow:row; grid-template-columns:repeat(4,minmax(0,1fr)) }
+}

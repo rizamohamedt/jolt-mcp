@@ -96,7 +96,7 @@ the cli reads json files relative to your **working directory**. media paths res
 
 for interviews and dialogue, use `speech_starts` to find the first words after a pause. jolt runs [silero vad](https://github.com/snakers4/silero-vad) and [pyannote segmentation](https://huggingface.co/onnx-community/pyannote-segmentation-3.0) on the cpu. both models ship with jolt. no transcript or api key needed.
 
-from the checkout, point `--root` at a folder containing `interview.mov`. this drafts up to three picks in 12 seconds, with the same settings as the [movie benchmark](#benchmarks).
+from the checkout, point `--root` at a folder containing `interview.mov`. this drafts up to three picks in 12 seconds, with the same settings as the [speech benchmark](#speech-starts-on-real-footage).
 
 ```sh
 echo '{"files":["interview.mov"],"speech_starts":true,"rapid":true,"shots":3,"target_seconds":12}' > speech.json
@@ -105,7 +105,7 @@ uv run --locked --extra speech jolt-mcp --root /path/to/media reel speech.json
 
 for codex or claude, replace the git url after `--from` in the [setup command](#connect) with `"jolt-mcp[speech] @ git+https://github.com/rizamohamedt/jolt-mcp.git@main"`, including the quotes. pass the same json as the `build_reel` brief. the v0.3.0 release bundle predates speech mode.
 
-look for `"signal": "speech"` in `candidates`. `time` is the estimated onset. check `alternatives` for up to six more timestamps before rendering. the cut starts earlier to keep the lead-in. speech mode skips picture and volume peaks and can return fewer picks. leave `query` empty. [cli and mcp options](docs/tools.md#find-speech-starts)
+look for `"signal": "speech"` in `candidates`. `time` is the estimated onset. the three-shot draft uses only those picks. the cut starts earlier to keep the lead-in. speech mode skips picture and volume peaks and can return fewer picks. leave `query` empty. [cli and mcp options](docs/tools.md#find-speech-starts)
 
 ## mcp wire format
 
@@ -152,7 +152,7 @@ the replay above starts at 1.00 s in the source and 3.80 s in the cut. ranges us
 ## how picks become frames
 
 - **[audio](src/jolt/scan.py)** · decode 8 khz mono. split each 100 ms observation into five 20 ms slices and drop the loudest to suppress clicks. score level contrast, onset clusters and changes across eight fft bands against ±8 s of context.
-- **[speech](src/jolt/speech.py)** · align a streaming detector with a second model that can hear both sides of a pause. rank rises on a 32 ms grid using the previous 1.152 seconds of voice activity. [ranking equation](benchmarks/fresh.md#how-the-detector-works).
+- **[speech](src/jolt/speech.py)** · align a streaming detector with a second model that can hear both sides of a pause. look for voice activity rising over 128, 320 or 576 ms. rank those starts on a 32 ms grid using the preceding break, agreement between models and sustained speech. [ranking equation](benchmarks/audible.md#the-ranking-rule).
 - **[picture](src/jolt/scene.py)** · sample at 2 fps. difference adjacent 64 × 36 frames before pooling into 32 tiles. the score weights mean change at 70% and the four busiest tiles at 30%. a pan can outrank a reaction.
 - **[dialogue](src/jolt/semantic.py)** · a reel query ranks passages of up to four adjacent subtitle cues with bm25, term coverage and phrase matching. [story matching](docs/context.md) groups interruptions, reversals and repeated lines. check both sides of a cross-file exchange.
 - **[timing](src/jolt/planner.py)** · round protected ranges out to 30 fps frames. merge overlapping ranges unless marked for replay. spend spare frames on setup and reaction handles. the duration is a ceiling.
@@ -175,26 +175,27 @@ with a nonempty `query`, `build_reel` searches existing same-name subtitles such
 
 ### speech starts on real footage
 
-**182 of 240 starts (75.83%)** on 80 new movie scenes, up 7.92 percentage points from v1 on the same clips. [try speech mode](#cut-on-speech-starts) · [compare all methods](https://rizamohamedt.github.io/jolt-mcp/benchmarks/fresh/)
+**133 of 141 starts (94.33% recall)** in 47 new clips from 32 computer science lectures. each clip has exactly three audible returns after pauses of at least one second. the timing marks come from a single listening pass without independent human validation.
 
-each clip lasts 36 seconds. each method gets up to three picks. a hit pairs one pick with one labeled start within ±500 ms. missing picks still count against recall.
+each 36 s clip gets **three picks**. a pick can match one start within ±500 ms. missing picks count against recall. v2 found one more start here. all [eight v3 misses](benchmarks/audible.md#why-starts-get-missed) ranked fourth through sixth.
 
-| test | clips | jolt speech | speech v1 | best fitted baseline |
-| --- | ---: | ---: | ---: | ---: |
-| [new movie scenes](benchmarks/fresh.md) | 80 | **182 / 240 (75.83%)** | 163 / 240 (67.92%) | extra trees · 97 / 240 (40.42%) |
-| [broadcast · all gaps](benchmarks/broadcast.md) | 106 | **203 / 318 (63.84%)** | 183 / 318 (57.55%) | mlp · 129 / 318 (40.57%) |
-| [broadcast · ≥1 s pauses](benchmarks/pauses.md) | 68 | **158 / 204 (77.45%)** | 139 / 204 (68.14%) | mlp · 59 / 204 (28.92%) |
+across [all 64 minutes and 48 seconds](benchmarks/audible.md#all-36-recordings), including clips with up to nine starts, v3 found **255 of 389 (65.55%)**. with three picks per clip the ceiling was 265 of 389 (68.12%).
 
-**what changed.** jolt combines silero's streaming score with pyannote's view of the audio on both sides of each pause. at −12 db it found 184 movie starts. reviewing up to six additional suggestions on the original soundtrack raises recall to 87.50% with 34.54% precision. the table counts only the first three. most of the improvement came from scenes with music or noise.
+| reference | clips | jolt v3 | speech v2 | speech v1 | best fitted baseline |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [computer science · audible starts](benchmarks/audible.md) | 47 | **133 / 141 (94.33%)** | 134 / 141 (95.04%) | 121 / 141 (85.82%) | logistic regression · 51 / 141 (36.17%) |
+| [linear algebra · caption gaps](benchmarks/onsets.md) | 84 | **202 / 252 (80.16%)** | 188 / 252 (74.60%) | 139 / 252 (55.16%) | extra trees · 87 / 252 (34.52%) |
+| [film dialogue](benchmarks/fresh.md) | 80 | **187 / 240 (77.92%)** | 182 / 240 (75.83%) | 163 / 240 (67.92%) | extra trees · 97 / 240 (40.42%) |
+| [broadcast · ≥1 s pauses](benchmarks/pauses.md) | 68 | **159 / 204 (77.94%)** | 158 / 204 (77.45%) | 139 / 204 (68.14%) | mlp · 59 / 204 (28.92%) |
+| [broadcast · all gaps](benchmarks/broadcast.md) | 106 | **202 / 318 (63.52%)** | 203 / 318 (63.84%) | 183 / 318 (57.55%) | mlp · 129 / 318 (40.57%) |
 
-**what's fresh.** the scenes share no frames with the [original 171 / 240 run](benchmarks/footage.md). 41 of the 80 film ids appear in the ava-avd training split listed by pyannote. [see the 39 remaining films separately](benchmarks/fresh.md#how-fresh-are-these-scenes). the two broadcast tests use audio from voxconverse and share 64 recordings. their scores stay separate. pretrained detectors and locally fitted baselines have different training budgets.
+**why starts went missing.** on the film set, 28 of v2’s 58 misses ranked below third. 30 were absent from the saved list of up to nine candidates. 40 of 57 false picks were inside ongoing speech. [v3](benchmarks/audible.md#the-ranking-rule) checks for gradual entries at three time scales, measures the break before a phrase and rewards agreement between silero and pyannote.
 
-[all movie predictions](benchmarks/fresh.json) · [broadcast predictions](benchmarks/broadcast.json) · [pause predictions](benchmarks/pauses.json) · [reproduce the run](benchmarks/fresh.md#reproduce)
+**why labels matter.** the same subtitle can stay on screen while a lecturer pauses. an [audio check](benchmarks/onsets.md#what-the-captions-miss) found 436 audible returns in the 84 linear algebra clips. 249 of jolt’s 252 picks matched one. that’s 98.81% precision and 57.11% recall. the three-pick cap puts the ceiling at 57.80% for those labels.
 
-```sh
-python3 benchmarks/review.py benchmarks/fresh.json benchmarks/broadcast.json benchmarks/pauses.json
-uv run --locked pytest -q tests/test_new_scenes.py tests/test_footage.py tests/test_model_stats.py
-```
+the film and broadcast sets informed development. the film excerpts share no frames with the [original 171 / 240 run](benchmarks/footage.md). [41 of 80 film ids](benchmarks/fresh.md#how-fresh-are-these-scenes) appear in pyannote’s listed ava-avd training split. the [paired replay](benchmarks/regression.json) repeats v2 and v3 on identical inputs. for those three rows, v1 and the fitted baselines come from the archived runs. the two broadcast tests share 64 recordings. external pretraining and the [local baselines](benchmarks/models.md#training-and-controls) have different training budgets.
+
+[try speech mode](#cut-on-speech-starts) · [inspect the clips](https://rizamohamedt.github.io/jolt-mcp/benchmarks/audible/) · [reproduce the numbers](benchmarks/audible.md#reproduce)
 
 ### synthetic flashes and tones
 

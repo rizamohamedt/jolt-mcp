@@ -2,11 +2,11 @@
 
 ## real footage
 
-[jolt speech](fresh.md) matched 182 of 240 starts on 80 new movie scenes at ±500 ms. [the previous detector](footage.md) matched 163 on those same scenes. the limit is three picks. [see every method and gain](https://rizamohamedt.github.io/jolt-mcp/benchmarks/fresh/).
+jolt v3 found **133 of 141 [audible starts](audible.md) (94.33%)** in 47 clips from two new computer science courses. v2 found 134. each clip contains exactly three marked returns following pauses of a second or more. [caption starts](onsets.md) uses 84 clips from a different course. jolt v3 matched 202 of 252 caption resumes, up from 188 with v2. [inspect individual predictions](https://rizamohamedt.github.io/jolt-mcp/benchmarks/audible/#comparison).
 
-two audio-only tests use voxconverse recordings. [all gaps](broadcast.md) counts any pause in labeled speech. [one-second pauses](pauses.md) focuses on longer breaks. 64 test recordings appear in both, so keep the results separate.
+each run uses three picks per 36 s excerpt and one-to-one matching within ±500 ms. the [paired replay](audible.md#same-clips-different-detector) compares v2 and v3 on the same [movies](fresh.md), [broadcast pauses](pauses.md) and [all broadcast gaps](broadcast.md). the two broadcast tests share 64 recordings.
 
-[reproduce the movie run](fresh.md#reproduce) · [predictions](fresh.json) · [speech setup](../README.md#cut-on-speech-starts)
+[run the benchmarks](audible.md#reproduce) · [inspect film errors](misses.py) · [speech setup](../README.md#cut-on-speech-starts)
 
 ## synthetic clips
 

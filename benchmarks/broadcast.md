@@ -1,5 +1,7 @@
 # speech after any gap
 
+archived v2 comparison · [v3 replay on these clips](audible.md#same-clips-different-detector) · [new footage](audible.md)
+
 **203 of 318 starts (63.84%)** in 106 broadcast recordings. v1 found 183 and the best fitted baseline, the mlp, found 129. at −12 db jolt matched 201 starts.
 
 this test counts every positive break in annotated speech. in 13 clips, two starts are less than the detector's 1.2 s spacing apart. [the one-second pause test](pauses.md) asks a different editing question.

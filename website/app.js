@@ -181,7 +181,63 @@ if (comparison) {
       'more hits on ' + record[0] + ' clips · tied on ' + record[1] + ' · fewer on ' + record[2];
     paired.hidden = false;
   }
+  const inspector = document.querySelector('#inspect');
+  const example = document.querySelector('#example');
+  const samples = inspector && JSON.parse(inspector.dataset.examples);
+  function showExample(event) {
+    if (!inspector) return;
+    if (!event || event.target === group) {
+      example.replaceChildren();
+      samples.forEach((clip, index) => {
+        if (group.value && clip.group !== group.value) return;
+        const offset = Math.floor(clip.start / 60) + ':' + String(clip.start % 60).padStart(2, '0');
+        example.add(new Option(clip.source + ' · ' + offset, index));
+      });
+    }
+    const clip = samples[example.value];
+    inspector.querySelector('#lecture').href = clip.page;
+    const panel = inspector.querySelector('.tracks');
+    panel.replaceChildren();
+    const tolerance = Number(radius.value);
+    function track(name, values, kind) {
+      const line = document.createElement('div');
+      const axis = document.createElement('div');
+      const title = document.createElement('strong');
+      const text = document.createElement('span');
+      axis.className = 'axis ' + kind;
+      axis.setAttribute('aria-hidden', 'true');
+      const times = [...values].sort((a, b) => a - b);
+      let target = 0, hits = 0;
+      for (const t of times) {
+        const mark = document.createElement('i');
+        mark.style.left = t / 360 + '%';
+        if (kind === 'truth') {
+          mark.style.width = tolerance / 180 + '%';
+        } else if (kind === 'pick') {
+          while (target < clip.truth.length && clip.truth[target] < t - tolerance) target++;
+          if (target < clip.truth.length && Math.abs(clip.truth[target] - t) <= tolerance) {
+            mark.className = 'hit';
+            target++;
+            hits++;
+          }
+        }
+        axis.append(mark);
+      }
+      title.textContent = name + (kind === 'pick' ? ' · ' + hits + '/3' : '');
+      text.textContent = times.map(t => (t / 1000).toFixed(3)).join('   ') || 'no picks';
+      line.append(title, text, axis);
+      panel.append(line);
+    }
+    track(clip.heard ? 'captions' : 'marked starts', clip.truth, 'truth');
+    if (clip.heard) track('audible starts', clip.heard, 'heard');
+    track('jolt speech', clip[gain.value][rows.indexOf(reference)], 'pick');
+    track(opponent.selectedOptions[0].text, clip[gain.value][opponent.value], 'pick');
+    inspector.hidden = false;
+  }
+
   function updateChart(event) {
+    showExample(event);
+    if (event?.target === example) return;
     pairedResult();
     if (event?.target === opponent) return;
     if (review && event?.target !== fit) updateReview();

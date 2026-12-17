@@ -31,7 +31,9 @@ REPO = "https://github.com/rizamohamedt/jolt-mcp"
 COMPARISONS = {
     f"benchmarks/{name}.md": (f"benchmarks/{name}/", label)
     for name, label in (
-        ("fresh", "fresh movie scenes"),
+        ("audible", "audible starts"),
+        ("onsets", "caption starts"),
+        ("fresh", "movie scenes · v2"),
         ("pauses", "broadcast pauses"),
         ("broadcast", "all broadcast gaps"),
         ("footage", "original movies"),
@@ -210,6 +212,47 @@ def review_table(results):
         </section>"""
 
 
+def inspector(page, data, names):
+    """Put both sets of timing marks alongside the raw, unrounded predictions."""
+    if data.get("speech_version") != 3:
+        return ""
+    labels = None
+    if page == "benchmarks/onsets.md":
+        labels = json.loads((ROOT / "benchmarks/acoustic-labels.json").read_text())["clips"]
+    manifest = "lectures-manifest.json" if labels is not None else "audible-labels.json"
+    sources = json.loads((ROOT / "benchmarks" / manifest).read_text())["sources"]
+    pages = {row["file"]: row["page"] for row in sources}
+    if not all(url.startswith("https://ocw.mit.edu/courses/") for url in pages.values()):
+        raise ValueError("Unexpected lecture page")
+    examples = []
+    for i, (normal, quiet) in enumerate(zip(data["test"], data["attenuated"], strict=True)):
+        marks = normal["truth_ms"]
+        if labels is not None:
+            if any(labels[i][k] != normal[k] for k in ("file", "start_ms", "index")):
+                raise ValueError("Misaligned listening marks")
+            marks = labels[i]["onsets_ms"]
+        examples.append(
+            {
+                "source": normal["file"],
+                "page": pages[normal["file"]],
+                "group": normal["group"],
+                "start": normal["start_ms"] // 1000,
+                "truth": normal["truth_ms"],
+                "heard": marks if labels is not None else None,
+                "original": [normal["picks_ms"][key] for key in names],
+                "quiet": [quiet["picks_ms"][key] for key in names],
+            }
+        )
+    return f"""<details id="inspect" hidden data-examples="{escape(json.dumps(examples, separators=(",", ":")))}">
+      <summary>inspect individual clips</summary>
+      <div class="source"><label for="example">source and offset</label>
+        <select id="example"></select><a id="lecture">open lecture ↗</a></div>
+      <div class="tracks" aria-live="polite"></div>
+      <small>seconds from the start of each 36 s excerpt. blue marks show matches.
+        hollow marks show misses. the shaded bands follow the selected tolerance.</small>
+    </details>"""
+
+
 def comparison(page):
     """Render the primary result up front, with drill-downs over the same published counts."""
     source = (ROOT / page).with_suffix(".json")
@@ -244,7 +287,10 @@ def comparison(page):
     rows = []
     pairs = paired_hits(results)
     alternatives = []
-    for name, stats in sorted(models.items(), key=lambda pair: -pair[1]["recall"]):
+    order = sorted(models, key=lambda key: -models[key]["recall"])
+    baseline = "speech v2" if "speech v2" in models else "speech v1"
+    for name in order:
+        stats = models[name]
         counts = {
             gain: {
                 group: {ms: [v["hits"], v["labels"]] for ms, v in row["by_tolerance"].items()}
@@ -261,7 +307,7 @@ def comparison(page):
         label = "jolt standard" if name == "jolt default" else name
         pin = ' class="reference"' if name == summary["reference"] else ""
         if not pin:
-            selected = " selected" if name == "speech v1" else ""
+            selected = " selected" if name == baseline else ""
             alternatives.append(f'<option value="{len(rows)}"{selected}>{escape(label)}</option>')
         clips = escape(json.dumps(pairs[name]))
         rows.append(f"""<div{pin} data-counts="{escape(json.dumps(counts))}" data-clips="{clips}">
@@ -291,6 +337,7 @@ def comparison(page):
           <small aria-live="polite" id="record"></small>
         </div>
         {training}
+        {inspector(page, results, order)}
         <a href="{download}" download>download all predictions (.json) ↓</a>
         </section>{review_table(results)}"""
 
@@ -361,11 +408,9 @@ def home():
     bars = "".join(
         f"M{4 * i + 2} {46 - round(43 * v)}v{2 * round(43 * v)}" for i, v in enumerate(levels)
     )
-    movies = (
-        "benchmarks/fresh.md" if "benchmarks/fresh.md" in COMPARISONS else "benchmarks/footage.md"
-    )
+    primary = next(iter(COMPARISONS))
     return Template((HERE / "hero.html").read_text()).substitute(
-        wave=f'<path d="{bars}"/>', commands="".join(commands), comparison=BASE + PAGES[movies]
+        wave=f'<path d="{bars}"/>', commands="".join(commands), comparison=BASE + PAGES[primary]
     )
 
 
