@@ -1,0 +1,1964 @@
+{
+  "dataset": "MIT OpenCourseWare 18.01 and 18.06",
+  "attribution": "David Jerison (18.01) and Gilbert Strang (18.06), MIT OpenCourseWare",
+  "license": "CC BY-NC-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+  "annotations": "MIT OCW WebVTT cue starts after gaps in speech captions, in source ms",
+  "selection": "36 s windows on a 1 s grid ending by the last speech caption. Exactly three starts with 1 s margins. Ascending SHA-256 of 'jolt:lectures:v1:<file>:<start_ms>', up to 3 disjoint windows per lecture.",
+  "gap_ms": 1000,
+  "courses": {
+    "18.01": {
+      "split": "train",
+      "instructor": "David Jerison",
+      "course": "18-01-single-variable-calculus-fall-2006"
+    },
+    "18.06": {
+      "split": "test",
+      "instructor": "Gilbert Strang",
+      "course": "18-06-linear-algebra-spring-2010"
+    }
+  },
+  "sources": [
+    {
+      "file": "18.01/ocw-18.01-f07-lec01_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-1-derivatives/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec01_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/7K1sB05pE0A.vtt",
+      "vtt_sha256": "e7e63cacdadaeec562c2bdd7a21ddf8da6a3670d29e7d71a93de9e97905ec8d7",
+      "windows": []
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec02_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-2-limits/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec02_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/ryLdyDrBfvI.vtt",
+      "vtt_sha256": "2c2d4725f48906cb73164921686b8139417033729593065b4fd9e6944b53a1df",
+      "windows": []
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec03_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-3-derivatives/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec03_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/kCPVBl953eY.vtt",
+      "vtt_sha256": "33b422d6ffee59436cd953de1f654d7fc78908ca5de5f03f5adefc84ce3ebd41",
+      "windows": []
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec04_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-4-chain-rule/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec04_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/4sTKcvYMNxk.vtt",
+      "vtt_sha256": "8c906a378d229abd70c6d85ce1d0a11b435444a7ec35ea421085a18b55989335",
+      "windows": [
+        {
+          "start_ms": 1135000,
+          "onsets_ms": [
+            1141430,
+            1150150,
+            1169260
+          ],
+          "pauses_ms": [
+            4180,
+            4600,
+            3950
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec05_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-5-implicit-differentiation/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec05_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/5q_3FDOkVRQ.vtt",
+      "vtt_sha256": "58e035a85e539fc14c6ce63100136d0b66eaf4f0e7738d78441a019f64266120",
+      "windows": [
+        {
+          "start_ms": 403000,
+          "onsets_ms": [
+            404230,
+            416030,
+            435690
+          ],
+          "pauses_ms": [
+            2530,
+            3070,
+            5150
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec06_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-6-exponential-and-log/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec06_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/9v25gg2qJYE.vtt",
+      "vtt_sha256": "b6d68705a1cb5f6711f626f21c18e1c143d1004801281065506e117e69b2d675",
+      "windows": []
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec07_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-7-exam-1-review/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec07_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/eHJuAByQf5A.vtt",
+      "vtt_sha256": "c2af4f42944b6cb3060c2f93b704dfe5bb70860acaa5d52e3d1698abd529227b",
+      "windows": []
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec09_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-9-linear-and-quadratic-approximations/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec09_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/BSAA0akmPEU.vtt",
+      "vtt_sha256": "b50d8b7cf370453e95ac6124063f50346805fceba000b88192ebf7663f7fa6d7",
+      "windows": []
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec10_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-10-curve-sketching/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec10_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/eRCN3daFCmU.vtt",
+      "vtt_sha256": "c033a855825d7ce8f14faacc39d9df78b7bc20c9e39edb8d9295d0baef93e2f7",
+      "windows": []
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec11_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-11-max-min/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec11_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/twzGBqPeW0M.vtt",
+      "vtt_sha256": "c0e2c99e032ba37b80d4b8e7baea05305e62fb6b22181b3b52d06984f40971df",
+      "windows": []
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec12_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-12-related-rates/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec12_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/YN7k_bXXggY.vtt",
+      "vtt_sha256": "7edfe35b99f88d07f20b162a04105ca7867db3272aaf4b181cf6144bf9715ff3",
+      "windows": []
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec13_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-13-newtons-method/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec13_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/sRIDVAcoG5A.vtt",
+      "vtt_sha256": "12bfbd6c5fa058f24eb24b7983d75273aa1945861a6d09ed04247e3ec8684d50",
+      "windows": []
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec14_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-14-mean-value-theorem/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec14_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/4Q37iOyBq44.vtt",
+      "vtt_sha256": "348cfdfa48b14dff5ad86bae2b35d090787e41458c4725b40c70158b891737b3",
+      "windows": [
+        {
+          "start_ms": 2925000,
+          "onsets_ms": [
+            2928270,
+            2950460,
+            2954850
+          ],
+          "pauses_ms": [
+            6580,
+            3980,
+            3120
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec15_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-15-antiderivatives/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec15_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/-MI0b4h3rS0.vtt",
+      "vtt_sha256": "e8db527447a8feeae8d557100458453e8a4cfa7ffcf2f78e9a55a61a94138bd3",
+      "windows": []
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec16_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-16-differential-equations/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec16_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/60VGKnYBpbg.vtt",
+      "vtt_sha256": "503db57c5d8ceef0389a832e2922bf5f70cf5f80b0ca0ad5d5a57f6b0c2b64a5",
+      "windows": []
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec18_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-18-definite-integrals/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec18_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/hjZhPczMkL4.vtt",
+      "vtt_sha256": "ba8e15cee28ce86ee4238b89996f1f656e16a4a1364f29ff54df129f5979313b",
+      "windows": [
+        {
+          "start_ms": 649000,
+          "onsets_ms": [
+            656230,
+            661530,
+            683250
+          ],
+          "pauses_ms": [
+            2880,
+            2970,
+            3160
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec19_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-19-first-fundamental-theorem/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec19_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/1RLctDS2hUQ.vtt",
+      "vtt_sha256": "6688fa1228d0495b240f52fc4c7352ab7926967126a7f51943acc56a07adfee2",
+      "windows": []
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec20_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-20-second-fundamental-theorem/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec20_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/Pd2xP5zDsRw.vtt",
+      "vtt_sha256": "e423c8dcd63966ec5be7107f6d21b9fb990b5e2ba95c4a7b63e4175ddffa3bf0",
+      "windows": [
+        {
+          "start_ms": 2282000,
+          "onsets_ms": [
+            2284810,
+            2298130,
+            2309960
+          ],
+          "pauses_ms": [
+            2780,
+            5800,
+            6650
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec21_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-21-applications-to-logarithms/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec21_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/JXPe2J069c.vtt",
+      "vtt_sha256": "7ffad1d85c8abcf54aa8578ad5f9c0a0e78e588a9078a67ff85d2149adbb0e7d",
+      "windows": []
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec22_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-22-volumes/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec22_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/ShGBRUx2ub8.vtt",
+      "vtt_sha256": "133d3073b9f37483fe7e6429ad5310d4df0d7336ebd102c15c7d36a5fef74b74",
+      "windows": []
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec23_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-23-work/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec23_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/R9a_NHXrBcg.vtt",
+      "vtt_sha256": "4987f64ebd48ee43a31e4b11c3082615bd19352751a2192acf00492c89c475d7",
+      "windows": []
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec24_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-24-numerical-integration/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec24_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/jBkXbAgMj6s.vtt",
+      "vtt_sha256": "1ef3859877064d953d6088f17feac5bbb901f792b635e8ce1cb5e9d790878479",
+      "windows": [
+        {
+          "start_ms": 1743000,
+          "onsets_ms": [
+            1745180,
+            1765040,
+            1776190
+          ],
+          "pauses_ms": [
+            3800,
+            5300,
+            7630
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec25_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-25-exam-review/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec25_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/zUEuKrxgHws.vtt",
+      "vtt_sha256": "d88ed1d40dd252501a80444d3355b35f50db70ea5e497aac6dd2ebf9eaac6411",
+      "windows": []
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec27_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-27-trig-integrals/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec27_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/Bv9kVDcj7yo.vtt",
+      "vtt_sha256": "8f36e78c82b7757525adec459ee2187c4cfdd62a9a9c05624cd4ccfa6aa242d6",
+      "windows": [
+        {
+          "start_ms": 2509000,
+          "onsets_ms": [
+            2522330,
+            2532490,
+            2542010
+          ],
+          "pauses_ms": [
+            4780,
+            5120,
+            5570
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec28_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-28-inverse-substitution/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec28_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/CXKoCMVqM9s.vtt",
+      "vtt_sha256": "ed233e6d5d12ec9f9bcfc72c4614356ff0b528af5e6dc1459e6b0d07116967d7",
+      "windows": [
+        {
+          "start_ms": 1083000,
+          "onsets_ms": [
+            1084460,
+            1104740,
+            1116470
+          ],
+          "pauses_ms": [
+            3310,
+            2710,
+            3740
+          ]
+        },
+        {
+          "start_ms": 2167000,
+          "onsets_ms": [
+            2174050,
+            2181300,
+            2192310
+          ],
+          "pauses_ms": [
+            4590,
+            3510,
+            4780
+          ]
+        },
+        {
+          "start_ms": 2713000,
+          "onsets_ms": [
+            2726850,
+            2741720,
+            2747760
+          ],
+          "pauses_ms": [
+            4840,
+            3550,
+            3620
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec29_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-29-partial-fractions/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec29_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/HgEqXhsIq_g.vtt",
+      "vtt_sha256": "6d0848c93ae86543ed815301ea5db769612af1c31e16d3d7a8162ef86674c961",
+      "windows": []
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec30_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-30-integration-by-parts/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec30_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/aeXp1zC6Hls.vtt",
+      "vtt_sha256": "cefd3356e94505c15fc7c137fa9625e7433f02f288d1710303b9b21242a24322",
+      "windows": []
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec31_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-31-parametric-equations/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec31_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/TpWQlKHPyJ4.vtt",
+      "vtt_sha256": "c0b5d56d165543f1bea0d886df65a34c527a5b3030dc51a586fab92e19762b15",
+      "windows": []
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec32_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-32-polar-coordinates/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec32_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/XRkgBWbWvg4.vtt",
+      "vtt_sha256": "37c9b43f00e95323b693dff945ed595fbb3f708caf48bc0d864531b0c4d6a20c",
+      "windows": []
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec33_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-33-exam-4-review/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec33_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/BGE3wb7H2PA.vtt",
+      "vtt_sha256": "668922412fd61189fec565da7d645833156ac2852125259a0fb056e2d3fb797d",
+      "windows": []
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec35_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-35-indeterminate-forms/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec35_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/PNTnmH6jsRI.vtt",
+      "vtt_sha256": "4bd8637e86c24e49662dd20637fb9bed620d90499107a367c89e885bf4fc420d",
+      "windows": []
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec36_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-36-improper-integrals/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec36_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/KhwQKE_tld0.vtt",
+      "vtt_sha256": "187881c012435c764db75e07968a0fd18815135b519c2130d61c62c13e664c70",
+      "windows": []
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec37_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-37-infinite-series/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec37_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/MK_0QHbUnIA.vtt",
+      "vtt_sha256": "7d4ca3842b698377a5d24d8a23db3cce19c7bb71df988e5447b857cf352e15ea",
+      "windows": [
+        {
+          "start_ms": 1074000,
+          "onsets_ms": [
+            1085400,
+            1100490,
+            1106772
+          ],
+          "pauses_ms": [
+            2625,
+            13730,
+            3085
+          ]
+        },
+        {
+          "start_ms": 1679000,
+          "onsets_ms": [
+            1690782,
+            1700560,
+            1706480
+          ],
+          "pauses_ms": [
+            4166,
+            8320,
+            3971
+          ]
+        },
+        {
+          "start_ms": 2790000,
+          "onsets_ms": [
+            2804107,
+            2810370,
+            2821890
+          ],
+          "pauses_ms": [
+            3287,
+            4680,
+            4810
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec38_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-38-taylors-series/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec38_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/wOHrNt9ScYs.vtt",
+      "vtt_sha256": "017e19b6950a190f1a73fc89696fa9a6bbb7bd0c27511f8d29c0447983c67e13",
+      "windows": [
+        {
+          "start_ms": 1337000,
+          "onsets_ms": [
+            1352710,
+            1363980,
+            1371490
+          ],
+          "pauses_ms": [
+            2790,
+            8740,
+            6000
+          ]
+        },
+        {
+          "start_ms": 1377000,
+          "onsets_ms": [
+            1378870,
+            1389770,
+            1404950
+          ],
+          "pauses_ms": [
+            4890,
+            3340,
+            8040
+          ]
+        },
+        {
+          "start_ms": 2089000,
+          "onsets_ms": [
+            2093280,
+            2097630,
+            2110110
+          ],
+          "pauses_ms": [
+            3150,
+            3185,
+            4080
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.01/ocw-18.01-f07-lec39_300k",
+      "page": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-39-final-review/",
+      "video_url": "https://archive.org/download/MIT18.01JF07/ocw-18.01-f07-lec39_300k.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/--lPz7VFnKI.vtt",
+      "vtt_sha256": "82fd25abecca7b02dfcfb58ec69cde5e03c50b54d17b75c0d930c2a2aea25ac2",
+      "windows": [
+        {
+          "start_ms": 136000,
+          "onsets_ms": [
+            141595,
+            146920,
+            168050
+          ],
+          "pauses_ms": [
+            19615,
+            3700,
+            4990
+          ]
+        },
+        {
+          "start_ms": 268000,
+          "onsets_ms": [
+            270260,
+            282960,
+            295890
+          ],
+          "pauses_ms": [
+            4210,
+            10795,
+            6265
+          ]
+        },
+        {
+          "start_ms": 1853000,
+          "onsets_ms": [
+            1857850,
+            1872920,
+            1885410
+          ],
+          "pauses_ms": [
+            3500,
+            4540,
+            6360
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/01",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-1-the-geometry-of-linear-equations/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/01.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/d292ec07b3ed5124ae1409dc520e61fe_J7DzL2_Na80.vtt",
+      "vtt_sha256": "9fa6200af463b9e099735faf930e08ff55d4f9e13e09e107be19fe870d6e3d93",
+      "windows": [
+        {
+          "start_ms": 697000,
+          "onsets_ms": [
+            699471,
+            703740,
+            729230
+          ],
+          "pauses_ms": [
+            2631,
+            2895,
+            3090
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/02",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-2-elimination-with-matrices/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/02.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/916308875ad0523dafbd5b656b8d4887_QVKj3LADCnA.vtt",
+      "vtt_sha256": "24691acb19c79d716f8801ee15f67acb46bee004171fea3b43ea03f8ae32bd48",
+      "windows": [
+        {
+          "start_ms": 1179000,
+          "onsets_ms": [
+            1189570,
+            1195280,
+            1209970
+          ],
+          "pauses_ms": [
+            3110,
+            3814,
+            3830
+          ]
+        },
+        {
+          "start_ms": 1919000,
+          "onsets_ms": [
+            1922550,
+            1930430,
+            1941510
+          ],
+          "pauses_ms": [
+            3317,
+            2730,
+            2790
+          ]
+        },
+        {
+          "start_ms": 2027000,
+          "onsets_ms": [
+            2037750,
+            2047880,
+            2057199
+          ],
+          "pauses_ms": [
+            2520,
+            2640,
+            3924
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/03",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-3-multiplication-and-inverse-matrices/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/03.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/7460c549d93a598f9daaba421a2ed583_FX4C-JpTFgY.vtt",
+      "vtt_sha256": "4ba30e88b21da7203eb9af5a43b1f6362b71d31b82bcc63ee6fe9cad52db87fa",
+      "windows": [
+        {
+          "start_ms": 1275000,
+          "onsets_ms": [
+            1282740,
+            1294140,
+            1304270
+          ],
+          "pauses_ms": [
+            5250,
+            4870,
+            5230
+          ]
+        },
+        {
+          "start_ms": 1467000,
+          "onsets_ms": [
+            1476640,
+            1492210,
+            1497420
+          ],
+          "pauses_ms": [
+            5430,
+            5260,
+            4480
+          ]
+        },
+        {
+          "start_ms": 1520000,
+          "onsets_ms": [
+            1535180,
+            1540950,
+            1545760
+          ],
+          "pauses_ms": [
+            4400,
+            3130,
+            2515
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/04",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-4-factorization-into-a-lu/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/04.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/384c13ab0cd45489a5daad41294e844d_MsIvs_6vC38.vtt",
+      "vtt_sha256": "35a13f92e91bb530903fedb3b8679c091c503f7f1e6ce079996d8ec9c32242eb",
+      "windows": []
+    },
+    {
+      "file": "18.06/05",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-5-transposes-permutations-spaces-r-n/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/05.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/eb5a7fe66ff6537aac15662f73d424b7_JibVXBElKL0.vtt",
+      "vtt_sha256": "c08f1885227b7376eec462a9914caf351f67f5ab0e1778b66db8869caa3da35b",
+      "windows": [
+        {
+          "start_ms": 1235000,
+          "onsets_ms": [
+            1247400,
+            1251160,
+            1269880
+          ],
+          "pauses_ms": [
+            7900,
+            2760,
+            2610
+          ]
+        },
+        {
+          "start_ms": 2093000,
+          "onsets_ms": [
+            2098380,
+            2119400,
+            2127500
+          ],
+          "pauses_ms": [
+            1451,
+            4180,
+            4360
+          ]
+        },
+        {
+          "start_ms": 2565000,
+          "onsets_ms": [
+            2573740,
+            2581220,
+            2591580
+          ],
+          "pauses_ms": [
+            3780,
+            6840,
+            4460
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/06",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-6-column-space-and-nullspace/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/06.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/d2cc3d5cfdeb5557b5d375f0d3b1942c_8o5Cmfpeo6g.vtt",
+      "vtt_sha256": "00eba62e991f5a717141ec186bc772a22507e561ffe534116ab8c6bd9b74616a",
+      "windows": []
+    },
+    {
+      "file": "18.06/07",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-7-solving-ax-0-pivot-variables-special-solutions/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/07.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/8efce52a2c215e87899fc80c5635c135_VqP2tREMvt0.vtt",
+      "vtt_sha256": "10230c7f0759185e7233ac868b71286d678e26c173fa5e86a2e9826d9d32be8c",
+      "windows": [
+        {
+          "start_ms": 478000,
+          "onsets_ms": [
+            479920,
+            502110,
+            512950
+          ],
+          "pauses_ms": [
+            3120,
+            3374,
+            2715
+          ]
+        },
+        {
+          "start_ms": 1726000,
+          "onsets_ms": [
+            1729450,
+            1742610,
+            1749780
+          ],
+          "pauses_ms": [
+            3700,
+            4660,
+            3730
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/08",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-8-solving-ax-b-row-reduced-form-r/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/08.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/4f62b189d98f56db8c0d2e3f6aa8fe80_9Q1q7s1jTzU.vtt",
+      "vtt_sha256": "c8664649dbcd815c844183c891ca517dd6ba0df93ab9653cec8febe71213fc17",
+      "windows": [
+        {
+          "start_ms": 1988000,
+          "onsets_ms": [
+            2002430,
+            2014390,
+            2020840
+          ],
+          "pauses_ms": [
+            2930,
+            2860,
+            2620
+          ]
+        },
+        {
+          "start_ms": 2101000,
+          "onsets_ms": [
+            2117390,
+            2123420,
+            2129830
+          ],
+          "pauses_ms": [
+            2867,
+            3480,
+            5120
+          ]
+        },
+        {
+          "start_ms": 2571000,
+          "onsets_ms": [
+            2576790,
+            2591920,
+            2601960
+          ],
+          "pauses_ms": [
+            3195,
+            3590,
+            3000
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/09",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-9-independence-basis-and-dimension/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/09.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/27daf302ed1a5b7db2a3adde066ac72c_yjBerM5jWsc.vtt",
+      "vtt_sha256": "5240e8fb54055ffbc184abfcf5b6f69579ad124513c5f7c7e60db4a70c1217de",
+      "windows": [
+        {
+          "start_ms": 996000,
+          "onsets_ms": [
+            999650,
+            1016520,
+            1024300
+          ],
+          "pauses_ms": [
+            2740,
+            4120,
+            5325
+          ]
+        },
+        {
+          "start_ms": 1229000,
+          "onsets_ms": [
+            1253169,
+            1257520,
+            1263890
+          ],
+          "pauses_ms": [
+            2429,
+            3685,
+            3375
+          ]
+        },
+        {
+          "start_ms": 2219000,
+          "onsets_ms": [
+            2223390,
+            2226670,
+            2232930
+          ],
+          "pauses_ms": [
+            5145,
+            2780,
+            3555
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/10",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-10-the-four-fundamental-subspaces/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/10.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/954095a1191a51afa66bea4c98ed62c6_nHlE7EgJFds.vtt",
+      "vtt_sha256": "5cb51ce60c6352f0526dd69c549b5d86fd19bb8d52ccf635f5b8250d804281c9",
+      "windows": [
+        {
+          "start_ms": 716000,
+          "onsets_ms": [
+            727640,
+            744611,
+            748380
+          ],
+          "pauses_ms": [
+            4390,
+            7431,
+            3270
+          ]
+        },
+        {
+          "start_ms": 1491000,
+          "onsets_ms": [
+            1495080,
+            1500030,
+            1524690
+          ],
+          "pauses_ms": [
+            4600,
+            4150,
+            2660
+          ]
+        },
+        {
+          "start_ms": 2894000,
+          "onsets_ms": [
+            2895560,
+            2900350,
+            2905970
+          ],
+          "pauses_ms": [
+            5520,
+            3740,
+            3215
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/11",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-11-matrix-spaces-rank-1-small-world-graphs/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/11.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/9a9378015dca557ea4bdb00ee4539e45_2IdtqGM6KWU.vtt",
+      "vtt_sha256": "1bc2bbde9906aefa857a3b8b22504b83e904746318941f54d4546dd7ada794c4",
+      "windows": [
+        {
+          "start_ms": 882000,
+          "onsets_ms": [
+            894200,
+            909590,
+            916790
+          ],
+          "pauses_ms": [
+            2904,
+            3210,
+            2615
+          ]
+        },
+        {
+          "start_ms": 1709000,
+          "onsets_ms": [
+            1712030,
+            1736850,
+            1743980
+          ],
+          "pauses_ms": [
+            4340,
+            2600,
+            5157
+          ]
+        },
+        {
+          "start_ms": 2207000,
+          "onsets_ms": [
+            2218410,
+            2223630,
+            2237560
+          ],
+          "pauses_ms": [
+            2947,
+            2870,
+            4880
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/12",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-12-graphs-networks-incidence-matrices/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/12.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/2e90d1a5f1ba56748b1ebe0931748ced_6-wh6yvk6uc.vtt",
+      "vtt_sha256": "37437ea370da7f39b8a15979e054df73ce45fa4652c197b746982ae0e3dc2a37",
+      "windows": [
+        {
+          "start_ms": 1299000,
+          "onsets_ms": [
+            1305730,
+            1320740,
+            1333410
+          ],
+          "pauses_ms": [
+            3825,
+            4775,
+            2705
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/13",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-13-quiz-1-review/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/13.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/d83ce5ad4dda5a28a9d90180987c3073_l88D4r74gtM.vtt",
+      "vtt_sha256": "91ba42ea47ea5d535747284e4e2952a6d43e59b55db8102b414b97180f7448e4",
+      "windows": [
+        {
+          "start_ms": 988000,
+          "onsets_ms": [
+            989555,
+            994097,
+            998700
+          ],
+          "pauses_ms": [
+            4050,
+            4043,
+            4104
+          ]
+        },
+        {
+          "start_ms": 1260000,
+          "onsets_ms": [
+            1266450,
+            1274720,
+            1284280
+          ],
+          "pauses_ms": [
+            4540,
+            4250,
+            2555
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/14",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-14-orthogonal-vectors-and-subspaces/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/14.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/88905561ff94510f9464c8332d4665ea_YzZUIYRCE38.vtt",
+      "vtt_sha256": "cd1bbefb9d48470ef9ae11e9ec74102cd3315f9902249f814118930a6fdc9dd7",
+      "windows": [
+        {
+          "start_ms": 1179000,
+          "onsets_ms": [
+            1180900,
+            1199870,
+            1209310
+          ],
+          "pauses_ms": [
+            2515,
+            3310,
+            3190
+          ]
+        },
+        {
+          "start_ms": 1724000,
+          "onsets_ms": [
+            1728590,
+            1736160,
+            1753950
+          ],
+          "pauses_ms": [
+            3260,
+            3900,
+            5580
+          ]
+        },
+        {
+          "start_ms": 2806000,
+          "onsets_ms": [
+            2813890,
+            2826900,
+            2832110
+          ],
+          "pauses_ms": [
+            4050,
+            3925,
+            2510
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/15",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-15-projections-onto-subspaces/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/15.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/77997176bfd25617ae5332c3791b2018_Y_Ac6KiQ1t0.vtt",
+      "vtt_sha256": "a2dfef77d0da73a61d6828fa3ce28d158e7f091ac68e4f1455eef33392d24a1c",
+      "windows": [
+        {
+          "start_ms": 1527000,
+          "onsets_ms": [
+            1535050,
+            1545640,
+            1555470
+          ],
+          "pauses_ms": [
+            4660,
+            2795,
+            3790
+          ]
+        },
+        {
+          "start_ms": 2031000,
+          "onsets_ms": [
+            2036010,
+            2043270,
+            2059130
+          ],
+          "pauses_ms": [
+            5900,
+            3125,
+            2626
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/16",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-16-projection-matrices-and-least-squares/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/16.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/4d851fa825625d70a6ce903914e0e254_osh80YCg_GM.vtt",
+      "vtt_sha256": "d3f252f38a2b176ff50c2f6255e319a51ba523e9a4035a377a9acc7ce2029c52",
+      "windows": [
+        {
+          "start_ms": 1427000,
+          "onsets_ms": [
+            1428860,
+            1434610,
+            1442800
+          ],
+          "pauses_ms": [
+            5235,
+            2610,
+            5816
+          ]
+        },
+        {
+          "start_ms": 2422000,
+          "onsets_ms": [
+            2433190,
+            2443040,
+            2447920
+          ],
+          "pauses_ms": [
+            3090,
+            2960,
+            3705
+          ]
+        },
+        {
+          "start_ms": 2510000,
+          "onsets_ms": [
+            2511640,
+            2526780,
+            2543474
+          ],
+          "pauses_ms": [
+            3315,
+            5330,
+            5264
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/17",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-17-orthogonal-matrices-and-gram-schmidt/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/17.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/75a7f53f38bc5968bce3a16f1899fb06_0MtwqhIwdrI.vtt",
+      "vtt_sha256": "c9248619ff7b64c25c83a3971163624744e77efc0e638b1a71c738bd1b161160",
+      "windows": [
+        {
+          "start_ms": 1699000,
+          "onsets_ms": [
+            1705980,
+            1725640,
+            1731250
+          ],
+          "pauses_ms": [
+            4030,
+            2820,
+            5110
+          ]
+        },
+        {
+          "start_ms": 2224000,
+          "onsets_ms": [
+            2227960,
+            2232060,
+            2245010
+          ],
+          "pauses_ms": [
+            4520,
+            3210,
+            2730
+          ]
+        },
+        {
+          "start_ms": 2488000,
+          "onsets_ms": [
+            2489270,
+            2506920,
+            2521000
+          ],
+          "pauses_ms": [
+            3550,
+            5270,
+            3280
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/18",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-18-properties-of-determinants/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/18.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/652ef7fba85b5d9796b1060ce229357a_srxexLishgY.vtt",
+      "vtt_sha256": "f438ba6d69153802e5504ee24e797230d966254d19a65a7518505cd2053b7264",
+      "windows": []
+    },
+    {
+      "file": "18.06/19",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-19-determinant-formulas-and-cofactors/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/19.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/2ca595250df15e88a4474de4231225e9_23LLB9mNJvc.vtt",
+      "vtt_sha256": "c5e8691bc7e6d70f6a3794544a1a8ac79474271a9dea1971ff7c6701e3980c13",
+      "windows": [
+        {
+          "start_ms": 1046000,
+          "onsets_ms": [
+            1066830,
+            1072430,
+            1080000
+          ],
+          "pauses_ms": [
+            2620,
+            2715,
+            3800
+          ]
+        },
+        {
+          "start_ms": 2204000,
+          "onsets_ms": [
+            2206430,
+            2216460,
+            2237750
+          ],
+          "pauses_ms": [
+            3867,
+            4990,
+            3585
+          ]
+        },
+        {
+          "start_ms": 2803000,
+          "onsets_ms": [
+            2805890,
+            2822310,
+            2831410
+          ],
+          "pauses_ms": [
+            3015,
+            5480,
+            2785
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/20",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-20-cramers-rule-inverse-matrix-and-volume/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/20.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/38a4064e60d05d8080f8e38c381f0e3e_QNpj-gOXW9M.vtt",
+      "vtt_sha256": "a6766cd301cf0622b94598c034283b5c22ef7b5501b6a08d646b1108f650d77d",
+      "windows": [
+        {
+          "start_ms": 2265000,
+          "onsets_ms": [
+            2271680,
+            2278690,
+            2297460
+          ],
+          "pauses_ms": [
+            3365,
+            2850,
+            2600
+          ]
+        },
+        {
+          "start_ms": 2640000,
+          "onsets_ms": [
+            2642560,
+            2662240,
+            2669140
+          ],
+          "pauses_ms": [
+            3495,
+            3420,
+            3114
+          ]
+        },
+        {
+          "start_ms": 2731000,
+          "onsets_ms": [
+            2742290,
+            2748540,
+            2756990
+          ],
+          "pauses_ms": [
+            6490,
+            2800,
+            5940
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/21",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-21-eigenvalues-and-eigenvectors/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/21.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/cd951b4d5f165c1f9bfc1d7090be5ca2_cdZnhQjJu4I.vtt",
+      "vtt_sha256": "7103652e4d376c02407ac34dbf2c89fb09abf27a951ef88289332c0675c7b8f0",
+      "windows": [
+        {
+          "start_ms": 113000,
+          "onsets_ms": [
+            127460,
+            138130,
+            143800
+          ],
+          "pauses_ms": [
+            2505,
+            5730,
+            4335
+          ]
+        },
+        {
+          "start_ms": 2433000,
+          "onsets_ms": [
+            2436060,
+            2459920,
+            2464360
+          ],
+          "pauses_ms": [
+            2280,
+            2600,
+            2149
+          ]
+        },
+        {
+          "start_ms": 2948000,
+          "onsets_ms": [
+            2952890,
+            2974700,
+            2978730
+          ],
+          "pauses_ms": [
+            13480,
+            2520,
+            3530
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/22",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-22-diagonalization-and-powers-of-a/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/22.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/fb70eb23877f533b968d54c1f7aabbaf_13r9QY6cmjc.vtt",
+      "vtt_sha256": "bc93260e4f58ffbafbc7d3d30be6c82ab90db161175af6a2099acaaf6b3086ed",
+      "windows": [
+        {
+          "start_ms": 1605000,
+          "onsets_ms": [
+            1606680,
+            1622390,
+            1639940
+          ],
+          "pauses_ms": [
+            4225,
+            5244,
+            3390
+          ]
+        },
+        {
+          "start_ms": 2357000,
+          "onsets_ms": [
+            2363820,
+            2369720,
+            2386170
+          ],
+          "pauses_ms": [
+            2650,
+            2637,
+            3000
+          ]
+        },
+        {
+          "start_ms": 2415000,
+          "onsets_ms": [
+            2423880,
+            2431900,
+            2438030
+          ],
+          "pauses_ms": [
+            2752,
+            3490,
+            3537
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/23",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-23-differential-equations-and-exp-at/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/23.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/1e56330d30c0544c8975cc1854b39e26_IZqwi0wJovM.vtt",
+      "vtt_sha256": "61e6c1ec75dd9d63100708a2d90d34e17a2de29f89d977580e5a6148b362e8c9",
+      "windows": [
+        {
+          "start_ms": 828000,
+          "onsets_ms": [
+            831080,
+            836500,
+            859550
+          ],
+          "pauses_ms": [
+            2985,
+            3565,
+            6630
+          ]
+        },
+        {
+          "start_ms": 1349000,
+          "onsets_ms": [
+            1351240,
+            1367480,
+            1372330
+          ],
+          "pauses_ms": [
+            3734,
+            4570,
+            4350
+          ]
+        },
+        {
+          "start_ms": 1833000,
+          "onsets_ms": [
+            1834820,
+            1840390,
+            1845160
+          ],
+          "pauses_ms": [
+            3185,
+            2840,
+            3875
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/24",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-24-markov-matrices-fourier-series/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/24.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/a2a4a6c5ca1c5d9b86838b3fae2f59c2_lGGDIGizcQ0.vtt",
+      "vtt_sha256": "4fbca4e89b433606871f28fda72ae0a7e5081d10dadc7b974da2782cca5fd848",
+      "windows": [
+        {
+          "start_ms": 1019000,
+          "onsets_ms": [
+            1021160,
+            1024952,
+            1052560
+          ],
+          "pauses_ms": [
+            4885,
+            3292,
+            5060
+          ]
+        },
+        {
+          "start_ms": 1267000,
+          "onsets_ms": [
+            1277600,
+            1288290,
+            1296060
+          ],
+          "pauses_ms": [
+            4830,
+            3448,
+            4130
+          ]
+        },
+        {
+          "start_ms": 2664000,
+          "onsets_ms": [
+            2673510,
+            2680100,
+            2685260
+          ],
+          "pauses_ms": [
+            3365,
+            5350,
+            2540
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/24b",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-24b-quiz-2-review/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/24b.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/9aae448a55f150d4985ed37e756ccea7_QuZL5IKpO_U.vtt",
+      "vtt_sha256": "48cde500afb1edf73f851e17c6eb53839c1fdce637d428b130576a23cb0e4570",
+      "windows": [
+        {
+          "start_ms": 682000,
+          "onsets_ms": [
+            688420,
+            695540,
+            710380
+          ],
+          "pauses_ms": [
+            3120,
+            2790,
+            2745
+          ]
+        },
+        {
+          "start_ms": 2383000,
+          "onsets_ms": [
+            2398520,
+            2407870,
+            2414740
+          ],
+          "pauses_ms": [
+            3425,
+            2715,
+            3170
+          ]
+        },
+        {
+          "start_ms": 2731000,
+          "onsets_ms": [
+            2732250,
+            2746910,
+            2760770
+          ],
+          "pauses_ms": [
+            4745,
+            3040,
+            2560
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/25",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-25-symmetric-matrices-and-positive-definiteness/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/25.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/d214493a108e579197046fc5ba152510_UCc9q_cAhho.vtt",
+      "vtt_sha256": "d24aa5e299f35350bb3c4613f3757babccfd23ab68cef5238a75d21d585c31a2",
+      "windows": [
+        {
+          "start_ms": 2188000,
+          "onsets_ms": [
+            2191240,
+            2205080,
+            2218430
+          ],
+          "pauses_ms": [
+            3970,
+            4830,
+            5160
+          ]
+        },
+        {
+          "start_ms": 2353000,
+          "onsets_ms": [
+            2357190,
+            2372480,
+            2384580
+          ],
+          "pauses_ms": [
+            2505,
+            3120,
+            4345
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/26",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-26-complex-matrices-fast-fourier-transform/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/26.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/a17ec61b39b35271bd193e3c5ca75dd3_M0Sa8fLOajA.vtt",
+      "vtt_sha256": "6230ced0e9e480de51ebe0965e2781561cf772e9ff21f6d98db54a60f9e05024",
+      "windows": [
+        {
+          "start_ms": 834000,
+          "onsets_ms": [
+            840320,
+            860840,
+            867100
+          ],
+          "pauses_ms": [
+            4230,
+            2680,
+            4565
+          ]
+        },
+        {
+          "start_ms": 1016000,
+          "onsets_ms": [
+            1018450,
+            1037790,
+            1044310
+          ],
+          "pauses_ms": [
+            2570,
+            4421,
+            3991
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/27",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-27-positive-definite-matrices-and-minima/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/27.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/127da99534835688a4fb80da0ef2bd33_vF7eyJ2g3kU.vtt",
+      "vtt_sha256": "d0f98e300059fc90c6ef40905af6c3e312ceb2f8d9315446ac8883b582635a08",
+      "windows": [
+        {
+          "start_ms": 1266000,
+          "onsets_ms": [
+            1271760,
+            1282300,
+            1296280
+          ],
+          "pauses_ms": [
+            2930,
+            3570,
+            2960
+          ]
+        },
+        {
+          "start_ms": 2340000,
+          "onsets_ms": [
+            2341300,
+            2356260,
+            2362460
+          ],
+          "pauses_ms": [
+            3350,
+            3480,
+            2595
+          ]
+        },
+        {
+          "start_ms": 2475000,
+          "onsets_ms": [
+            2477230,
+            2483350,
+            2497100
+          ],
+          "pauses_ms": [
+            2910,
+            4000,
+            2565
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/28",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-28-similar-matrices-and-jordan-form/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/28.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/fa52863f73125e2c95dabdb7650bdb19_TSdXJw83kyA.vtt",
+      "vtt_sha256": "2448454638693e1b70acce2f642bab8343babf08124b48d59ab062579f47eac3",
+      "windows": [
+        {
+          "start_ms": 315000,
+          "onsets_ms": [
+            318240,
+            334922,
+            338690
+          ],
+          "pauses_ms": [
+            2880,
+            6192,
+            3060
+          ]
+        },
+        {
+          "start_ms": 1604000,
+          "onsets_ms": [
+            1617500,
+            1627410,
+            1634460
+          ],
+          "pauses_ms": [
+            4430,
+            2537,
+            2950
+          ]
+        },
+        {
+          "start_ms": 2322000,
+          "onsets_ms": [
+            2339910,
+            2349050,
+            2355449
+          ],
+          "pauses_ms": [
+            4650,
+            5145,
+            2693
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/29",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-29-singular-value-decomposition/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/29.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/a0ca026f1d605a1f8ad6d449dcf7321b_TX_vooSnhm8.vtt",
+      "vtt_sha256": "c7fe0b37cf3d82b53ce8306f4d553fb2f915a5a4beffa7fcab2a63dfa0e6e9e4",
+      "windows": [
+        {
+          "start_ms": 1268000,
+          "onsets_ms": [
+            1271590,
+            1291390,
+            1297220
+          ],
+          "pauses_ms": [
+            3580,
+            4010,
+            2570
+          ]
+        },
+        {
+          "start_ms": 1573000,
+          "onsets_ms": [
+            1584640,
+            1590980,
+            1601300
+          ],
+          "pauses_ms": [
+            4675,
+            3875,
+            2898
+          ]
+        },
+        {
+          "start_ms": 2275000,
+          "onsets_ms": [
+            2278220,
+            2289420,
+            2304510
+          ],
+          "pauses_ms": [
+            5435,
+            3850,
+            3660
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/30",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-30-linear-transformations-and-their-matrices/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/30.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/5d25a6a498dc5be09e4e77fe6a2576fc_Ts3o2I8_Mxc.vtt",
+      "vtt_sha256": "ee21e56feac3ae32733f051da4c8fb6b06dbff821637fc113ed357c47ab14a5a",
+      "windows": [
+        {
+          "start_ms": 81000,
+          "onsets_ms": [
+            95805,
+            99340,
+            107580
+          ],
+          "pauses_ms": [
+            3059,
+            3035,
+            5435
+          ]
+        },
+        {
+          "start_ms": 1092000,
+          "onsets_ms": [
+            1094381,
+            1109570,
+            1123180
+          ],
+          "pauses_ms": [
+            2526,
+            3100,
+            5784
+          ]
+        },
+        {
+          "start_ms": 2406000,
+          "onsets_ms": [
+            2413460,
+            2424120,
+            2437580
+          ],
+          "pauses_ms": [
+            3334,
+            3420,
+            3310
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/31",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-31-change-of-basis-image-compression/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/31.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/b7f6284f580b5b2ab93c883ba6304e68_0h43aV4aH7I.vtt",
+      "vtt_sha256": "37313dd4e7a87e1966b113eb63a8fbab1a300282d29c0332332d20cc22f32de6",
+      "windows": []
+    },
+    {
+      "file": "18.06/32",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-32-quiz-3-review/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/32.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/72f95321fb8751da9b131488417f2693_HgC1l_6ySkc.vtt",
+      "vtt_sha256": "abf72a92d1f5f142240378e8dd4a6b14fb429984308fa3e67dbfe0be33e6d09b",
+      "windows": [
+        {
+          "start_ms": 2333000,
+          "onsets_ms": [
+            2350480,
+            2360861,
+            2366920
+          ],
+          "pauses_ms": [
+            2920,
+            3021,
+            5560
+          ]
+        },
+        {
+          "start_ms": 2631000,
+          "onsets_ms": [
+            2638880,
+            2644080,
+            2649170
+          ],
+          "pauses_ms": [
+            7175,
+            4700,
+            3660
+          ]
+        },
+        {
+          "start_ms": 2689000,
+          "onsets_ms": [
+            2697240,
+            2711560,
+            2722060
+          ],
+          "pauses_ms": [
+            3260,
+            5300,
+            4670
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/33",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-33-left-and-right-inverses-pseudoinverse/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/33.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/533728ff426056c7b9852c5111c7d497_Go2aLo7ZOlU.vtt",
+      "vtt_sha256": "5c7b8461e753abb15b771d23793f6a1f855af2f53e2b263b7f51294c6b80bb8b",
+      "windows": [
+        {
+          "start_ms": 345000,
+          "onsets_ms": [
+            351320,
+            359020,
+            378450
+          ],
+          "pauses_ms": [
+            2910,
+            4720,
+            4120
+          ]
+        },
+        {
+          "start_ms": 779000,
+          "onsets_ms": [
+            788860,
+            803159,
+            807050
+          ],
+          "pauses_ms": [
+            5110,
+            5614,
+            2850
+          ]
+        },
+        {
+          "start_ms": 1722000,
+          "onsets_ms": [
+            1724940,
+            1734960,
+            1754520
+          ],
+          "pauses_ms": [
+            4370,
+            6160,
+            2940
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18.06/34",
+      "page": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-34-final-course-review/",
+      "video_url": "https://archive.org/download/MIT18.06S05_MP4/34.mp4",
+      "vtt_url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/c62f9f48bd4d526dabbd814f82dfae52_RWvi4Vx4CDc.vtt",
+      "vtt_sha256": "a7a248dfea7554c061686b53fc2a11f8bcc83364913d8fd4472e94b500934d2a",
+      "windows": [
+        {
+          "start_ms": 633000,
+          "onsets_ms": [
+            635610,
+            643200,
+            655510
+          ],
+          "pauses_ms": [
+            2740,
+            2600,
+            2585
+          ]
+        },
+        {
+          "start_ms": 1043000,
+          "onsets_ms": [
+            1050780,
+            1064520,
+            1072880
+          ],
+          "pauses_ms": [
+            4283,
+            7000,
+            3650
+          ]
+        },
+        {
+          "start_ms": 2024000,
+          "onsets_ms": [
+            2039170,
+            2050080,
+            2057310
+          ],
+          "pauses_ms": [
+            2850,
+            4595,
+            5100
+          ]
+        }
+      ]
+    }
+  ]
+}
