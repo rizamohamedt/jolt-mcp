@@ -1,14 +1,18 @@
 """Offline checks for AVA-Speech selection, source separation and saved predictions."""
 
+import hashlib
 import json
 import runpy
+from itertools import pairwise
 from pathlib import Path
 
 import pytest
 
+from jolt import speech
+
 BENCHMARKS = Path(__file__).resolve().parents[1] / "benchmarks"
 FITTED = {"logistic", "extra trees", "mlp"}
-SYSTEMS = FITTED | {"uniform", "rms", "picture", "jolt default", "jolt rapid"}
+SYSTEMS = FITTED | {"uniform", "rms", "picture", "jolt default", "jolt rapid", "jolt speech"}
 
 
 def test_window_selection_counts_only_speech_onsets_and_ignores_file_order():
@@ -70,6 +74,10 @@ def test_footage_sources_are_disjoint_and_all_replays_use_the_same_targets():
             for field in ("file", "index", "split", "group", "classes", "start_ms", "truth_ms"):
                 assert row[field] == original[field]
             assert row["picks_ms"].keys() == expected
+            if "jolt speech" in expected:
+                speech_times = sorted(row["picks_ms"]["jolt speech"])
+                assert all(t % 32 == 0 for t in speech_times)
+                assert all(b - a >= 1200 for a, b in pairwise(speech_times))
             for picks in row["picks_ms"].values():
                 assert len(picks) <= 3
                 assert all(0 <= t < 36_000 for t in picks)
@@ -78,7 +86,10 @@ def test_footage_sources_are_disjoint_and_all_replays_use_the_same_targets():
 def test_published_footage_results_replay_from_predictions():
     stats = runpy.run_path(str(BENCHMARKS / "model_stats.py"))
     data = json.loads((BENCHMARKS / "footage.json").read_text())
-    assert stats["summarize"](data["test"]) == data["summary"]
+    assert data["summary"]["reference"] == "jolt speech"
+    assert data["versions"]["silero-vad"] == speech.MODEL_VERSION
+    assert data["vad_sha256"] == hashlib.sha256(speech.MODEL.read_bytes()).hexdigest()
+    assert stats["summarize"](data["test"], reference="jolt speech") == data["summary"]
     assert stats["curves"](data["attenuated"]) == data["quiet_models"]
     assert stats["curves"](data["transfer"]) == data["transfer_models"]
     assert stats["curves"](data["transfer_attenuated"]) == data["transfer_quiet_models"]
@@ -93,8 +104,11 @@ def test_readme_counts_match_both_gains():
         "picture": "picture changes",
     }
     readme = (BENCHMARKS.parent / "README.md").read_text().replace("**", "")
+    report = (BENCHMARKS / "footage.md").read_text().replace("**", "")
     for key, values in data["summary"]["models"].items():
         label = names.get(key, key)
         hits = values["hits"]
         quiet = data["quiet_models"][key]["hits"]
-        assert f"| {label} | {hits} | {values['recall']:.2%} | {quiet} |" in readme
+        prefix = f"| {label} | {hits} | {values['recall']:.2%} | {quiet} |"
+        assert prefix in readme
+        assert prefix in report

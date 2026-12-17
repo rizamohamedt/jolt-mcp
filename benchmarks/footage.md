@@ -1,84 +1,89 @@
 # when does speech start?
 
-eight systems, 80 held-out movie excerpts, three picks per clip. a hit must land within half a second of a human-labeled transition into speech. another 80 movies supply the training data.
+**jolt speech found 171 of 240 starts.** extra trees found 94 and jolt rapid found 51. speech mode matched all three starts in 33 of 80 movies. at −12 db it found 169 starts.
 
-**extra trees found 94 of 240 starts. jolt rapid found 51.** train the same trees on synthetic clips and they find 34 starts on the same test footage.
+each system gets up to three picks per movie. a hit lands within half a second of a human-labeled transition into speech. jolt speech uses a pretrained voice detector. the three fitted models learn from 80 separate movies. [try speech mode](../README.md#cut-on-speech-starts).
 
-## the eight systems
+## the nine systems
 
-every system made 240 picks. the quieter column replays the same soundtrack at −12 db without refitting. error is the median absolute offset on matched events. area averages recall as the allowed error grows from zero to one second. higher is better.
+the quieter replay lowers the whole soundtrack by 12 db without refitting. error is the median absolute offset on matched starts. area averages recall as the timing tolerance grows from zero to one second. higher is better.
 
 | system | hits / 240 | recall | hits at −12 db | median error | area |
 | --- | ---: | ---: | ---: | ---: | ---: |
+| **jolt speech** | 171 | 71.25% | 169 | 56 ms | 0.6630 |
 | extra trees | 94 | 39.17% | 95 | 50 ms | 0.3674 |
-| mlp | 90 | 37.50% | 83 | 60 ms | 0.3558 |
+| mlp | 91 | 37.92% | 85 | 70 ms | 0.3609 |
 | logistic regression | 83 | 34.58% | 83 | 50 ms | 0.3342 |
-| **jolt rapid** | 51 | 21.25% | 46 | 290 ms | 0.1671 |
+| jolt rapid | 51 | 21.25% | 46 | 290 ms | 0.1671 |
 | jolt standard | 50 | 20.83% | 44 | 240 ms | 0.1713 |
 | rms peaks | 36 | 15.00% | 36 | 280 ms | 0.1442 |
 | uniform | 21 | 8.75% | 21 | 240 ms | 0.0880 |
 | picture changes | 19 | 7.92% | 19 | 180 ms | 0.0826 |
 
-**timing explains part of the gap.** extra trees landed within 100 ms on 72 events. jolt rapid did that twice. among rapid's 51 matches at the 500 ms cutoff, 46 picks came after speech started and five came before. the median signed offset was +260 ms. the corresponding median for extra trees was zero. those medians exclude misses.
+**why rapid was late.** a burst of sound can come well into a line. rapid landed late on 46 of its 51 matches, with a median signed error of +260 ms across all 51. the new detector looks for the transition into speech. its median signed error was +40 ms. extra trees had a median of 0 ms. these figures exclude misses.
+
+**what went unpicked.** speech mode made 231 picks at each gain. on the original audio it filled all three slots on 75 clips, made one or two picks on four clips and returned no picks on one. precision was 171 / 231 (74.03%). all 240 labeled starts count toward recall, including those in clips with empty slots. the other systems used all 240 picks.
 
 ## one clip, three starts
 
-in `N1K2bEZLL_A.mkv` the excerpt begins at 15:30. the three clean speech starts below are relative to that point. each cell shows the matched pick and its signed error.
+in `N1K2bEZLL_A.mkv` the excerpt begins at 15:30. each cell shows the matched timestamp relative to that point and its signed error.
 
-| target | jolt rapid | logistic regression | extra trees |
+| target | jolt speech | jolt rapid | extra trees |
 | --- | ---: | ---: | ---: |
-| 12.71 s | 12.95 s (+240 ms) | 12.80 s (+90 ms) | 12.80 s (+90 ms) |
-| 19.59 s | missed | 19.60 s (+10 ms) | missed |
-| 22.23 s | 22.55 s (+320 ms) | 22.30 s (+70 ms) | 22.30 s (+70 ms) |
+| 12.71 s | 12.800 s (+90 ms) | 12.95 s (+240 ms) | 12.80 s (+90 ms) |
+| 19.59 s | 19.584 s (−6 ms) | missed | missed |
+| 22.23 s | 22.336 s (+106 ms) | 22.55 s (+320 ms) | 22.30 s (+70 ms) |
 
-rapid spent its other pick at 29.75 s and extra trees at 25.10 s. the loudness control picked 20.10 s, just 10 ms outside the middle target's scoring window. [inspect all picks](footage.json) under `test` at index field `5`.
+rapid spent its other pick at 29.75 s and extra trees at 25.10 s. the speech detector recovered the middle line.
+
+**a miss in noise.** in `Ov0za6Xb1LM.mkv` the targets are 17.76, 19.84 and 34.66 seconds. speech mode made just one pick at 20.864 seconds and missed all three. extra trees hit the first at 17.70 seconds. [inspect both examples](footage.json) in `test` at index fields `5` and `115`.
 
 ## timing and background
 
-the first four columns count hits out of 240. the last two split the ±500 ms result by the majority background label in each clip. the music or noise group has nearly three times as many starts, so compare the fractions.
+the first four columns count hits out of 240. the last two split the ±500 ms result by the majority background label in each clip.
 
 | system | ±100 ms | ±250 ms | ±500 ms | ±1,000 ms | clean / 63 | music or noise / 177 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **jolt speech** | 126 | 162 | 171 | 175 | 54 | 117 |
 | extra trees | 72 | 93 | 94 | 96 | 31 | 63 |
-| mlp | 70 | 88 | 90 | 98 | 28 | 62 |
+| mlp | 68 | 89 | 91 | 102 | 31 | 60 |
 | logistic regression | 66 | 83 | 83 | 91 | 30 | 53 |
-| **jolt rapid** | 2 | 20 | 51 | 68 | 19 | 32 |
+| jolt rapid | 2 | 20 | 51 | 68 | 19 | 32 |
 | jolt standard | 4 | 27 | 50 | 66 | 15 | 35 |
 | rms peaks | 1 | 13 | 36 | 66 | 10 | 26 |
 | uniform | 4 | 11 | 21 | 46 | 4 | 17 |
 | picture changes | 6 | 11 | 19 | 35 | 4 | 15 |
 
-extra trees found 49.21% of starts in mostly clean clips and 35.59% in the other group. rapid found 30.16% and 18.08% respectively. the clips differ in many ways, so these gaps cannot isolate the effect of background sound.
+speech mode found 85.71% of starts in mostly clean clips and 66.10% in the other group. extra trees found 49.21% and 35.59% respectively. the movies differ in many ways, so these gaps cannot isolate the effect of background sound.
 
 ## what transfers from synthetic clips?
 
-each row uses one architecture with the same settings and decoder. the synthetic fit uses the original 160 generated training clips. the movie fit uses the 80 training movies. all four columns score the same 240 real starts at ±500 ms. only the last two use the quieter audio.
+each row uses the same architecture, settings and decoder for two fits. the synthetic fit uses 160 generated clips. the movie fit uses the 80 training movies. all four columns score the same 240 real starts at ±500 ms. changing the training selector leaves the pretrained detector and the highlight modes fixed.
 
 | model | synthetic fit | movie fit | synthetic fit at −12 db | movie fit at −12 db |
 | --- | ---: | ---: | ---: | ---: |
 | extra trees | 34 | 94 | 21 | 95 |
-| mlp | 17 | 90 | 17 | 83 |
+| mlp | 16 | 91 | 14 | 85 |
 | logistic regression | 52 | 83 | 52 | 83 |
 
-the mlp gained 73 hits on the original soundtrack when trained on movies. its movie fit reached the preset 150-epoch limit before convergence. we kept those weights. the training sets differ in size, signal distribution and target definition, so this comparison measures the combined change. neither replay adds independent test clips.
+the mlp gained 75 hits on the original soundtrack when trained on movies. the run reported a convergence warning at the preset 150-epoch limit. we kept those weights. the two training sets differ in size, signal distribution and target definition, so the comparison measures the combined change.
 
 ## paired differences
 
-rapid scored **21.25%** with a 95% bootstrap interval of **15.42% to 27.08%**. extra trees scored **39.17%** with an interval of **33.75% to 44.58%**. the table compares rapid to each other method on the same clips. differences are percentage points. wins, ties and losses count movies.
+jolt speech scored **71.25%** with a 95% bootstrap interval of **65.00% to 77.08%**. extra trees scored **39.17%** with an interval of **33.75% to 44.58%**. on each movie, a win means jolt speech matched more starts than the other system. differences are in percentage points.
 
-| rapid vs. | difference | paired 95% interval | w / t / l | adjusted p |
+| jolt speech vs. | difference | paired 95% interval | w / t / l | adjusted p |
 | --- | ---: | ---: | ---: | ---: |
-| extra trees | −17.92 | [−24.17, −11.67] | 10 / 26 / 44 | 5.547 × 10⁻⁶ |
-| mlp | −16.25 | [−22.08, −10.42] | 9 / 30 / 41 | 9.307 × 10⁻⁶ |
-| logistic regression | −13.33 | [−18.33, −8.33] | 3 / 48 / 29 | 8.70 × 10⁻⁶ |
-| jolt standard | +0.42 | [−3.75, +4.58] | 11 / 59 / 10 | 1 |
-| rms peaks | +6.25 | [+1.25, +11.67] | 23 / 46 / 11 | 0.06203 |
-| uniform | +12.50 | [+6.25, +18.75] | 32 / 37 / 11 | 0.001286 |
-| picture changes | +13.33 | [+7.50, +19.17] | 33 / 40 / 7 | 0.0002105 |
+| extra trees | +32.08 | [+25.00, +39.17] | 53 / 24 / 3 | 3.986 × 10⁻¹³ |
+| mlp | +33.33 | [+25.83, +40.83] | 52 / 25 / 3 | 1.663 × 10⁻¹² |
+| logistic regression | +36.67 | [+29.58, +43.75] | 59 / 18 / 3 | 1.192 × 10⁻¹⁴ |
+| jolt rapid | +50.00 | [+42.08, +57.50] | 66 / 11 / 3 | 5.996 × 10⁻¹⁷ |
+| jolt standard | +50.42 | [+42.92, +57.92] | 68 / 9 / 3 | 2.265 × 10⁻¹⁷ |
+| rms peaks | +56.25 | [+49.17, +63.33] | 68 / 12 / 0 | 5.421 × 10⁻²⁰ |
+| uniform | +62.50 | [+55.42, +69.17] | 73 / 5 / 2 | 9.672 × 10⁻²⁰ |
+| picture changes | +63.33 | [+55.83, +70.42] | 72 / 6 / 2 | 1.391 × 10⁻¹⁹ |
 
-the [paired calculation](models.md#paired-uncertainty) resamples the 21 mostly clean and 59 other test movies separately, holding all predictions for each movie together. the intervals use 10,000 draws with seed `917`, conditional on the fitted models. the two-sided sign-flip tests use the original gain at ±500 ms. holm correction covers all seven comparisons. the intervals are individual, with no family-wise adjustment.
-
-rapid gained just one hit over standard. the paired interval includes zero. its 15-hit lead over rms also falls short of the 5% threshold after adjustment. the clearest gaps favor all three movie-trained models over rapid.
+the [paired calculation](models.md#paired-uncertainty) resamples the 21 mostly clean and 59 other test movies separately, holding each movie's predictions together. the intervals use 10,000 draws with seed `917`, conditional on the fitted models. the two-sided sign-flip tests use the original gain at ±500 ms. holm correction covers all eight comparisons. intervals are individual. these are exploratory comparisons on a previously inspected split.
 
 ## how the clips were chosen
 
@@ -112,20 +117,35 @@ the area A rewards precise matches as the allowed error grows from zero to one s
 
 that gives 19.45 expected hits out of 240. the **uniform** row uses deterministic picks at 6, 18 and 30 seconds. its observed count can differ from this random reference.
 
-## what the models see
+## how jolt finds the first word
+
+use the [speech brief](../README.md#cut-on-speech-starts) for a dialogue edit. the [detector](../src/jolt/speech.py) streams 16 khz mono pcm into a frozen [silero vad 6.3](https://github.com/snakers4/silero-vad/tree/63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01) on the cpu. it carries 64 samples of context between 512-sample frames and resets the recurrent state for each recording. no transcript is involved.
+
+let `p` be the speech score every 32 ms. smooth with weights (¼, ½, ¼) and consider rising crossings of 0.5. at each crossing, let B and F be the mean raw scores over the preceding and following n frames, respectively. near a boundary the longer windows use the available frames.
+
+```math
+s_t = \left(1-0.25 B_8-0.75 B_{32}\right)
+      \left(0.70 F_8+0.30 F_{24}\right)
+```
+
+require eight frames on each side, `B₈ < 0.4`, `F₈ ≥ 0.55` and `s ≥ 0.25`. this penalizes short dips between syllables and isolated spikes. move the timestamp back three frames (96 ms) to compensate for detection delay. keep the strongest transitions at least 1.2 seconds apart in rapid mode. the score ranks candidates within a clip. it is uncalibrated.
+
+**training budget.** the three fitted baselines learn from the 80 training movies. jolt speech uses external pretraining, so the data budgets differ. silero's pretraining overlap with these movies is unknown. we checked the timing correction on training excerpts and fixed the settings before the [rerun](https://github.com/rizamohamedt/jolt-mcp/actions/runs/50095532846). the [earlier comparison](https://github.com/rizamohamedt/jolt-mcp/blob/8b325a4/benchmarks/footage.md) had already exposed the test split. a fresh collection would be needed for blind validation.
+
+## what the other systems see
 
 the three local models share the [synthetic experiment's feature extractor and settings](models.md#training-and-controls). each 100 ms tick gets eleven log-power values and eleven frame differences over ±500 ms. a tick is positive if it falls within 100 ms of any training onset. 506 of the 28,800 training ticks qualify. we fit the scalers and models once using the original training audio and video. the decoder takes the best remaining score and blocks nearby ticks within 1.2 seconds until it has three picks.
 
-jolt's two runs both use `visual=true`, `shots=3` and a 12-second draft budget. standard uses `rapid=false`. the controls use fixed windows, 200 ms rms peaks or picture changes. none of those five methods receives the speech labels for training. all eight evaluate the same video and soundtrack. there are no transcripts or cloud model calls.
+all three jolt modes call `build_reel` with `shots=3` and a 12-second budget. speech mode uses `speech_starts=true` and `rapid=true`. standard and rapid use `visual=true` with their original audio and picture detectors. the other controls use fixed windows, 200 ms rms peaks or picture changes. every system gets the same source clips. all inference runs locally.
 
-the task favors systems trained to locate speech. jolt ranks moments for editing, so a reaction, a cut or a sound effect can be a useful pick and still score zero here. the sample also selects for a particular dialogue density. these estimates cover speech timing in the chosen films. they cannot establish viewer preference, comedy quality or performance on unedited camera footage.
+the task favors speech detectors. jolt standard and rapid rank highlights, so a reaction, cut or sound effect can be a useful pick and still score zero here. the sample also selects for a particular dialogue density. these estimates cover speech timing in the chosen films. they cannot establish viewer preference, comedy quality or performance on unedited camera footage.
 
 ## reproduce the run
 
 from the repository root, put ffmpeg with libx264 and ffprobe on your path and install [uv](https://docs.astral.sh/uv/getting-started/installation/). the first command downloads public movie excerpts from the [cvdf mirror](https://github.com/cvdfoundation/ava-dataset#ava-speech-dataset), fits both sets of models and runs both audio levels. allow several gb for the cache and network transfers. rerunning reuses verified clips.
 
 ```sh
-uv run --locked --with scikit-learn==1.7.2 python benchmarks/footage.py --cache build/ava --workers 4 --json > local-footage.json
+uv run --locked --extra speech --with scikit-learn==1.7.2 python benchmarks/footage.py --cache build/ava --workers 4 --json > local-footage.json
 ```
 
 to recompute the published scores offline from the saved predictions after installing the project dependencies, run
@@ -140,6 +160,6 @@ uv run --locked pytest -q tests/test_footage.py tests/test_model_stats.py
 
 ## repeatability
 
-the [recorded run](https://github.com/rizamohamedt/jolt-mcp/actions/runs/50092008579) used ubuntu 24.04, ffmpeg 6.1.1, python 3.13.18 and scikit-learn 1.7.2. a macos refit using the runner's movie features reproduced all six movie-trained hit totals across both gains. extra trees still selected different timestamp sets on 13 of 80 original clips.
+the [recorded run](https://github.com/rizamohamedt/jolt-mcp/actions/runs/50095532846) used ubuntu 24.04, ffmpeg 6.1.1, python 3.13.18, scikit-learn 1.7.2 and onnx runtime 1.32.0. the results include the sha-256 digest of the [bundled weights](../src/jolt/data/silero_vad_16k_op15.onnx). the [mit license](../src/jolt/data/LICENSE.silero) ships with the model.
 
-decoding the sources again is more sensitive. across 43 test clips decoded separately with ffmpeg 9.0.2 on macos, rapid kept the exact same set of timestamps on 20. regenerating the synthetic training clips locally also moved the transfer totals by up to three hits. use the [saved timestamps](footage.json) to check the reported scores exactly.
+all 160 decoded clip hashes matched the [earlier run](https://github.com/rizamohamedt/jolt-mcp/actions/runs/50092008579). rapid, standard, extra trees, logistic regression trained on movies and the three simple controls reproduced every timestamp at both gains. the saved feature values differed by at most 0.000016. the movie-trained mlp moved from 90 to 91 hits on original audio and from 83 to 85 at −12 db. use the [saved timestamps](footage.json) for exact replay.

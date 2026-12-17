@@ -2,7 +2,9 @@
 
 ## real movie footage
 
-[find three speech starts](footage.md) in each of 80 held-out movies. extra trees matched 94 of 240 starts, the mlp matched 90, logistic regression matched 83 and jolt rapid matched 51. the three models trained on a separate 80 movies. compare them with the same architectures trained on synthetic clips.
+[jolt speech found 171 of 240 starts](footage.md) across 80 movies at ±500 ms. the pretrained local detector scored 169 hits when the soundtrack dropped by 12 db. jolt rapid found 51 at the original gain. extra trees led the three models fitted on a separate 80 movies with 94 hits.
+
+[try speech mode](../README.md#cut-on-speech-starts) · [see a hit and a miss](footage.md#one-clip-three-starts)
 
 [reproduce the run](footage.md#reproduce-the-run) · [inspect individual predictions](footage.json) · [interactive comparison](https://rizamohamedt.github.io/jolt-mcp/benchmarks/footage/)
 

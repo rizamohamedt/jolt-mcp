@@ -175,22 +175,25 @@ with a nonempty `query`, `build_reel` searches existing same-name subtitles such
 
 ### speech starts in real movies
 
-**extra trees found 94 of 240 starts. jolt rapid found 51.** we trained three local models on 80 [ava-speech](https://sites.research.google/gr/ava/download/) videos, then tested on 80 different videos. each 36-second excerpt has three transitions from non-speech to speech. each system gets three picks. each match must land within ±500 ms. the quieter replay uses the same clips and weights.
+**jolt speech found 171 of 240 starts (71.25%).** extra trees found 94 and jolt rapid found 51. on the same clips at −12 db, speech mode found 169. [try it on your footage](#cut-on-speech-starts).
+
+each of 80 [ava-speech](https://sites.research.google/gr/ava/download/) test movies contributes one 36-second excerpt. each system gets up to three picks. a hit requires a unique match within ±500 ms. area averages recall as the tolerance grows from zero to one second.
 
 | system | hits / 240 | recall | hits at −12 db | area, 0–1 s |
 | --- | ---: | ---: | ---: | ---: |
+| **jolt speech** | 171 | 71.25% | 169 | 0.6630 |
 | extra trees | 94 | 39.17% | 95 | 0.3674 |
-| mlp | 90 | 37.50% | 83 | 0.3558 |
+| mlp | 91 | 37.92% | 85 | 0.3609 |
 | logistic regression | 83 | 34.58% | 83 | 0.3342 |
-| **jolt rapid** | 51 | 21.25% | 46 | 0.1671 |
+| jolt rapid | 51 | 21.25% | 46 | 0.1671 |
 | jolt standard | 50 | 20.83% | 44 | 0.1713 |
 | rms peaks | 36 | 15.00% | 36 | 0.1442 |
 | uniform | 21 | 8.75% | 21 | 0.0880 |
 | picture changes | 19 | 7.92% | 19 | 0.0826 |
 
-jolt rapid landed late on 46 of its 51 hits. the median signed error was +260 ms. extra trees had a median signed error of 0 ms on hits. extra trees trained on synthetic clips found 34 starts on the same test footage. the mlp reached its fixed 150-epoch limit before convergence.
+**why the gap?** rapid looks for highlights. 46 of its 51 hits came after the first word began. speech mode looks for sustained voice after a pause. it landed within 100 ms on 126 starts, up from two for rapid. it used 231 of 240 picks and missed all three starts in four clips.
 
-this measures where speech begins. jolt ranks moments for editing, so a well-timed reaction can score as a miss. the area column integrates recall over tolerances from 0 to 1 second.
+**how fair is the comparison?** extra trees, logistic regression and the mlp trained on 80 other movies. jolt speech uses a pretrained local [silero vad](https://github.com/snakers4/silero-vad) with a different training budget. the test split is the same one used in the earlier comparison. this measures speech timing. it says nothing about which cut is funnier.
 
 [switch training sets and audio levels](https://rizamohamedt.github.io/jolt-mcp/benchmarks/footage/) · [paired intervals, example and method](benchmarks/footage.md) · [predictions](benchmarks/footage.json)
 
